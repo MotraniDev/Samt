@@ -51,6 +51,7 @@ fn samt_tray_icon() -> TrayIcon {
 pub fn build_menu(lang: &str, muted: bool, has_active_alert: bool) -> Vec<TrayItem> {
     vec![
         TrayItem::action("show", i18n::t(lang, "tray.show")),
+        TrayItem::action("adhkar", i18n::t(lang, "tray.adhkar")),
         TrayItem::action(
             "toggle_mute",
             if muted {
@@ -69,6 +70,7 @@ pub fn build_menu(lang: &str, muted: bool, has_active_alert: bool) -> Vec<TrayIt
 pub fn start<S: 'static>(
     app_handle: AppHandle<S>,
     lang: &str,
+    on_open_adhkar: Arc<dyn Fn() + Send + Sync>,
     on_toggle_mute: Arc<dyn Fn() + Send + Sync>,
     on_dismiss: Arc<dyn Fn() + Send + Sync>,
     on_test_overlay: Arc<dyn Fn() + Send + Sync>,
@@ -88,6 +90,7 @@ pub fn start<S: 'static>(
         }
         TrayEvent::Menu(id) => match id.as_str() {
             "show" => app_handle.open(),
+            "adhkar" => on_open_adhkar(),
             "toggle_mute" => on_toggle_mute(),
             "dismiss" => on_dismiss(),
             "overlay" => on_test_overlay(),

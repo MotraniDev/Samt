@@ -182,6 +182,7 @@ pub const SUPPORTED_LANGUAGES: [&str; 4] = ["ar", "en", "fr", "es"];
 #[cfg(test)]
 mod tests {
     use super::*;
+    use samt_core::{AdhkarCatalog, CountryCalendarCatalog, IslamicObservanceCatalog};
 
     #[test]
     fn catalogs_parse_and_fallback() {
@@ -192,5 +193,20 @@ mod tests {
         assert_eq!(t("ar", "missing.key"), "missing.key");
         assert_eq!(direction_for("ar"), Direction::Rtl);
         assert_eq!(direction_for("en"), Direction::Ltr);
+
+        for c in AdhkarCatalog::all() {
+            assert_ne!(t("ar", &c.title_key), c.title_key.as_str(), "missing ar key {}", c.title_key);
+            assert_ne!(t("en", &c.title_key), c.title_key.as_str(), "missing en key {}", c.title_key);
+        }
+        for d in IslamicObservanceCatalog::all() {
+            assert_ne!(t("ar", d.display_key), d.display_key, "missing ar key {}", d.display_key);
+            assert_ne!(t("en", d.display_key), d.display_key, "missing en key {}", d.display_key);
+        }
+        for pkg in CountryCalendarCatalog::all() {
+            for d in &pkg.definitions {
+                assert_ne!(t("ar", d.display_key), d.display_key, "missing ar key {}", d.display_key);
+                assert_ne!(t("en", d.display_key), d.display_key, "missing en key {}", d.display_key);
+            }
+        }
     }
 }

@@ -41,6 +41,7 @@ pub const SAMT_FONTS: &[&[u8]] = &[
 
 pub const UI_FAMILY: Family = Family::Named("Cairo");
 pub const DISPLAY_FAMILY: Family = Family::Named("Amiri");
+pub const NASKH_FAMILY: Family = Family::Named("Noto Naskh Arabic");
 pub const NUMERIC_FAMILY: Family = Family::SystemMono;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

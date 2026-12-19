@@ -1,4 +1,6 @@
+mod adhkar_view;
 mod audio;
+mod calendar_view;
 mod i18n;
 mod notify;
 mod overlay;
@@ -6,6 +8,7 @@ mod rtl;
 mod scheduler;
 mod theme;
 mod tray;
+mod updates;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, OnceLock};
@@ -16,10 +19,10 @@ use rune::{
     TextStyle, col, row, text, text_input,
 };
 use samt_core::{
-    AppSettings, AsrMadhab, CalculationMethods, FridayTimeMode, KnownLocations,
-    LatinDigits, LocationProfile, LocationSource, NotificationChannel, NotificationRulesComposer,
-    PrayerEngine, PrayerEvent, PrayerTimeline, QiblaCalculator, SettingsJson, SettingsStore,
-    SoundCatalogItem, SoundCatalogRole,
+    AdhkarCollectionKind, AppSettings, AsrMadhab, CalculationMethods, FridayTimeMode,
+    HijriConverter, KnownLocations, LatinDigits, LocationProfile, LocationSource,
+    NotificationChannel, NotificationRulesComposer, PrayerEngine, PrayerEvent, PrayerTimeline,
+    QiblaCalculator, SettingsJson, SettingsStore, SoundCatalogItem, SoundCatalogRole,
 };
 use samt_ipc::{
     ActiveAlertSnapshot, IpcRequest, IpcResponse, IpcServer, StatusSnapshot, build_status_snapshot,
@@ -27,7 +30,9 @@ use samt_ipc::{
 };
 use uuid::Uuid;
 
+use crate::adhkar_view::AdhkarUiState;
 use crate::audio::AudioController;
+use crate::calendar_view::CalendarUiState;
 use crate::overlay::OverlayState;
 use crate::rtl::{Direction, align_end, align_start, bidi_isolate_ltr, ensure_latin_digits, logical_row};
 use crate::scheduler::RuntimeController;
@@ -35,10 +40,13 @@ use crate::theme::{
     DISPLAY_FAMILY, NUMERIC_FAMILY, Palette, SAMT_FONTS, ThemePackage, UI_FAMILY,
     env_reduce_motion,
 };
+use crate::updates::UpdateCheckState;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Tab {
     Today,
+    Adhkar,
+    Calendar,
     Locations,
     Settings,
 }
@@ -54,6 +62,10 @@ struct State {
     muted: bool,
     active_alert: Option<ActiveAlertSnapshot>,
     preview_overlay_scene: bool,
+    adhkar: AdhkarUiState,
+    cal: CalendarUiState,
+    update_state: UpdateCheckState,
+    update_banner_dismissed: bool,
     // Add-location form inputs
     loc_name: TextEdit,
     loc_lat: TextEdit,
@@ -90,6 +102,12 @@ impl State {
         } else {
             Utc::now()
         };
+        let tz = settings
+            .get_active_location()
+            .map(|l| KnownLocations::resolve_timezone(&l.time_zone_id, l.country_code.as_deref()))
+            .unwrap_or(chrono_tz::UTC);
+        let today = now_utc.with_timezone(&tz).date_naive();
+        let cal = CalendarUiState::new(today, settings.hijri_day_offset);
         Self {
             #[cfg(feature = "omarchy")]
             theme: omarchy_rune::Theme::load(),
@@ -101,6 +119,10 @@ impl State {
             muted: false,
             active_alert: None,
             preview_overlay_scene: false,
+            adhkar: AdhkarUiState::default(),
+            cal,
+            update_state: UpdateCheckState::Idle,
+            update_banner_dismissed: false,
             loc_name: TextEdit::new(""),
             loc_lat: TextEdit::new(""),
             loc_lon: TextEdit::new(""),
@@ -290,6 +312,7 @@ fn small_stepper(
         ],
     )
     .w_full()
+    .gap(10.0)
     .items_center()
     .justify_between()
 }
@@ -375,6 +398,20 @@ fn header_view(s: &State, p: Palette) -> El {
                 |s: &mut State| s.tab = Tab::Today,
             ),
             pill_button(
+                "nav/adhkar",
+                i18n::t(lang, "nav.adhkar"),
+                s.tab == Tab::Adhkar,
+                p,
+                |s: &mut State| s.tab = Tab::Adhkar,
+            ),
+            pill_button(
+                "nav/calendar",
+                i18n::t(lang, "nav.calendar"),
+                s.tab == Tab::Calendar,
+                p,
+                |s: &mut State| s.tab = Tab::Calendar,
+            ),
+            pill_button(
                 "nav/locations",
                 i18n::t(lang, "nav.locations"),
                 s.tab == Tab::Locations,
@@ -390,7 +427,7 @@ fn header_view(s: &State, p: Palette) -> El {
             ),
         ],
     )
-    .gap(6.0)
+    .gap(5.0)
     .items_center();
 
     let hide_btn = pill_button(
@@ -1336,13 +1373,403 @@ fn settings_view(s: &State, p: Palette) -> El {
     )
     .w_full();
 
+    // Adhkar reminders card.
+    let adhkar_card = section_card(i18n::t(lang, "settings.adhkar_title"), dir, p)
+        .child(
+            logical_row(
+                dir,
+                [
+                    text(i18n::t(lang, "settings.adhkar_master"))
+                        .font(TextStyle::new(13.0, 400.0).family(UI_FAMILY).lh(18.0))
+                        .color(p.ivory),
+                    pill_button(
+                        "adhkar_cfg/master",
+                        i18n::t(
+                            lang,
+                            if s.settings.adhkar_reminders_enabled {
+                                "settings.on"
+                            } else {
+                                "settings.off"
+                            },
+                        ),
+                        s.settings.adhkar_reminders_enabled,
+                        p,
+                        |s: &mut State| {
+                            s.mutate_settings(|cfg| {
+                                cfg.adhkar_reminders_enabled = !cfg.adhkar_reminders_enabled
+                            });
+                        },
+                    ),
+                ],
+            )
+            .w_full()
+            .items_center()
+            .justify_between(),
+        )
+        .child(
+            logical_row(
+                dir,
+                [
+                    pill_button(
+                        "adhkar_cfg/morning",
+                        i18n::t(lang, "settings.adhkar_morning"),
+                        s.settings.adhkar_morning_enabled,
+                        p,
+                        |s: &mut State| {
+                            s.mutate_settings(|cfg| {
+                                cfg.adhkar_morning_enabled = !cfg.adhkar_morning_enabled
+                            });
+                        },
+                    ),
+                    pill_button(
+                        "adhkar_cfg/evening",
+                        i18n::t(lang, "settings.adhkar_evening"),
+                        s.settings.adhkar_evening_enabled,
+                        p,
+                        |s: &mut State| {
+                            s.mutate_settings(|cfg| {
+                                cfg.adhkar_evening_enabled = !cfg.adhkar_evening_enabled
+                            });
+                        },
+                    ),
+                    pill_button(
+                        "adhkar_cfg/after",
+                        i18n::t(lang, "settings.adhkar_after_prayer"),
+                        s.settings.adhkar_after_prayer_enabled,
+                        p,
+                        |s: &mut State| {
+                            s.mutate_settings(|cfg| {
+                                cfg.adhkar_after_prayer_enabled = !cfg.adhkar_after_prayer_enabled
+                            });
+                        },
+                    ),
+                    pill_button(
+                        "adhkar_cfg/sleep",
+                        i18n::t(lang, "settings.adhkar_sleep"),
+                        s.settings.adhkar_sleep_enabled,
+                        p,
+                        |s: &mut State| {
+                            s.mutate_settings(|cfg| {
+                                cfg.adhkar_sleep_enabled = !cfg.adhkar_sleep_enabled
+                            });
+                        },
+                    ),
+                ],
+            )
+            .gap(5.0),
+        )
+        .child(small_stepper(
+            "adhkar_cfg/m_time",
+            i18n::t(lang, "settings.adhkar_morning"),
+            &s.settings.adhkar_morning_time,
+            dir,
+            p,
+            |s: &mut State| {
+                s.mutate_settings(|cfg| {
+                    cfg.adhkar_morning_time = step_clock_hm(&cfg.adhkar_morning_time, -30)
+                });
+            },
+            |s: &mut State| {
+                s.mutate_settings(|cfg| {
+                    cfg.adhkar_morning_time = step_clock_hm(&cfg.adhkar_morning_time, 30)
+                });
+            },
+        ))
+        .child(small_stepper(
+            "adhkar_cfg/e_time",
+            i18n::t(lang, "settings.adhkar_evening"),
+            &s.settings.adhkar_evening_time,
+            dir,
+            p,
+            |s: &mut State| {
+                s.mutate_settings(|cfg| {
+                    cfg.adhkar_evening_time = step_clock_hm(&cfg.adhkar_evening_time, -30)
+                });
+            },
+            |s: &mut State| {
+                s.mutate_settings(|cfg| {
+                    cfg.adhkar_evening_time = step_clock_hm(&cfg.adhkar_evening_time, 30)
+                });
+            },
+        ))
+        .child(small_stepper(
+            "adhkar_cfg/s_time",
+            i18n::t(lang, "settings.adhkar_sleep"),
+            &s.settings.adhkar_sleep_time,
+            dir,
+            p,
+            |s: &mut State| {
+                s.mutate_settings(|cfg| {
+                    cfg.adhkar_sleep_time = step_clock_hm(&cfg.adhkar_sleep_time, -30)
+                });
+            },
+            |s: &mut State| {
+                s.mutate_settings(|cfg| {
+                    cfg.adhkar_sleep_time = step_clock_hm(&cfg.adhkar_sleep_time, 30)
+                });
+            },
+        ))
+        .child(small_stepper(
+            "adhkar_cfg/delay",
+            i18n::t(lang, "settings.adhkar_delay"),
+            &format!("{}m", s.settings.adhkar_after_prayer_delay_minutes),
+            dir,
+            p,
+            |s: &mut State| {
+                s.mutate_settings(|cfg| {
+                    cfg.adhkar_after_prayer_delay_minutes =
+                        (cfg.adhkar_after_prayer_delay_minutes - 5).max(0)
+                });
+            },
+            |s: &mut State| {
+                s.mutate_settings(|cfg| {
+                    cfg.adhkar_after_prayer_delay_minutes =
+                        (cfg.adhkar_after_prayer_delay_minutes + 5).min(180)
+                });
+            },
+        ))
+        .child(
+            logical_row(
+                dir,
+                [
+                    text(i18n::t(lang, "settings.adhkar_auto_advance"))
+                        .font(TextStyle::new(13.0, 400.0).family(UI_FAMILY).lh(18.0))
+                        .color(p.ivory),
+                    pill_button(
+                        "adhkar_cfg/auto",
+                        i18n::t(
+                            lang,
+                            if s.settings.adhkar_auto_advance_enabled {
+                                "settings.on"
+                            } else {
+                                "settings.off"
+                            },
+                        ),
+                        s.settings.adhkar_auto_advance_enabled,
+                        p,
+                        |s: &mut State| {
+                            s.mutate_settings(|cfg| {
+                                cfg.adhkar_auto_advance_enabled = !cfg.adhkar_auto_advance_enabled
+                            });
+                        },
+                    ),
+                ],
+            )
+            .w_full()
+            .items_center()
+            .justify_between(),
+        );
+
+    // Calendar & special-day reminders card.
+    let cal_cfg_card = section_card(i18n::t(lang, "settings.cal_title"), dir, p)
+        .child(
+            logical_row(
+                dir,
+                [
+                    text(i18n::t(lang, "settings.cal_master"))
+                        .font(TextStyle::new(13.0, 400.0).family(UI_FAMILY).lh(18.0))
+                        .color(p.ivory),
+                    pill_button(
+                        "cal_cfg/master",
+                        i18n::t(
+                            lang,
+                            if s.settings.special_day_reminders_enabled {
+                                "settings.on"
+                            } else {
+                                "settings.off"
+                            },
+                        ),
+                        s.settings.special_day_reminders_enabled,
+                        p,
+                        |s: &mut State| {
+                            s.mutate_settings(|cfg| {
+                                cfg.special_day_reminders_enabled =
+                                    !cfg.special_day_reminders_enabled
+                            });
+                        },
+                    ),
+                ],
+            )
+            .w_full()
+            .items_center()
+            .justify_between(),
+        )
+        .child(
+            logical_row(
+                dir,
+                [
+                    pill_button(
+                        "cal_cfg/islamic",
+                        i18n::t(lang, "settings.cal_islamic"),
+                        s.settings.special_day_islamic_set_enabled,
+                        p,
+                        |s: &mut State| {
+                            s.mutate_settings(|cfg| {
+                                cfg.special_day_islamic_set_enabled =
+                                    !cfg.special_day_islamic_set_enabled
+                            });
+                        },
+                    ),
+                    pill_button(
+                        "cal_cfg/country",
+                        i18n::t(lang, "settings.cal_country"),
+                        s.settings.special_day_country_set_enabled,
+                        p,
+                        |s: &mut State| {
+                            s.mutate_settings(|cfg| {
+                                cfg.special_day_country_set_enabled =
+                                    !cfg.special_day_country_set_enabled
+                            });
+                        },
+                    ),
+                ],
+            )
+            .gap(6.0),
+        )
+        .child(small_stepper(
+            "cal_cfg/time",
+            i18n::t(lang, "settings.cal_time"),
+            &s.settings.special_day_reminder_time,
+            dir,
+            p,
+            |s: &mut State| {
+                s.mutate_settings(|cfg| {
+                    cfg.special_day_reminder_time = step_clock_hm(&cfg.special_day_reminder_time, -30)
+                });
+            },
+            |s: &mut State| {
+                s.mutate_settings(|cfg| {
+                    cfg.special_day_reminder_time = step_clock_hm(&cfg.special_day_reminder_time, 30)
+                });
+            },
+        ))
+        .child(small_stepper(
+            "cal_cfg/offset",
+            i18n::t(lang, "settings.cal_offset"),
+            &bidi_isolate_ltr(&if s.settings.hijri_day_offset > 0 {
+                format!("+{}", s.settings.hijri_day_offset)
+            } else {
+                s.settings.hijri_day_offset.to_string()
+            }),
+            dir,
+            p,
+            |s: &mut State| {
+                s.mutate_settings(|cfg| {
+                    cfg.hijri_day_offset = HijriConverter::clamp_day_offset(cfg.hijri_day_offset - 1)
+                });
+            },
+            |s: &mut State| {
+                s.mutate_settings(|cfg| {
+                    cfg.hijri_day_offset = HijriConverter::clamp_day_offset(cfg.hijri_day_offset + 1)
+                });
+            },
+        ));
+
+    // Updates card (opt-outable notice only; never self-installs on Arch/Linux).
+    let update_status_line = match &s.update_state {
+        UpdateCheckState::Idle => format!(
+            "v{}",
+            ensure_latin_digits(updates::CURRENT_VERSION)
+        ),
+        UpdateCheckState::Checking => i18n::t(lang, "updates.checking").to_string(),
+        UpdateCheckState::UpToDate { current, .. } => format!(
+            "{} (v{})",
+            i18n::t(lang, "updates.up_to_date"),
+            ensure_latin_digits(current)
+        ),
+        UpdateCheckState::Available {
+            current, available, ..
+        } => format!(
+            "{}: v{} → v{}",
+            i18n::t(lang, "updates.available"),
+            ensure_latin_digits(current),
+            ensure_latin_digits(available)
+        ),
+        UpdateCheckState::Failed { message } => format!(
+            "{}: {}",
+            i18n::t(lang, "updates.failed"),
+            ensure_latin_digits(message)
+        ),
+    };
+
+    let updates_card = section_card(i18n::t(lang, "updates.title"), dir, p)
+        .child(
+            logical_row(
+                dir,
+                [
+                    text(i18n::t(lang, "updates.auto_check"))
+                        .font(TextStyle::new(13.0, 400.0).family(UI_FAMILY).lh(18.0))
+                        .color(p.ivory),
+                    pill_button(
+                        "updates/auto",
+                        i18n::t(
+                            lang,
+                            if s.settings.auto_check_updates {
+                                "settings.on"
+                            } else {
+                                "settings.off"
+                            },
+                        ),
+                        s.settings.auto_check_updates,
+                        p,
+                        |s: &mut State| {
+                            s.mutate_settings(|cfg| {
+                                cfg.auto_check_updates = !cfg.auto_check_updates
+                            });
+                        },
+                    ),
+                ],
+            )
+            .w_full()
+            .items_center()
+            .justify_between(),
+        )
+        .child(
+            logical_row(
+                dir,
+                [
+                    text(ensure_latin_digits(&update_status_line))
+                        .font(TextStyle::new(12.0, 400.0).family(UI_FAMILY).lh(17.0))
+                        .color(p.gold_soft),
+                    pill_button(
+                        "updates/check",
+                        i18n::t(lang, "updates.check_now"),
+                        false,
+                        p,
+                        |s: &mut State| {
+                            if let (Some(ctrl), Some(app)) = (&s.controller, &s.app_handle) {
+                                let app_cb = app.clone();
+                                s.update_banner_dismissed = false;
+                                ctrl.trigger_update_check(move |next_state| {
+                                    app_cb.update(move |st, _tx| {
+                                        st.update_state = next_state;
+                                    });
+                                });
+                            }
+                        },
+                    ),
+                ],
+            )
+            .w_full()
+            .items_center()
+            .justify_between(),
+        )
+        .child(
+            text(i18n::t(lang, "updates.package_hint"))
+                .font(TextStyle::new(11.0, 400.0).family(UI_FAMILY).lh(16.0))
+                .color(p.ivory_muted),
+        );
+
     col()
         .w_full()
         .gap(10.0)
         .padding(2.0)
         .child(before_card)
         .child(start_card)
+        .child(adhkar_card)
+        .child(cal_cfg_card)
         .child(sound_card)
+        .child(updates_card)
         .child(appearance_card)
         .child(exit_row)
 }
@@ -1394,7 +1821,58 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
     }
 
     let body = match s.tab {
-        Tab::Today => col().w_full().child(today_view(s, p)),
+        Tab::Today => {
+            let mut today_col = col().w_full().gap(8.0);
+            if !s.update_banner_dismissed
+                && let UpdateCheckState::Available { available, .. } = &s.update_state
+            {
+                let msg = ensure_latin_digits(&format!(
+                    "{}: v{} — {}",
+                    i18n::t(lang, "updates.available"),
+                    available,
+                    i18n::t(lang, "updates.package_hint")
+                ));
+                today_col = today_col.child(
+                    logical_row(
+                        dir,
+                        [
+                            text(msg)
+                                .font(TextStyle::new(11.5, 600.0).family(UI_FAMILY).lh(16.0))
+                                .color(p.badge_fg)
+                                .grow(1.0),
+                            pill_button(
+                                "today/update_dismiss",
+                                i18n::t(lang, "updates.dismiss"),
+                                false,
+                                p,
+                                |st: &mut State| st.update_banner_dismissed = true,
+                            ),
+                        ],
+                    )
+                    .w_full()
+                    .px(12.0)
+                    .py(7.0)
+                    .radius(10.0)
+                    .items_center()
+                    .gap(8.0)
+                    .fill(p.badge_bg)
+                    .border(1.0, p.gold.alpha(0.5)),
+                );
+            }
+            today_col.child(today_view(s, p))
+        }
+        Tab::Adhkar => col()
+            .w_full()
+            .grow(1.0)
+            .min_h(0.0)
+            .scroll(ScrollSpec { stick_bottom: false })
+            .child(adhkar_view::view(s, p)),
+        Tab::Calendar => col()
+            .w_full()
+            .grow(1.0)
+            .min_h(0.0)
+            .scroll(ScrollSpec { stick_bottom: false })
+            .child(calendar_view::view(s, p)),
         Tab::Locations => col()
             .w_full()
             .grow(1.0)
@@ -1419,6 +1897,15 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
         .child(body)
 }
 
+fn step_clock_hm(raw: &str, delta_minutes: i32) -> String {
+    let norm = SettingsJson::normalize_clock_time(Some(raw), "09:00");
+    let parts: Vec<&str> = norm.split(':').collect();
+    let h = parts.first().and_then(|s| s.parse::<i32>().ok()).unwrap_or(9);
+    let m = parts.get(1).and_then(|s| s.parse::<i32>().ok()).unwrap_or(0);
+    let total = (h * 60 + m + delta_minutes).rem_euclid(1440);
+    format!("{:02}:{:02}", total / 60, total % 60)
+}
+
 fn init_placeholder() -> State {
     State::new(SettingsJson::create_default(), true, None, None, None)
 }
@@ -1428,6 +1915,16 @@ fn scene_omarchy(s: &mut State) {
 }
 fn scene_english(s: &mut State) {
     s.settings.language = "en".into();
+}
+fn scene_adhkar(s: &mut State) {
+    s.tab = Tab::Adhkar;
+}
+fn scene_adhkar_reader(s: &mut State) {
+    s.tab = Tab::Adhkar;
+    s.adhkar.open_collection(AdhkarCollectionKind::Morning);
+}
+fn scene_calendar(s: &mut State) {
+    s.tab = Tab::Calendar;
 }
 fn scene_locations(s: &mut State) {
     s.tab = Tab::Locations;
@@ -1443,7 +1940,7 @@ fn scene_overlay_omarchy(s: &mut State) {
     s.preview_overlay_scene = true;
 }
 
-/// Handle CLI subcommands (`--help`, `--version`, `status [--json]`, `activate`, `toggle-mute`, `dismiss-alert`, `test-overlay`, `quit`).
+/// Handle CLI subcommands (`--help`, `--version`, `status [--json]`, `activate`, `toggle-mute`, `dismiss-alert`, `test-overlay`, `open-adhkar`, `open-calendar`, `check-updates`, `quit`).
 /// Returns `Some(exit_code)` when handled without starting the GUI.
 fn handle_cli(args: &[String]) -> Option<i32> {
     let cmd = args.first()?.as_str();
@@ -1466,6 +1963,9 @@ fn handle_cli(args: &[String]) -> Option<i32> {
                  Commands:\n\
                  \x20 status [--json]             Print current prayer schedule snapshot as JSON\n\
                  \x20 activate                    Show/focus the running SAMT window\n\
+                 \x20 open-adhkar [SLUG]          Open the Adhkar library or reader\n\
+                 \x20 open-calendar               Open the Hijri calendar page\n\
+                 \x20 check-updates               Check GitHub Releases manifest (notice only)\n\
                  \x20 toggle-mute                 Toggle adhan/alert mute state\n\
                  \x20 dismiss-alert               Hide active overlay and stop audio playback\n\
                  \x20 test-overlay                Trigger a test prayer-start overlay\n\
@@ -1494,6 +1994,22 @@ fn handle_cli(args: &[String]) -> Option<i32> {
             Some(0)
         }
         "activate" => send_cli_cmd(&sock, IpcRequest::Activate),
+        "open-adhkar" => send_cli_cmd(
+            &sock,
+            IpcRequest::OpenAdhkar {
+                kind: args.get(1).cloned(),
+            },
+        ),
+        "open-calendar" => send_cli_cmd(&sock, IpcRequest::OpenCalendar),
+        "check-updates" => {
+            let state = updates::check_default_updates();
+            println!("{}", serde_json::to_string_pretty(&state).unwrap());
+            Some(if matches!(state, UpdateCheckState::Failed { .. }) {
+                1
+            } else {
+                0
+            })
+        }
         "toggle-mute" => send_cli_cmd(&sock, IpcRequest::ToggleMute),
         "dismiss-alert" => send_cli_cmd(&sock, IpcRequest::DismissAlert),
         "test-overlay" => send_cli_cmd(&sock, IpcRequest::TestOverlay),
@@ -1555,6 +2071,9 @@ fn main() {
     spec.scenes = &[
         ("omarchy", scene_omarchy),
         ("english", scene_english),
+        ("adhkar", scene_adhkar),
+        ("adhkar_reader", scene_adhkar_reader),
+        ("calendar", scene_calendar),
         ("locations", scene_locations),
         ("settings", scene_settings),
         ("overlay", scene_overlay),
@@ -1610,6 +2129,7 @@ fn main() {
     let tray_handle = if no_tray {
         None
     } else {
+        let app_adhkar = app_handle.clone();
         let ctrl_mute = controller.clone();
         let ctrl_dismiss = controller.clone();
         let ctrl_overlay = controller.clone();
@@ -1620,6 +2140,10 @@ fn main() {
         tray::start(
             app_handle.clone(),
             &initial_settings.language,
+            Arc::new(move || {
+                app_adhkar.open();
+                app_adhkar.update(|s, _tx| s.tab = Tab::Adhkar);
+            }),
             Arc::new(move || {
                 let m = ctrl_mute.toggle_mute();
                 ui_sync_mute.update(move |s, _tx| s.muted = m);
@@ -1666,6 +2190,22 @@ fn main() {
                 ctrl_ipc.trigger_test_overlay();
                 IpcResponse::ok()
             }
+            IpcRequest::OpenAdhkar { kind } => {
+                app_ipc.open();
+                let parsed = kind.as_deref().and_then(AdhkarCollectionKind::parse_slug);
+                app_ipc.update(move |s, _tx| {
+                    s.tab = Tab::Adhkar;
+                    if let Some(k) = parsed {
+                        s.adhkar.open_collection(k);
+                    }
+                });
+                IpcResponse::ok()
+            }
+            IpcRequest::OpenCalendar => {
+                app_ipc.open();
+                app_ipc.update(|s, _tx| s.tab = Tab::Calendar);
+                IpcResponse::ok()
+            }
             IpcRequest::Quit => {
                 ctrl_ipc.stop_audio();
                 app_ipc.quit();
@@ -1676,10 +2216,24 @@ fn main() {
         .ok()
     };
 
+    // Opt-outable startup update check (notice only; never self-installs).
+    if initial_settings.auto_check_updates {
+        let ctrl_upd = controller.clone();
+        let app_upd = app_handle.clone();
+        let _ = std::thread::Builder::new()
+            .name("samt-startup-update".into())
+            .spawn(move || {
+                std::thread::sleep(std::time::Duration::from_secs(5));
+                ctrl_upd.trigger_update_check(move |next_state| {
+                    app_upd.update(move |s, _tx| s.update_state = next_state);
+                });
+            });
+    }
+
     // Start 1-second background scheduler; updates Rune UI only while visible.
     {
         let ui_tick = app_handle.clone();
-        controller.spawn_scheduler(move |muted, active_alert| {
+        controller.spawn_scheduler(move |muted, active_alert, update_state| {
             if ui_tick.is_visible() {
                 ui_tick.update(move |s, _tx| {
                     if !s.fixed_clock {
@@ -1687,6 +2241,11 @@ fn main() {
                     }
                     s.muted = muted;
                     s.active_alert = active_alert;
+                    if matches!(update_state, UpdateCheckState::Available { .. } | UpdateCheckState::UpToDate { .. })
+                        || matches!(s.update_state, UpdateCheckState::Idle)
+                    {
+                        s.update_state = update_state;
+                    }
                 });
             }
         });

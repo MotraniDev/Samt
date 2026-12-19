@@ -45,6 +45,11 @@ pub enum IpcRequest {
     ToggleMute,
     SetMute { muted: bool },
     TestOverlay,
+    OpenAdhkar {
+        #[serde(default)]
+        kind: Option<String>,
+    },
+    OpenCalendar,
     Quit,
 }
 
@@ -431,7 +436,11 @@ mod tests {
                 let m = *muted_cb.lock().unwrap();
                 IpcResponse::with_status(build_status_snapshot(&settings, now, m, None, true))
             }
-            IpcRequest::DismissAlert | IpcRequest::TestOverlay | IpcRequest::Quit => IpcResponse::ok(),
+            IpcRequest::DismissAlert
+            | IpcRequest::TestOverlay
+            | IpcRequest::OpenAdhkar { .. }
+            | IpcRequest::OpenCalendar
+            | IpcRequest::Quit => IpcResponse::ok(),
             IpcRequest::SetMute { muted: val } => {
                 *muted_cb.lock().unwrap() = val;
                 IpcResponse::with_muted(val)
