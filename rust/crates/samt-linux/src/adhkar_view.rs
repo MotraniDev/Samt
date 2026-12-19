@@ -159,11 +159,9 @@ fn library_view(s: &State, p: Palette) -> El {
             text(i18n::t(lang, "adhkar.disclaimer"))
                 .font(TextStyle::new(11.0, 400.0).family(UI_FAMILY).lh(16.0))
                 .color(p.ivory_muted.alpha(0.75))
-                .align(if dir.is_rtl() {
-                    Align::End
-                } else {
-                    Align::Start
-                }),
+                .wrap()
+                .align(Align::Center)
+                .w_full(),
         )
 }
 
@@ -237,11 +235,18 @@ fn reader_view(s: &State, kind: AdhkarCollectionKind, p: Palette) -> El {
     .items_center()
     .justify_between();
 
+    let body_text = ensure_latin_digits(AdhkarBasmala::body_arabic(item));
+    // Use Amiri for Quranic surahs, Ayat al-Kursi, and any item with U+06DD (end-of-ayah):
+    // NotoNaskhArabic-Regular.ttf gives U+06DD adv=189 vs glyph_w=1118 (overlapping letters),
+    // while Amiri-Regular.ttf gives proper adv=1279 and crisp Quranic pause marks.
+    let use_quran_font = AdhkarBasmala::shows_basmala(item) || body_text.contains('\u{06DD}');
+
     let mut body_card = col()
         .w_full()
         .min_w(0.0)
-        .px(18.0)
-        .py(18.0)
+        .items_center()
+        .px(24.0)
+        .py(22.0)
         .radius(16.0)
         .gap(12.0)
         .fill(p.surface)
@@ -273,14 +278,24 @@ fn reader_view(s: &State, kind: AdhkarCollectionKind, p: Palette) -> El {
         );
     }
 
+    let body_style = if use_quran_font {
+        TextStyle::new(24.0, 400.0).family(DISPLAY_FAMILY).lh(46.0)
+    } else {
+        TextStyle::new(20.0, 400.0).family(NASKH_FAMILY).lh(36.0)
+    };
+
     body_card = body_card.child(
-        text(ensure_latin_digits(AdhkarBasmala::body_arabic(item)))
-            .font(TextStyle::new(20.0, 400.0).family(NASKH_FAMILY).lh(36.0))
+        text(body_text)
+            .font(body_style)
             .color(p.ivory)
             .wrap()
-            .align(Align::End)
+            .align(Align::Center)
             .w_full(),
     );
+
+    if item.benefit_text.is_some() || item.reference.is_some() {
+        body_card = body_card.child(row().w_full().h(1.0).fill(p.hairline));
+    }
 
     if let Some(benefit) = &item.benefit_text {
         body_card = body_card.child(
@@ -288,7 +303,7 @@ fn reader_view(s: &State, kind: AdhkarCollectionKind, p: Palette) -> El {
                 .font(TextStyle::new(12.5, 400.0).family(UI_FAMILY).lh(19.0))
                 .color(p.ivory_muted)
                 .wrap()
-                .align(Align::End)
+                .align(Align::Center)
                 .w_full(),
         );
     }
@@ -298,7 +313,7 @@ fn reader_view(s: &State, kind: AdhkarCollectionKind, p: Palette) -> El {
                 .font(TextStyle::new(11.5, 600.0).family(UI_FAMILY).lh(16.0))
                 .color(p.gold_soft.alpha(0.85))
                 .wrap()
-                .align(Align::End)
+                .align(Align::Center)
                 .w_full(),
         );
     }
@@ -409,10 +424,10 @@ fn reader_view(s: &State, kind: AdhkarCollectionKind, p: Palette) -> El {
     .items_center()
     .justify_between();
 
-    col()
+    let inner = col()
         .w_full()
+        .max_w(720.0)
         .gap(10.0)
-        .padding(2.0)
         .child(top_bar)
         .child(title_row)
         .child(body_card)
@@ -422,10 +437,10 @@ fn reader_view(s: &State, kind: AdhkarCollectionKind, p: Palette) -> El {
             text(i18n::t(lang, "adhkar.disclaimer"))
                 .font(TextStyle::new(11.0, 400.0).family(UI_FAMILY).lh(16.0))
                 .color(p.ivory_muted.alpha(0.75))
-                .align(if dir.is_rtl() {
-                    Align::End
-                } else {
-                    Align::Start
-                }),
-        )
+                .wrap()
+                .align(Align::Center)
+                .w_full(),
+        );
+
+    col().w_full().items_center().padding(2.0).child(inner)
 }

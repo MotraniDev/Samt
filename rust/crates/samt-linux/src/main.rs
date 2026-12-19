@@ -1923,6 +1923,11 @@ fn scene_adhkar_reader(s: &mut State) {
     s.tab = Tab::Adhkar;
     s.adhkar.open_collection(AdhkarCollectionKind::Morning);
 }
+fn scene_adhkar_surah(s: &mut State) {
+    s.tab = Tab::Adhkar;
+    s.adhkar.open_collection(AdhkarCollectionKind::AfterPrayer);
+    s.adhkar.active_index = 8; // 9/12 Surah Al-Ikhlas (U+06DD)
+}
 fn scene_calendar(s: &mut State) {
     s.tab = Tab::Calendar;
 }
@@ -2073,6 +2078,7 @@ fn main() {
         ("english", scene_english),
         ("adhkar", scene_adhkar),
         ("adhkar_reader", scene_adhkar_reader),
+        ("adhkar_surah", scene_adhkar_surah),
         ("calendar", scene_calendar),
         ("locations", scene_locations),
         ("settings", scene_settings),
