@@ -1,0 +1,43 @@
+# Maintainer: MotraniSoft
+pkgname=samt-linux
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Offline prayer times, countdown, and adhan alerts (Rust/Rune standalone Linux app)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/motranidev/Samt"
+license=('MIT')
+depends=('alsa-lib' 'dbus' 'libxkbcommon' 'wayland' 'vulkan-icd-loader')
+makedepends=('cargo' 'pkgconf')
+optdepends=('omarchy: live Omarchy theme tracking and optional shell bar widget')
+source=()
+
+build() {
+  cd "${startdir}/../../rust"
+  cargo build --release --locked -p samt-linux
+}
+
+check() {
+  cd "${startdir}/../../rust"
+  cargo test --release --locked --workspace
+}
+
+package() {
+  local root="${startdir}/../.."
+  install -Dm755 "${root}/rust/target/release/samt-linux" "${pkgdir}/usr/bin/samt-linux"
+  install -Dm644 "${root}/packaging/linux/samt.desktop" "${pkgdir}/usr/share/applications/samt.desktop"
+  install -Dm644 "${root}/packaging/linux/samt.service" "${pkgdir}/usr/lib/systemd/user/samt.service"
+
+  # Runtime audio library (NOT embedded into binary)
+  install -d "${pkgdir}/usr/share/samt/audio/library"
+  install -m644 "${root}/src/Samt.App/Assets/Audio/library/"*.mp3 \
+    "${pkgdir}/usr/share/samt/audio/library/"
+
+  # Optional Omarchy QML/Quickshell bar widget
+  install -d "${pkgdir}/usr/share/samt/omarchy-plugin/motranidev.samt/i18n"
+  install -m644 "${root}/packaging/omarchy-plugin/motranidev.samt/manifest.json" \
+    "${pkgdir}/usr/share/samt/omarchy-plugin/motranidev.samt/"
+  install -m644 "${root}/packaging/omarchy-plugin/motranidev.samt/BarWidget.qml" \
+    "${pkgdir}/usr/share/samt/omarchy-plugin/motranidev.samt/"
+  install -m644 "${root}/packaging/omarchy-plugin/motranidev.samt/i18n/"*.json \
+    "${pkgdir}/usr/share/samt/omarchy-plugin/motranidev.samt/i18n/"
+}

@@ -1,0 +1,14 @@
+{
+  "title": "SAMT",
+  "tooltip.offline": "SAMT est hors ligne — cliquer pour ouvrir",
+  "tooltip.next": "Suivante : %1 à %2 (%3)",
+  "tooltip.muted": "Alertes coupées",
+  "action.open": "Ouvrir SAMT",
+  "action.mute": "Muet",
+  "action.unmute": "Activer",
+  "action.dismiss": "Arrêter l'Adhan",
+  "status.muted": "Alertes coupées",
+  "status.daemon_off": "Service en arrière-plan arrêté",
+  "status.qibla": "Qibla %1° (%2)",
+  "status.empty": "Lancez SAMT pour charger les horaires"
+}

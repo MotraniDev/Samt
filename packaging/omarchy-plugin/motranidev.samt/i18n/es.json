@@ -1,0 +1,14 @@
+{
+  "title": "SAMT",
+  "tooltip.offline": "SAMT sin conexión — clic para abrir",
+  "tooltip.next": "Siguiente: %1 a las %2 (%3)",
+  "tooltip.muted": "Alertas silenciadas",
+  "action.open": "Abrir SAMT",
+  "action.mute": "Silenciar",
+  "action.unmute": "Activar",
+  "action.dismiss": "Detener Adhan",
+  "status.muted": "Alertas silenciadas",
+  "status.daemon_off": "Servicio en segundo plano detenido",
+  "status.qibla": "Qibla %1° (%2)",
+  "status.empty": "Inicia SAMT para cargar los horarios"
+}

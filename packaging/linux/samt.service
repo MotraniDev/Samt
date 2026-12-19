@@ -1,0 +1,14 @@
+[Unit]
+Description=SAMT offline prayer times daemon (background tray residency)
+PartOf=graphical-session.target
+After=graphical-session.target dbus.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/samt-linux --background
+Restart=on-failure
+RestartSec=5
+Environment=SAMT_ASSETS_DIR=/usr/share/samt
+
+[Install]
+WantedBy=graphical-session.target

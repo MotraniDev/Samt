@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "motranidev.samt",
+  "name": "SAMT",
+  "version": "0.1.0",
+  "author": "motranidev",
+  "description": "Next prayer countdown and quick controls powered by the standalone SAMT app",
+  "kinds": ["bar-widget"],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "SAMT Prayer Times",
+    "description": "Shows the next prayer countdown and opens quick controls for SAMT",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

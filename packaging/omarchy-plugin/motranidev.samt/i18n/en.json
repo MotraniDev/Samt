@@ -1,0 +1,14 @@
+{
+  "title": "SAMT",
+  "tooltip.offline": "SAMT is offline — click to open",
+  "tooltip.next": "Next: %1 at %2 (%3)",
+  "tooltip.muted": "Alerts muted",
+  "action.open": "Open SAMT",
+  "action.mute": "Mute",
+  "action.unmute": "Unmute",
+  "action.dismiss": "Dismiss Adhan",
+  "status.muted": "Alerts muted",
+  "status.daemon_off": "Background daemon stopped",
+  "status.qibla": "Qibla %1° (%2)",
+  "status.empty": "Start SAMT to load prayer times"
+}

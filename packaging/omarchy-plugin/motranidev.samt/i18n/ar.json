@@ -1,0 +1,14 @@
+{
+  "title": "سَمت",
+  "tooltip.offline": "سَمت غير متصل — انقر للفتح",
+  "tooltip.next": "التالية: %1 الساعة %2 (%3)",
+  "tooltip.muted": "التنبيهات مكتومة",
+  "action.open": "فتح سَمت",
+  "action.mute": "كتم",
+  "action.unmute": "تفعيل",
+  "action.dismiss": "إيقاف الأذان",
+  "status.muted": "التنبيهات مكتومة",
+  "status.daemon_off": "الخدمة الخلفية متوقفة",
+  "status.qibla": "القبلة %1° (%2)",
+  "status.empty": "شغّل سَمت لعرض المواقيت"
+}

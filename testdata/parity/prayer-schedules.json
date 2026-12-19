@@ -1,0 +1,2327 @@
+{
+  "cases": [
+    {
+      "name": "preset-algeria-winter",
+      "date": "2025-01-15",
+      "location": {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "algeria",
+        "displayName": "Algeria (18\u00B0/17\u00B0)",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-01-15T06:44:06\u002B01:00",
+        "Sunrise": "2025-01-15T08:09:33\u002B01:00",
+        "Dhuhr": "2025-01-15T13:18:59\u002B01:00",
+        "Asr": "2025-01-15T16:09:11\u002B01:00",
+        "Maghrib": "2025-01-15T18:28:25\u002B01:00",
+        "Isha": "2025-01-15T19:49:01\u002B01:00",
+        "Imsak": "2025-01-15T06:34:06\u002B01:00",
+        "Midnight": "2025-01-15T00:36:16\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-01-15T06:44:00\u002B01:00",
+        "Sunrise": "2025-01-15T08:10:00\u002B01:00",
+        "Dhuhr": "2025-01-15T13:19:00\u002B01:00",
+        "Asr": "2025-01-15T16:09:00\u002B01:00",
+        "Maghrib": "2025-01-15T18:28:00\u002B01:00",
+        "Isha": "2025-01-15T19:49:00\u002B01:00",
+        "Imsak": "2025-01-15T06:34:00\u002B01:00",
+        "Midnight": "2025-01-15T00:36:00\u002B01:00"
+      }
+    },
+    {
+      "name": "preset-algeria-summer",
+      "date": "2025-06-21",
+      "location": {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "algeria",
+        "displayName": "Algeria (18\u00B0/17\u00B0)",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-06-21T04:25:47\u002B01:00",
+        "Sunrise": "2025-06-21T06:05:14\u002B01:00",
+        "Dhuhr": "2025-06-21T13:11:26\u002B01:00",
+        "Asr": "2025-06-21T16:50:44\u002B01:00",
+        "Maghrib": "2025-06-21T20:17:38\u002B01:00",
+        "Isha": "2025-06-21T21:50:39\u002B01:00",
+        "Imsak": "2025-06-21T04:15:47\u002B01:00",
+        "Midnight": "2025-06-21T00:21:42\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-06-21T04:26:00\u002B01:00",
+        "Sunrise": "2025-06-21T06:05:00\u002B01:00",
+        "Dhuhr": "2025-06-21T13:11:00\u002B01:00",
+        "Asr": "2025-06-21T16:51:00\u002B01:00",
+        "Maghrib": "2025-06-21T20:18:00\u002B01:00",
+        "Isha": "2025-06-21T21:51:00\u002B01:00",
+        "Imsak": "2025-06-21T04:16:00\u002B01:00",
+        "Midnight": "2025-06-21T00:22:00\u002B01:00"
+      }
+    },
+    {
+      "name": "preset-mwl-winter",
+      "date": "2025-01-15",
+      "location": {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-01-15T06:44:06\u002B01:00",
+        "Sunrise": "2025-01-15T08:09:33\u002B01:00",
+        "Dhuhr": "2025-01-15T13:18:59\u002B01:00",
+        "Asr": "2025-01-15T16:09:11\u002B01:00",
+        "Maghrib": "2025-01-15T18:28:25\u002B01:00",
+        "Isha": "2025-01-15T19:49:01\u002B01:00",
+        "Imsak": "2025-01-15T06:34:06\u002B01:00",
+        "Midnight": "2025-01-15T00:36:16\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-01-15T06:44:00\u002B01:00",
+        "Sunrise": "2025-01-15T08:10:00\u002B01:00",
+        "Dhuhr": "2025-01-15T13:19:00\u002B01:00",
+        "Asr": "2025-01-15T16:09:00\u002B01:00",
+        "Maghrib": "2025-01-15T18:28:00\u002B01:00",
+        "Isha": "2025-01-15T19:49:00\u002B01:00",
+        "Imsak": "2025-01-15T06:34:00\u002B01:00",
+        "Midnight": "2025-01-15T00:36:00\u002B01:00"
+      }
+    },
+    {
+      "name": "preset-mwl-summer",
+      "date": "2025-06-21",
+      "location": {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-06-21T04:25:47\u002B01:00",
+        "Sunrise": "2025-06-21T06:05:14\u002B01:00",
+        "Dhuhr": "2025-06-21T13:11:26\u002B01:00",
+        "Asr": "2025-06-21T16:50:44\u002B01:00",
+        "Maghrib": "2025-06-21T20:17:38\u002B01:00",
+        "Isha": "2025-06-21T21:50:39\u002B01:00",
+        "Imsak": "2025-06-21T04:15:47\u002B01:00",
+        "Midnight": "2025-06-21T00:21:42\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-06-21T04:26:00\u002B01:00",
+        "Sunrise": "2025-06-21T06:05:00\u002B01:00",
+        "Dhuhr": "2025-06-21T13:11:00\u002B01:00",
+        "Asr": "2025-06-21T16:51:00\u002B01:00",
+        "Maghrib": "2025-06-21T20:18:00\u002B01:00",
+        "Isha": "2025-06-21T21:51:00\u002B01:00",
+        "Imsak": "2025-06-21T04:16:00\u002B01:00",
+        "Midnight": "2025-06-21T00:22:00\u002B01:00"
+      }
+    },
+    {
+      "name": "preset-isna-winter",
+      "date": "2025-01-15",
+      "location": {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "isna",
+        "displayName": "ISNA",
+        "fajrAngleDegrees": 15,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 15,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-01-15T06:58:41\u002B01:00",
+        "Sunrise": "2025-01-15T08:09:33\u002B01:00",
+        "Dhuhr": "2025-01-15T13:18:59\u002B01:00",
+        "Asr": "2025-01-15T16:09:11\u002B01:00",
+        "Maghrib": "2025-01-15T18:28:25\u002B01:00",
+        "Isha": "2025-01-15T19:39:17\u002B01:00",
+        "Imsak": "2025-01-15T06:48:41\u002B01:00",
+        "Midnight": "2025-01-15T00:43:33\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-01-15T06:59:00\u002B01:00",
+        "Sunrise": "2025-01-15T08:10:00\u002B01:00",
+        "Dhuhr": "2025-01-15T13:19:00\u002B01:00",
+        "Asr": "2025-01-15T16:09:00\u002B01:00",
+        "Maghrib": "2025-01-15T18:28:00\u002B01:00",
+        "Isha": "2025-01-15T19:39:00\u002B01:00",
+        "Imsak": "2025-01-15T06:49:00\u002B01:00",
+        "Midnight": "2025-01-15T00:44:00\u002B01:00"
+      }
+    },
+    {
+      "name": "preset-isna-summer",
+      "date": "2025-06-21",
+      "location": {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "isna",
+        "displayName": "ISNA",
+        "fajrAngleDegrees": 15,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 15,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-06-21T04:44:44\u002B01:00",
+        "Sunrise": "2025-06-21T06:05:14\u002B01:00",
+        "Dhuhr": "2025-06-21T13:11:26\u002B01:00",
+        "Asr": "2025-06-21T16:50:44\u002B01:00",
+        "Maghrib": "2025-06-21T20:17:38\u002B01:00",
+        "Isha": "2025-06-21T21:38:08\u002B01:00",
+        "Imsak": "2025-06-21T04:34:44\u002B01:00",
+        "Midnight": "2025-06-21T00:31:11\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-06-21T04:45:00\u002B01:00",
+        "Sunrise": "2025-06-21T06:05:00\u002B01:00",
+        "Dhuhr": "2025-06-21T13:11:00\u002B01:00",
+        "Asr": "2025-06-21T16:51:00\u002B01:00",
+        "Maghrib": "2025-06-21T20:18:00\u002B01:00",
+        "Isha": "2025-06-21T21:38:00\u002B01:00",
+        "Imsak": "2025-06-21T04:35:00\u002B01:00",
+        "Midnight": "2025-06-21T00:31:00\u002B01:00"
+      }
+    },
+    {
+      "name": "preset-egypt-winter",
+      "date": "2025-01-15",
+      "location": {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "egypt",
+        "displayName": "Egyptian General Authority",
+        "fajrAngleDegrees": 19.5,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17.5,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-01-15T06:36:51\u002B01:00",
+        "Sunrise": "2025-01-15T08:09:33\u002B01:00",
+        "Dhuhr": "2025-01-15T13:18:59\u002B01:00",
+        "Asr": "2025-01-15T16:09:11\u002B01:00",
+        "Maghrib": "2025-01-15T18:28:25\u002B01:00",
+        "Isha": "2025-01-15T19:51:26\u002B01:00",
+        "Imsak": "2025-01-15T06:26:51\u002B01:00",
+        "Midnight": "2025-01-15T00:32:38\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-01-15T06:37:00\u002B01:00",
+        "Sunrise": "2025-01-15T08:10:00\u002B01:00",
+        "Dhuhr": "2025-01-15T13:19:00\u002B01:00",
+        "Asr": "2025-01-15T16:09:00\u002B01:00",
+        "Maghrib": "2025-01-15T18:28:00\u002B01:00",
+        "Isha": "2025-01-15T19:51:00\u002B01:00",
+        "Imsak": "2025-01-15T06:27:00\u002B01:00",
+        "Midnight": "2025-01-15T00:33:00\u002B01:00"
+      }
+    },
+    {
+      "name": "preset-egypt-summer",
+      "date": "2025-06-21",
+      "location": {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "egypt",
+        "displayName": "Egyptian General Authority",
+        "fajrAngleDegrees": 19.5,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17.5,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-06-21T04:15:54\u002B01:00",
+        "Sunrise": "2025-06-21T06:05:14\u002B01:00",
+        "Dhuhr": "2025-06-21T13:11:26\u002B01:00",
+        "Asr": "2025-06-21T16:50:44\u002B01:00",
+        "Maghrib": "2025-06-21T20:17:38\u002B01:00",
+        "Isha": "2025-06-21T21:53:51\u002B01:00",
+        "Imsak": "2025-06-21T04:05:54\u002B01:00",
+        "Midnight": "2025-06-21T00:16:46\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-06-21T04:16:00\u002B01:00",
+        "Sunrise": "2025-06-21T06:05:00\u002B01:00",
+        "Dhuhr": "2025-06-21T13:11:00\u002B01:00",
+        "Asr": "2025-06-21T16:51:00\u002B01:00",
+        "Maghrib": "2025-06-21T20:18:00\u002B01:00",
+        "Isha": "2025-06-21T21:54:00\u002B01:00",
+        "Imsak": "2025-06-21T04:06:00\u002B01:00",
+        "Midnight": "2025-06-21T00:17:00\u002B01:00"
+      }
+    },
+    {
+      "name": "preset-umm_al_qura-winter",
+      "date": "2025-01-15",
+      "location": {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "umm_al_qura",
+        "displayName": "Umm al-Qura",
+        "fajrAngleDegrees": 18.5,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "MinutesAfter",
+          "angleDegrees": 0,
+          "minutesAfter": 90
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-01-15T06:41:41\u002B01:00",
+        "Sunrise": "2025-01-15T08:09:33\u002B01:00",
+        "Dhuhr": "2025-01-15T13:18:59\u002B01:00",
+        "Asr": "2025-01-15T16:09:11\u002B01:00",
+        "Maghrib": "2025-01-15T18:28:25\u002B01:00",
+        "Isha": "2025-01-15T19:58:25\u002B01:00",
+        "Imsak": "2025-01-15T06:31:41\u002B01:00",
+        "Midnight": "2025-01-15T00:35:03\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-01-15T06:42:00\u002B01:00",
+        "Sunrise": "2025-01-15T08:10:00\u002B01:00",
+        "Dhuhr": "2025-01-15T13:19:00\u002B01:00",
+        "Asr": "2025-01-15T16:09:00\u002B01:00",
+        "Maghrib": "2025-01-15T18:28:00\u002B01:00",
+        "Isha": "2025-01-15T19:58:00\u002B01:00",
+        "Imsak": "2025-01-15T06:32:00\u002B01:00",
+        "Midnight": "2025-01-15T00:35:00\u002B01:00"
+      }
+    },
+    {
+      "name": "preset-umm_al_qura-summer",
+      "date": "2025-06-21",
+      "location": {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "umm_al_qura",
+        "displayName": "Umm al-Qura",
+        "fajrAngleDegrees": 18.5,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "MinutesAfter",
+          "angleDegrees": 0,
+          "minutesAfter": 90
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-06-21T04:22:31\u002B01:00",
+        "Sunrise": "2025-06-21T06:05:14\u002B01:00",
+        "Dhuhr": "2025-06-21T13:11:26\u002B01:00",
+        "Asr": "2025-06-21T16:50:44\u002B01:00",
+        "Maghrib": "2025-06-21T20:17:38\u002B01:00",
+        "Isha": "2025-06-21T21:47:38\u002B01:00",
+        "Imsak": "2025-06-21T04:12:31\u002B01:00",
+        "Midnight": "2025-06-21T00:20:04\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-06-21T04:23:00\u002B01:00",
+        "Sunrise": "2025-06-21T06:05:00\u002B01:00",
+        "Dhuhr": "2025-06-21T13:11:00\u002B01:00",
+        "Asr": "2025-06-21T16:51:00\u002B01:00",
+        "Maghrib": "2025-06-21T20:18:00\u002B01:00",
+        "Isha": "2025-06-21T21:48:00\u002B01:00",
+        "Imsak": "2025-06-21T04:13:00\u002B01:00",
+        "Midnight": "2025-06-21T00:20:00\u002B01:00"
+      }
+    },
+    {
+      "name": "preset-karachi-winter",
+      "date": "2025-01-15",
+      "location": {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "karachi",
+        "displayName": "University of Islamic Sciences, Karachi",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 18,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-01-15T06:44:06\u002B01:00",
+        "Sunrise": "2025-01-15T08:09:33\u002B01:00",
+        "Dhuhr": "2025-01-15T13:18:59\u002B01:00",
+        "Asr": "2025-01-15T16:09:11\u002B01:00",
+        "Maghrib": "2025-01-15T18:28:25\u002B01:00",
+        "Isha": "2025-01-15T19:53:52\u002B01:00",
+        "Imsak": "2025-01-15T06:34:06\u002B01:00",
+        "Midnight": "2025-01-15T00:36:16\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-01-15T06:44:00\u002B01:00",
+        "Sunrise": "2025-01-15T08:10:00\u002B01:00",
+        "Dhuhr": "2025-01-15T13:19:00\u002B01:00",
+        "Asr": "2025-01-15T16:09:00\u002B01:00",
+        "Maghrib": "2025-01-15T18:28:00\u002B01:00",
+        "Isha": "2025-01-15T19:54:00\u002B01:00",
+        "Imsak": "2025-01-15T06:34:00\u002B01:00",
+        "Midnight": "2025-01-15T00:36:00\u002B01:00"
+      }
+    },
+    {
+      "name": "preset-karachi-summer",
+      "date": "2025-06-21",
+      "location": {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "karachi",
+        "displayName": "University of Islamic Sciences, Karachi",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 18,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-06-21T04:25:47\u002B01:00",
+        "Sunrise": "2025-06-21T06:05:14\u002B01:00",
+        "Dhuhr": "2025-06-21T13:11:26\u002B01:00",
+        "Asr": "2025-06-21T16:50:44\u002B01:00",
+        "Maghrib": "2025-06-21T20:17:38\u002B01:00",
+        "Isha": "2025-06-21T21:57:05\u002B01:00",
+        "Imsak": "2025-06-21T04:15:47\u002B01:00",
+        "Midnight": "2025-06-21T00:21:42\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-06-21T04:26:00\u002B01:00",
+        "Sunrise": "2025-06-21T06:05:00\u002B01:00",
+        "Dhuhr": "2025-06-21T13:11:00\u002B01:00",
+        "Asr": "2025-06-21T16:51:00\u002B01:00",
+        "Maghrib": "2025-06-21T20:18:00\u002B01:00",
+        "Isha": "2025-06-21T21:57:00\u002B01:00",
+        "Imsak": "2025-06-21T04:16:00\u002B01:00",
+        "Midnight": "2025-06-21T00:22:00\u002B01:00"
+      }
+    },
+    {
+      "name": "custom-minutes-after-maghrib-hanafi",
+      "date": "2025-01-15",
+      "location": {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "custom",
+        "displayName": "Custom",
+        "fajrAngleDegrees": 17.5,
+        "maghrib": {
+          "kind": "MinutesAfter",
+          "angleDegrees": 0,
+          "minutesAfter": 4
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 16,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Hanafi",
+        "highLatitudeRule": "MiddleOfTheNight",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 15,
+        "minuteAdjustments": {
+          "Fajr": -2,
+          "Dhuhr": 3,
+          "Maghrib": 1,
+          "Isha": -1
+        }
+      },
+      "rawTimes": {
+        "Fajr": "2025-01-15T06:46:32\u002B01:00",
+        "Sunrise": "2025-01-15T08:09:33\u002B01:00",
+        "Dhuhr": "2025-01-15T13:18:59\u002B01:00",
+        "Asr": "2025-01-15T16:51:16\u002B01:00",
+        "Maghrib": "2025-01-15T18:32:25\u002B01:00",
+        "Isha": "2025-01-15T19:44:09\u002B01:00",
+        "Imsak": "2025-01-15T06:31:32\u002B01:00",
+        "Midnight": "2025-01-15T00:37:28\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-01-15T06:45:00\u002B01:00",
+        "Sunrise": "2025-01-15T08:10:00\u002B01:00",
+        "Dhuhr": "2025-01-15T13:22:00\u002B01:00",
+        "Asr": "2025-01-15T16:51:00\u002B01:00",
+        "Maghrib": "2025-01-15T18:33:00\u002B01:00",
+        "Isha": "2025-01-15T19:43:00\u002B01:00",
+        "Imsak": "2025-01-15T06:32:00\u002B01:00",
+        "Midnight": "2025-01-15T00:37:00\u002B01:00"
+      }
+    },
+    {
+      "name": "asr-hanafi-algeria",
+      "date": "2025-01-15",
+      "location": {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "algeria",
+        "displayName": "Algeria (18\u00B0/17\u00B0)",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Hanafi",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-01-15T06:44:06\u002B01:00",
+        "Sunrise": "2025-01-15T08:09:33\u002B01:00",
+        "Dhuhr": "2025-01-15T13:18:59\u002B01:00",
+        "Asr": "2025-01-15T16:51:16\u002B01:00",
+        "Maghrib": "2025-01-15T18:28:25\u002B01:00",
+        "Isha": "2025-01-15T19:49:01\u002B01:00",
+        "Imsak": "2025-01-15T06:34:06\u002B01:00",
+        "Midnight": "2025-01-15T00:36:16\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-01-15T06:44:00\u002B01:00",
+        "Sunrise": "2025-01-15T08:10:00\u002B01:00",
+        "Dhuhr": "2025-01-15T13:19:00\u002B01:00",
+        "Asr": "2025-01-15T16:51:00\u002B01:00",
+        "Maghrib": "2025-01-15T18:28:00\u002B01:00",
+        "Isha": "2025-01-15T19:49:00\u002B01:00",
+        "Imsak": "2025-01-15T06:34:00\u002B01:00",
+        "Midnight": "2025-01-15T00:36:00\u002B01:00"
+      }
+    },
+    {
+      "name": "asr-hanafi-summer",
+      "date": "2025-06-21",
+      "location": {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "algeria",
+        "displayName": "Algeria (18\u00B0/17\u00B0)",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Hanafi",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-06-21T04:25:47\u002B01:00",
+        "Sunrise": "2025-06-21T06:05:14\u002B01:00",
+        "Dhuhr": "2025-06-21T13:11:26\u002B01:00",
+        "Asr": "2025-06-21T18:07:39\u002B01:00",
+        "Maghrib": "2025-06-21T20:17:38\u002B01:00",
+        "Isha": "2025-06-21T21:50:39\u002B01:00",
+        "Imsak": "2025-06-21T04:15:47\u002B01:00",
+        "Midnight": "2025-06-21T00:21:42\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-06-21T04:26:00\u002B01:00",
+        "Sunrise": "2025-06-21T06:05:00\u002B01:00",
+        "Dhuhr": "2025-06-21T13:11:00\u002B01:00",
+        "Asr": "2025-06-21T18:08:00\u002B01:00",
+        "Maghrib": "2025-06-21T20:18:00\u002B01:00",
+        "Isha": "2025-06-21T21:51:00\u002B01:00",
+        "Imsak": "2025-06-21T04:16:00\u002B01:00",
+        "Midnight": "2025-06-21T00:22:00\u002B01:00"
+      }
+    },
+    {
+      "name": "oslo-june-None",
+      "date": "2025-06-21",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "displayName": "Oslo",
+        "latitude": 59.9139,
+        "longitude": 10.7522,
+        "timeZoneId": "Europe/Oslo",
+        "ianaTimeZoneId": "Europe/Oslo",
+        "countryCode": "NO",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "None",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-06-21T02:23:46\u002B02:00",
+        "Sunrise": "2025-06-21T03:53:46\u002B02:00",
+        "Dhuhr": "2025-06-21T13:18:45\u002B02:00",
+        "Asr": "2025-06-21T18:00:21\u002B02:00",
+        "Maghrib": "2025-06-21T22:43:43\u002B02:00",
+        "Isha": "2025-06-21T00:13:43\u002B02:00",
+        "Imsak": "2025-06-21T02:13:46\u002B02:00",
+        "Midnight": "2025-06-21T00:33:45\u002B02:00"
+      },
+      "times": {
+        "Fajr": "2025-06-21T02:24:00\u002B02:00",
+        "Sunrise": "2025-06-21T03:54:00\u002B02:00",
+        "Dhuhr": "2025-06-21T13:19:00\u002B02:00",
+        "Asr": "2025-06-21T18:00:00\u002B02:00",
+        "Maghrib": "2025-06-21T22:44:00\u002B02:00",
+        "Isha": "2025-06-21T00:14:00\u002B02:00",
+        "Imsak": "2025-06-21T02:14:00\u002B02:00",
+        "Midnight": "2025-06-21T00:34:00\u002B02:00"
+      }
+    },
+    {
+      "name": "oslo-dec-None",
+      "date": "2025-12-21",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "displayName": "Oslo",
+        "latitude": 59.9139,
+        "longitude": 10.7522,
+        "timeZoneId": "Europe/Oslo",
+        "ianaTimeZoneId": "Europe/Oslo",
+        "countryCode": "NO",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "None",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-12-21T06:32:25\u002B01:00",
+        "Sunrise": "2025-12-21T09:17:59\u002B01:00",
+        "Dhuhr": "2025-12-21T12:14:54\u002B01:00",
+        "Asr": "2025-12-21T13:07:17\u002B01:00",
+        "Maghrib": "2025-12-21T15:11:50\u002B01:00",
+        "Isha": "2025-12-21T17:49:04\u002B01:00",
+        "Imsak": "2025-12-21T06:22:25\u002B01:00",
+        "Midnight": "2025-12-21T22:52:07\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-12-21T06:32:00\u002B01:00",
+        "Sunrise": "2025-12-21T09:18:00\u002B01:00",
+        "Dhuhr": "2025-12-21T12:15:00\u002B01:00",
+        "Asr": "2025-12-21T13:07:00\u002B01:00",
+        "Maghrib": "2025-12-21T15:12:00\u002B01:00",
+        "Isha": "2025-12-21T17:49:00\u002B01:00",
+        "Imsak": "2025-12-21T06:22:00\u002B01:00",
+        "Midnight": "2025-12-21T22:52:00\u002B01:00"
+      }
+    },
+    {
+      "name": "reykjavik-june-None",
+      "date": "2025-06-21",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000002",
+        "displayName": "Reykjavik",
+        "latitude": 64.1466,
+        "longitude": -21.9426,
+        "timeZoneId": "Atlantic/Reykjavik",
+        "ianaTimeZoneId": "Atlantic/Reykjavik",
+        "countryCode": "IS",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "None",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-06-21T01:25:15\u002B00:00",
+        "Sunrise": "2025-06-21T02:55:15\u002B00:00",
+        "Dhuhr": "2025-06-21T13:29:33\u002B00:00",
+        "Asr": "2025-06-21T18:22:25\u002B00:00",
+        "Maghrib": "2025-06-21T00:03:51\u002B00:00",
+        "Isha": "2025-06-21T01:33:51\u002B00:00",
+        "Imsak": "2025-06-21T01:15:15\u002B00:00",
+        "Midnight": "2025-06-21T12:44:33\u002B00:00"
+      },
+      "times": {
+        "Fajr": "2025-06-21T01:25:00\u002B00:00",
+        "Sunrise": "2025-06-21T02:55:00\u002B00:00",
+        "Dhuhr": "2025-06-21T13:30:00\u002B00:00",
+        "Asr": "2025-06-21T18:22:00\u002B00:00",
+        "Maghrib": "2025-06-21T00:04:00\u002B00:00",
+        "Isha": "2025-06-21T01:34:00\u002B00:00",
+        "Imsak": "2025-06-21T01:15:00\u002B00:00",
+        "Midnight": "2025-06-21T12:45:00\u002B00:00"
+      }
+    },
+    {
+      "name": "oslo-june-MiddleOfTheNight",
+      "date": "2025-06-21",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "displayName": "Oslo",
+        "latitude": 59.9139,
+        "longitude": 10.7522,
+        "timeZoneId": "Europe/Oslo",
+        "ianaTimeZoneId": "Europe/Oslo",
+        "countryCode": "NO",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "MiddleOfTheNight",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-06-21T01:18:45\u002B02:00",
+        "Sunrise": "2025-06-21T03:53:46\u002B02:00",
+        "Dhuhr": "2025-06-21T13:18:45\u002B02:00",
+        "Asr": "2025-06-21T18:00:21\u002B02:00",
+        "Maghrib": "2025-06-21T22:43:43\u002B02:00",
+        "Isha": "2025-06-21T01:18:45\u002B02:00",
+        "Imsak": "2025-06-21T01:08:45\u002B02:00",
+        "Midnight": "2025-06-21T00:01:14\u002B02:00"
+      },
+      "times": {
+        "Fajr": "2025-06-21T01:19:00\u002B02:00",
+        "Sunrise": "2025-06-21T03:54:00\u002B02:00",
+        "Dhuhr": "2025-06-21T13:19:00\u002B02:00",
+        "Asr": "2025-06-21T18:00:00\u002B02:00",
+        "Maghrib": "2025-06-21T22:44:00\u002B02:00",
+        "Isha": "2025-06-21T01:19:00\u002B02:00",
+        "Imsak": "2025-06-21T01:09:00\u002B02:00",
+        "Midnight": "2025-06-21T00:01:00\u002B02:00"
+      }
+    },
+    {
+      "name": "oslo-dec-MiddleOfTheNight",
+      "date": "2025-12-21",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "displayName": "Oslo",
+        "latitude": 59.9139,
+        "longitude": 10.7522,
+        "timeZoneId": "Europe/Oslo",
+        "ianaTimeZoneId": "Europe/Oslo",
+        "countryCode": "NO",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "MiddleOfTheNight",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-12-21T06:32:25\u002B01:00",
+        "Sunrise": "2025-12-21T09:17:59\u002B01:00",
+        "Dhuhr": "2025-12-21T12:14:54\u002B01:00",
+        "Asr": "2025-12-21T13:07:17\u002B01:00",
+        "Maghrib": "2025-12-21T15:11:50\u002B01:00",
+        "Isha": "2025-12-21T17:49:04\u002B01:00",
+        "Imsak": "2025-12-21T06:22:25\u002B01:00",
+        "Midnight": "2025-12-21T22:52:07\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-12-21T06:32:00\u002B01:00",
+        "Sunrise": "2025-12-21T09:18:00\u002B01:00",
+        "Dhuhr": "2025-12-21T12:15:00\u002B01:00",
+        "Asr": "2025-12-21T13:07:00\u002B01:00",
+        "Maghrib": "2025-12-21T15:12:00\u002B01:00",
+        "Isha": "2025-12-21T17:49:00\u002B01:00",
+        "Imsak": "2025-12-21T06:22:00\u002B01:00",
+        "Midnight": "2025-12-21T22:52:00\u002B01:00"
+      }
+    },
+    {
+      "name": "reykjavik-june-MiddleOfTheNight",
+      "date": "2025-06-21",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000002",
+        "displayName": "Reykjavik",
+        "latitude": 64.1466,
+        "longitude": -21.9426,
+        "timeZoneId": "Atlantic/Reykjavik",
+        "ianaTimeZoneId": "Atlantic/Reykjavik",
+        "countryCode": "IS",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "MiddleOfTheNight",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-06-21T01:29:33\u002B00:00",
+        "Sunrise": "2025-06-21T02:55:15\u002B00:00",
+        "Dhuhr": "2025-06-21T13:29:33\u002B00:00",
+        "Asr": "2025-06-21T18:22:25\u002B00:00",
+        "Maghrib": "2025-06-21T00:03:51\u002B00:00",
+        "Isha": "2025-06-21T01:29:33\u002B00:00",
+        "Imsak": "2025-06-21T01:19:33\u002B00:00",
+        "Midnight": "2025-06-21T12:46:42\u002B00:00"
+      },
+      "times": {
+        "Fajr": "2025-06-21T01:30:00\u002B00:00",
+        "Sunrise": "2025-06-21T02:55:00\u002B00:00",
+        "Dhuhr": "2025-06-21T13:30:00\u002B00:00",
+        "Asr": "2025-06-21T18:22:00\u002B00:00",
+        "Maghrib": "2025-06-21T00:04:00\u002B00:00",
+        "Isha": "2025-06-21T01:30:00\u002B00:00",
+        "Imsak": "2025-06-21T01:20:00\u002B00:00",
+        "Midnight": "2025-06-21T12:47:00\u002B00:00"
+      }
+    },
+    {
+      "name": "oslo-june-OneSeventhOfTheNight",
+      "date": "2025-06-21",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "displayName": "Oslo",
+        "latitude": 59.9139,
+        "longitude": 10.7522,
+        "timeZoneId": "Europe/Oslo",
+        "ianaTimeZoneId": "Europe/Oslo",
+        "countryCode": "NO",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "OneSeventhOfTheNight",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-06-21T03:09:29\u002B02:00",
+        "Sunrise": "2025-06-21T03:53:46\u002B02:00",
+        "Dhuhr": "2025-06-21T13:18:45\u002B02:00",
+        "Asr": "2025-06-21T18:00:21\u002B02:00",
+        "Maghrib": "2025-06-21T22:43:43\u002B02:00",
+        "Isha": "2025-06-21T23:28:01\u002B02:00",
+        "Imsak": "2025-06-21T02:59:29\u002B02:00",
+        "Midnight": "2025-06-21T00:56:36\u002B02:00"
+      },
+      "times": {
+        "Fajr": "2025-06-21T03:09:00\u002B02:00",
+        "Sunrise": "2025-06-21T03:54:00\u002B02:00",
+        "Dhuhr": "2025-06-21T13:19:00\u002B02:00",
+        "Asr": "2025-06-21T18:00:00\u002B02:00",
+        "Maghrib": "2025-06-21T22:44:00\u002B02:00",
+        "Isha": "2025-06-21T23:28:00\u002B02:00",
+        "Imsak": "2025-06-21T02:59:00\u002B02:00",
+        "Midnight": "2025-06-21T00:57:00\u002B02:00"
+      }
+    },
+    {
+      "name": "oslo-dec-OneSeventhOfTheNight",
+      "date": "2025-12-21",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "displayName": "Oslo",
+        "latitude": 59.9139,
+        "longitude": 10.7522,
+        "timeZoneId": "Europe/Oslo",
+        "ianaTimeZoneId": "Europe/Oslo",
+        "countryCode": "NO",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "OneSeventhOfTheNight",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-12-21T06:32:25\u002B01:00",
+        "Sunrise": "2025-12-21T09:17:59\u002B01:00",
+        "Dhuhr": "2025-12-21T12:14:54\u002B01:00",
+        "Asr": "2025-12-21T13:07:17\u002B01:00",
+        "Maghrib": "2025-12-21T15:11:50\u002B01:00",
+        "Isha": "2025-12-21T17:49:04\u002B01:00",
+        "Imsak": "2025-12-21T06:22:25\u002B01:00",
+        "Midnight": "2025-12-21T22:52:07\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-12-21T06:32:00\u002B01:00",
+        "Sunrise": "2025-12-21T09:18:00\u002B01:00",
+        "Dhuhr": "2025-12-21T12:15:00\u002B01:00",
+        "Asr": "2025-12-21T13:07:00\u002B01:00",
+        "Maghrib": "2025-12-21T15:12:00\u002B01:00",
+        "Isha": "2025-12-21T17:49:00\u002B01:00",
+        "Imsak": "2025-12-21T06:22:00\u002B01:00",
+        "Midnight": "2025-12-21T22:52:00\u002B01:00"
+      }
+    },
+    {
+      "name": "reykjavik-june-OneSeventhOfTheNight",
+      "date": "2025-06-21",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000002",
+        "displayName": "Reykjavik",
+        "latitude": 64.1466,
+        "longitude": -21.9426,
+        "timeZoneId": "Atlantic/Reykjavik",
+        "ianaTimeZoneId": "Atlantic/Reykjavik",
+        "countryCode": "IS",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "OneSeventhOfTheNight",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-06-21T02:30:45\u002B00:00",
+        "Sunrise": "2025-06-21T02:55:15\u002B00:00",
+        "Dhuhr": "2025-06-21T13:29:33\u002B00:00",
+        "Asr": "2025-06-21T18:22:25\u002B00:00",
+        "Maghrib": "2025-06-21T00:03:51\u002B00:00",
+        "Isha": "2025-06-21T00:28:20\u002B00:00",
+        "Imsak": "2025-06-21T02:20:45\u002B00:00",
+        "Midnight": "2025-06-21T13:17:18\u002B00:00"
+      },
+      "times": {
+        "Fajr": "2025-06-21T02:31:00\u002B00:00",
+        "Sunrise": "2025-06-21T02:55:00\u002B00:00",
+        "Dhuhr": "2025-06-21T13:30:00\u002B00:00",
+        "Asr": "2025-06-21T18:22:00\u002B00:00",
+        "Maghrib": "2025-06-21T00:04:00\u002B00:00",
+        "Isha": "2025-06-21T00:28:00\u002B00:00",
+        "Imsak": "2025-06-21T02:21:00\u002B00:00",
+        "Midnight": "2025-06-21T13:17:00\u002B00:00"
+      }
+    },
+    {
+      "name": "oslo-june-AngleBased",
+      "date": "2025-06-21",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "displayName": "Oslo",
+        "latitude": 59.9139,
+        "longitude": 10.7522,
+        "timeZoneId": "Europe/Oslo",
+        "ianaTimeZoneId": "Europe/Oslo",
+        "countryCode": "NO",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-06-21T02:20:45\u002B02:00",
+        "Sunrise": "2025-06-21T03:53:46\u002B02:00",
+        "Dhuhr": "2025-06-21T13:18:45\u002B02:00",
+        "Asr": "2025-06-21T18:00:21\u002B02:00",
+        "Maghrib": "2025-06-21T22:43:43\u002B02:00",
+        "Isha": "2025-06-21T00:16:44\u002B02:00",
+        "Imsak": "2025-06-21T02:10:45\u002B02:00",
+        "Midnight": "2025-06-21T00:32:14\u002B02:00"
+      },
+      "times": {
+        "Fajr": "2025-06-21T02:21:00\u002B02:00",
+        "Sunrise": "2025-06-21T03:54:00\u002B02:00",
+        "Dhuhr": "2025-06-21T13:19:00\u002B02:00",
+        "Asr": "2025-06-21T18:00:00\u002B02:00",
+        "Maghrib": "2025-06-21T22:44:00\u002B02:00",
+        "Isha": "2025-06-21T00:17:00\u002B02:00",
+        "Imsak": "2025-06-21T02:11:00\u002B02:00",
+        "Midnight": "2025-06-21T00:32:00\u002B02:00"
+      }
+    },
+    {
+      "name": "oslo-dec-AngleBased",
+      "date": "2025-12-21",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "displayName": "Oslo",
+        "latitude": 59.9139,
+        "longitude": 10.7522,
+        "timeZoneId": "Europe/Oslo",
+        "ianaTimeZoneId": "Europe/Oslo",
+        "countryCode": "NO",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-12-21T06:32:25\u002B01:00",
+        "Sunrise": "2025-12-21T09:17:59\u002B01:00",
+        "Dhuhr": "2025-12-21T12:14:54\u002B01:00",
+        "Asr": "2025-12-21T13:07:17\u002B01:00",
+        "Maghrib": "2025-12-21T15:11:50\u002B01:00",
+        "Isha": "2025-12-21T17:49:04\u002B01:00",
+        "Imsak": "2025-12-21T06:22:25\u002B01:00",
+        "Midnight": "2025-12-21T22:52:07\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-12-21T06:32:00\u002B01:00",
+        "Sunrise": "2025-12-21T09:18:00\u002B01:00",
+        "Dhuhr": "2025-12-21T12:15:00\u002B01:00",
+        "Asr": "2025-12-21T13:07:00\u002B01:00",
+        "Maghrib": "2025-12-21T15:12:00\u002B01:00",
+        "Isha": "2025-12-21T17:49:00\u002B01:00",
+        "Imsak": "2025-12-21T06:22:00\u002B01:00",
+        "Midnight": "2025-12-21T22:52:00\u002B01:00"
+      }
+    },
+    {
+      "name": "reykjavik-june-AngleBased",
+      "date": "2025-06-21",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000002",
+        "displayName": "Reykjavik",
+        "latitude": 64.1466,
+        "longitude": -21.9426,
+        "timeZoneId": "Atlantic/Reykjavik",
+        "ianaTimeZoneId": "Atlantic/Reykjavik",
+        "countryCode": "IS",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-06-21T02:03:49\u002B00:00",
+        "Sunrise": "2025-06-21T02:55:15\u002B00:00",
+        "Dhuhr": "2025-06-21T13:29:33\u002B00:00",
+        "Asr": "2025-06-21T18:22:25\u002B00:00",
+        "Maghrib": "2025-06-21T00:03:51\u002B00:00",
+        "Isha": "2025-06-21T00:55:16\u002B00:00",
+        "Imsak": "2025-06-21T01:53:49\u002B00:00",
+        "Midnight": "2025-06-21T13:03:50\u002B00:00"
+      },
+      "times": {
+        "Fajr": "2025-06-21T02:04:00\u002B00:00",
+        "Sunrise": "2025-06-21T02:55:00\u002B00:00",
+        "Dhuhr": "2025-06-21T13:30:00\u002B00:00",
+        "Asr": "2025-06-21T18:22:00\u002B00:00",
+        "Maghrib": "2025-06-21T00:04:00\u002B00:00",
+        "Isha": "2025-06-21T00:55:00\u002B00:00",
+        "Imsak": "2025-06-21T01:54:00\u002B00:00",
+        "Midnight": "2025-06-21T13:04:00\u002B00:00"
+      }
+    },
+    {
+      "name": "dst-paris-2025-03-29",
+      "date": "2025-03-29",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000003",
+        "displayName": "Paris",
+        "latitude": 48.8566,
+        "longitude": 2.3522,
+        "timeZoneId": "Europe/Paris",
+        "ianaTimeZoneId": "Europe/Paris",
+        "countryCode": "FR",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-03-29T04:45:09\u002B01:00",
+        "Sunrise": "2025-03-29T06:34:47\u002B01:00",
+        "Dhuhr": "2025-03-29T12:55:25\u002B01:00",
+        "Asr": "2025-03-29T16:25:27\u002B01:00",
+        "Maghrib": "2025-03-29T19:16:04\u002B01:00",
+        "Isha": "2025-03-29T20:58:52\u002B01:00",
+        "Imsak": "2025-03-29T04:35:09\u002B01:00",
+        "Midnight": "2025-03-29T00:00:37\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-03-29T04:45:00\u002B01:00",
+        "Sunrise": "2025-03-29T06:35:00\u002B01:00",
+        "Dhuhr": "2025-03-29T12:55:00\u002B01:00",
+        "Asr": "2025-03-29T16:25:00\u002B01:00",
+        "Maghrib": "2025-03-29T19:16:00\u002B01:00",
+        "Isha": "2025-03-29T20:59:00\u002B01:00",
+        "Imsak": "2025-03-29T04:35:00\u002B01:00",
+        "Midnight": "2025-03-29T00:01:00\u002B01:00"
+      }
+    },
+    {
+      "name": "dst-paris-2025-03-30",
+      "date": "2025-03-30",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000003",
+        "displayName": "Paris",
+        "latitude": 48.8566,
+        "longitude": 2.3522,
+        "timeZoneId": "Europe/Paris",
+        "ianaTimeZoneId": "Europe/Paris",
+        "countryCode": "FR",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-03-30T05:42:40\u002B02:00",
+        "Sunrise": "2025-03-30T07:32:41\u002B02:00",
+        "Dhuhr": "2025-03-30T13:55:07\u002B02:00",
+        "Asr": "2025-03-30T17:26:15\u002B02:00",
+        "Maghrib": "2025-03-30T20:17:34\u002B02:00",
+        "Isha": "2025-03-30T22:00:42\u002B02:00",
+        "Imsak": "2025-03-30T05:32:40\u002B02:00",
+        "Midnight": "2025-03-30T01:00:07\u002B02:00"
+      },
+      "times": {
+        "Fajr": "2025-03-30T05:43:00\u002B02:00",
+        "Sunrise": "2025-03-30T07:33:00\u002B02:00",
+        "Dhuhr": "2025-03-30T13:55:00\u002B02:00",
+        "Asr": "2025-03-30T17:26:00\u002B02:00",
+        "Maghrib": "2025-03-30T20:18:00\u002B02:00",
+        "Isha": "2025-03-30T22:01:00\u002B02:00",
+        "Imsak": "2025-03-30T05:33:00\u002B02:00",
+        "Midnight": "2025-03-30T01:00:00\u002B02:00"
+      }
+    },
+    {
+      "name": "dst-paris-2025-03-31",
+      "date": "2025-03-31",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000003",
+        "displayName": "Paris",
+        "latitude": 48.8566,
+        "longitude": 2.3522,
+        "timeZoneId": "Europe/Paris",
+        "ianaTimeZoneId": "Europe/Paris",
+        "countryCode": "FR",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-03-31T05:40:11\u002B02:00",
+        "Sunrise": "2025-03-31T07:30:36\u002B02:00",
+        "Dhuhr": "2025-03-31T13:54:50\u002B02:00",
+        "Asr": "2025-03-31T17:27:02\u002B02:00",
+        "Maghrib": "2025-03-31T20:19:03\u002B02:00",
+        "Isha": "2025-03-31T22:02:33\u002B02:00",
+        "Imsak": "2025-03-31T05:30:11\u002B02:00",
+        "Midnight": "2025-03-31T00:59:37\u002B02:00"
+      },
+      "times": {
+        "Fajr": "2025-03-31T05:40:00\u002B02:00",
+        "Sunrise": "2025-03-31T07:31:00\u002B02:00",
+        "Dhuhr": "2025-03-31T13:55:00\u002B02:00",
+        "Asr": "2025-03-31T17:27:00\u002B02:00",
+        "Maghrib": "2025-03-31T20:19:00\u002B02:00",
+        "Isha": "2025-03-31T22:03:00\u002B02:00",
+        "Imsak": "2025-03-31T05:30:00\u002B02:00",
+        "Midnight": "2025-03-31T01:00:00\u002B02:00"
+      }
+    },
+    {
+      "name": "dst-paris-2025-10-25",
+      "date": "2025-10-25",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000003",
+        "displayName": "Paris",
+        "latitude": 48.8566,
+        "longitude": 2.3522,
+        "timeZoneId": "Europe/Paris",
+        "ianaTimeZoneId": "Europe/Paris",
+        "countryCode": "FR",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-10-25T06:40:20\u002B02:00",
+        "Sunrise": "2025-10-25T08:26:11\u002B02:00",
+        "Dhuhr": "2025-10-25T13:34:41\u002B02:00",
+        "Asr": "2025-10-25T16:13:57\u002B02:00",
+        "Maghrib": "2025-10-25T18:43:10\u002B02:00",
+        "Isha": "2025-10-25T20:22:56\u002B02:00",
+        "Imsak": "2025-10-25T06:30:20\u002B02:00",
+        "Midnight": "2025-10-25T00:41:45\u002B02:00"
+      },
+      "times": {
+        "Fajr": "2025-10-25T06:40:00\u002B02:00",
+        "Sunrise": "2025-10-25T08:26:00\u002B02:00",
+        "Dhuhr": "2025-10-25T13:35:00\u002B02:00",
+        "Asr": "2025-10-25T16:14:00\u002B02:00",
+        "Maghrib": "2025-10-25T18:43:00\u002B02:00",
+        "Isha": "2025-10-25T20:23:00\u002B02:00",
+        "Imsak": "2025-10-25T06:30:00\u002B02:00",
+        "Midnight": "2025-10-25T00:42:00\u002B02:00"
+      }
+    },
+    {
+      "name": "dst-paris-2025-10-26",
+      "date": "2025-10-26",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000003",
+        "displayName": "Paris",
+        "latitude": 48.8566,
+        "longitude": 2.3522,
+        "timeZoneId": "Europe/Paris",
+        "ianaTimeZoneId": "Europe/Paris",
+        "countryCode": "FR",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-10-26T05:41:46\u002B01:00",
+        "Sunrise": "2025-10-26T07:27:46\u002B01:00",
+        "Dhuhr": "2025-10-26T12:34:34\u002B01:00",
+        "Asr": "2025-10-26T15:12:32\u002B01:00",
+        "Maghrib": "2025-10-26T17:41:23\u002B01:00",
+        "Isha": "2025-10-26T19:21:17\u002B01:00",
+        "Imsak": "2025-10-26T05:31:46\u002B01:00",
+        "Midnight": "2025-10-26T23:41:35\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-10-26T05:42:00\u002B01:00",
+        "Sunrise": "2025-10-26T07:28:00\u002B01:00",
+        "Dhuhr": "2025-10-26T12:35:00\u002B01:00",
+        "Asr": "2025-10-26T15:13:00\u002B01:00",
+        "Maghrib": "2025-10-26T17:41:00\u002B01:00",
+        "Isha": "2025-10-26T19:21:00\u002B01:00",
+        "Imsak": "2025-10-26T05:32:00\u002B01:00",
+        "Midnight": "2025-10-26T23:42:00\u002B01:00"
+      }
+    },
+    {
+      "name": "dst-paris-2025-10-27",
+      "date": "2025-10-27",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000003",
+        "displayName": "Paris",
+        "latitude": 48.8566,
+        "longitude": 2.3522,
+        "timeZoneId": "Europe/Paris",
+        "ianaTimeZoneId": "Europe/Paris",
+        "countryCode": "FR",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "mwl",
+        "displayName": "Muslim World League",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-10-27T05:43:12\u002B01:00",
+        "Sunrise": "2025-10-27T07:29:20\u002B01:00",
+        "Dhuhr": "2025-10-27T12:34:28\u002B01:00",
+        "Asr": "2025-10-27T15:11:08\u002B01:00",
+        "Maghrib": "2025-10-27T17:39:36\u002B01:00",
+        "Isha": "2025-10-27T19:19:40\u002B01:00",
+        "Imsak": "2025-10-27T05:33:12\u002B01:00",
+        "Midnight": "2025-10-27T23:41:24\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-10-27T05:43:00\u002B01:00",
+        "Sunrise": "2025-10-27T07:29:00\u002B01:00",
+        "Dhuhr": "2025-10-27T12:34:00\u002B01:00",
+        "Asr": "2025-10-27T15:11:00\u002B01:00",
+        "Maghrib": "2025-10-27T17:40:00\u002B01:00",
+        "Isha": "2025-10-27T19:20:00\u002B01:00",
+        "Imsak": "2025-10-27T05:33:00\u002B01:00",
+        "Midnight": "2025-10-27T23:41:00\u002B01:00"
+      }
+    },
+    {
+      "name": "dst-nyc-2025-03-08",
+      "date": "2025-03-08",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000004",
+        "displayName": "New York",
+        "latitude": 40.7128,
+        "longitude": -74.006,
+        "timeZoneId": "America/New_York",
+        "ianaTimeZoneId": "America/New_York",
+        "countryCode": "US",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "isna",
+        "displayName": "ISNA",
+        "fajrAngleDegrees": 15,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 15,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-03-08T05:04:01-05:00",
+        "Sunrise": "2025-03-08T06:18:55-05:00",
+        "Dhuhr": "2025-03-08T12:06:47-05:00",
+        "Asr": "2025-03-08T15:21:35-05:00",
+        "Maghrib": "2025-03-08T17:54:40-05:00",
+        "Isha": "2025-03-08T19:09:34-05:00",
+        "Imsak": "2025-03-08T04:54:01-05:00",
+        "Midnight": "2025-03-08T23:29:20-05:00"
+      },
+      "times": {
+        "Fajr": "2025-03-08T05:04:00-05:00",
+        "Sunrise": "2025-03-08T06:19:00-05:00",
+        "Dhuhr": "2025-03-08T12:07:00-05:00",
+        "Asr": "2025-03-08T15:22:00-05:00",
+        "Maghrib": "2025-03-08T17:55:00-05:00",
+        "Isha": "2025-03-08T19:10:00-05:00",
+        "Imsak": "2025-03-08T04:54:00-05:00",
+        "Midnight": "2025-03-08T23:29:00-05:00"
+      }
+    },
+    {
+      "name": "dst-nyc-2025-03-09",
+      "date": "2025-03-09",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000004",
+        "displayName": "New York",
+        "latitude": 40.7128,
+        "longitude": -74.006,
+        "timeZoneId": "America/New_York",
+        "ianaTimeZoneId": "America/New_York",
+        "countryCode": "US",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "isna",
+        "displayName": "ISNA",
+        "fajrAngleDegrees": 15,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 15,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-03-09T06:02:24-04:00",
+        "Sunrise": "2025-03-09T07:17:19-04:00",
+        "Dhuhr": "2025-03-09T13:06:32-04:00",
+        "Asr": "2025-03-09T16:22:15-04:00",
+        "Maghrib": "2025-03-09T18:55:46-04:00",
+        "Isha": "2025-03-09T20:10:41-04:00",
+        "Imsak": "2025-03-09T05:52:24-04:00",
+        "Midnight": "2025-03-09T00:29:05-04:00"
+      },
+      "times": {
+        "Fajr": "2025-03-09T06:02:00-04:00",
+        "Sunrise": "2025-03-09T07:17:00-04:00",
+        "Dhuhr": "2025-03-09T13:07:00-04:00",
+        "Asr": "2025-03-09T16:22:00-04:00",
+        "Maghrib": "2025-03-09T18:56:00-04:00",
+        "Isha": "2025-03-09T20:11:00-04:00",
+        "Imsak": "2025-03-09T05:52:00-04:00",
+        "Midnight": "2025-03-09T00:29:00-04:00"
+      }
+    },
+    {
+      "name": "dst-nyc-2025-11-01",
+      "date": "2025-11-01",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000004",
+        "displayName": "New York",
+        "latitude": 40.7128,
+        "longitude": -74.006,
+        "timeZoneId": "America/New_York",
+        "ianaTimeZoneId": "America/New_York",
+        "countryCode": "US",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "isna",
+        "displayName": "ISNA",
+        "fajrAngleDegrees": 15,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 15,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-11-01T06:09:41-04:00",
+        "Sunrise": "2025-11-01T07:26:23-04:00",
+        "Dhuhr": "2025-11-01T12:39:36-04:00",
+        "Asr": "2025-11-01T15:28:52-04:00",
+        "Maghrib": "2025-11-01T17:52:48-04:00",
+        "Isha": "2025-11-01T19:09:30-04:00",
+        "Imsak": "2025-11-01T05:59:41-04:00",
+        "Midnight": "2025-11-01T00:01:15-04:00"
+      },
+      "times": {
+        "Fajr": "2025-11-01T06:10:00-04:00",
+        "Sunrise": "2025-11-01T07:26:00-04:00",
+        "Dhuhr": "2025-11-01T12:40:00-04:00",
+        "Asr": "2025-11-01T15:29:00-04:00",
+        "Maghrib": "2025-11-01T17:53:00-04:00",
+        "Isha": "2025-11-01T19:10:00-04:00",
+        "Imsak": "2025-11-01T06:00:00-04:00",
+        "Midnight": "2025-11-01T00:01:00-04:00"
+      }
+    },
+    {
+      "name": "dst-nyc-2025-11-02",
+      "date": "2025-11-02",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000004",
+        "displayName": "New York",
+        "latitude": 40.7128,
+        "longitude": -74.006,
+        "timeZoneId": "America/New_York",
+        "ianaTimeZoneId": "America/New_York",
+        "countryCode": "US",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "isna",
+        "displayName": "ISNA",
+        "fajrAngleDegrees": 15,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 15,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-11-02T05:10:44-05:00",
+        "Sunrise": "2025-11-02T06:27:33-05:00",
+        "Dhuhr": "2025-11-02T11:39:34-05:00",
+        "Asr": "2025-11-02T14:27:55-05:00",
+        "Maghrib": "2025-11-02T16:51:36-05:00",
+        "Isha": "2025-11-02T18:08:25-05:00",
+        "Imsak": "2025-11-02T05:00:44-05:00",
+        "Midnight": "2025-11-02T23:01:10-05:00"
+      },
+      "times": {
+        "Fajr": "2025-11-02T05:11:00-05:00",
+        "Sunrise": "2025-11-02T06:28:00-05:00",
+        "Dhuhr": "2025-11-02T11:40:00-05:00",
+        "Asr": "2025-11-02T14:28:00-05:00",
+        "Maghrib": "2025-11-02T16:52:00-05:00",
+        "Isha": "2025-11-02T18:08:00-05:00",
+        "Imsak": "2025-11-02T05:01:00-05:00",
+        "Midnight": "2025-11-02T23:01:00-05:00"
+      }
+    },
+    {
+      "name": "round-NearestMinute-alt800",
+      "date": "2025-01-15",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000005",
+        "displayName": "High Alt Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true,
+        "altitudeMeters": 800
+      },
+      "profile": {
+        "id": "algeria",
+        "displayName": "Algeria",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-01-15T06:44:06\u002B01:00",
+        "Sunrise": "2025-01-15T08:04:30\u002B01:00",
+        "Dhuhr": "2025-01-15T13:18:59\u002B01:00",
+        "Asr": "2025-01-15T16:09:11\u002B01:00",
+        "Maghrib": "2025-01-15T18:33:28\u002B01:00",
+        "Isha": "2025-01-15T19:49:01\u002B01:00",
+        "Imsak": "2025-01-15T06:34:06\u002B01:00",
+        "Midnight": "2025-01-15T00:38:47\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-01-15T06:44:00\u002B01:00",
+        "Sunrise": "2025-01-15T08:05:00\u002B01:00",
+        "Dhuhr": "2025-01-15T13:19:00\u002B01:00",
+        "Asr": "2025-01-15T16:09:00\u002B01:00",
+        "Maghrib": "2025-01-15T18:33:00\u002B01:00",
+        "Isha": "2025-01-15T19:49:00\u002B01:00",
+        "Imsak": "2025-01-15T06:34:00\u002B01:00",
+        "Midnight": "2025-01-15T00:39:00\u002B01:00"
+      }
+    },
+    {
+      "name": "round-FloorMinute-alt800",
+      "date": "2025-01-15",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000005",
+        "displayName": "High Alt Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true,
+        "altitudeMeters": 800
+      },
+      "profile": {
+        "id": "algeria",
+        "displayName": "Algeria",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "FloorMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-01-15T06:44:06\u002B01:00",
+        "Sunrise": "2025-01-15T08:04:30\u002B01:00",
+        "Dhuhr": "2025-01-15T13:18:59\u002B01:00",
+        "Asr": "2025-01-15T16:09:11\u002B01:00",
+        "Maghrib": "2025-01-15T18:33:28\u002B01:00",
+        "Isha": "2025-01-15T19:49:01\u002B01:00",
+        "Imsak": "2025-01-15T06:34:06\u002B01:00",
+        "Midnight": "2025-01-15T00:38:47\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-01-15T06:44:00\u002B01:00",
+        "Sunrise": "2025-01-15T08:04:00\u002B01:00",
+        "Dhuhr": "2025-01-15T13:18:00\u002B01:00",
+        "Asr": "2025-01-15T16:09:00\u002B01:00",
+        "Maghrib": "2025-01-15T18:33:00\u002B01:00",
+        "Isha": "2025-01-15T19:49:00\u002B01:00",
+        "Imsak": "2025-01-15T06:34:00\u002B01:00",
+        "Midnight": "2025-01-15T00:38:00\u002B01:00"
+      }
+    },
+    {
+      "name": "round-CeilMinute-alt800",
+      "date": "2025-01-15",
+      "location": {
+        "id": "10000000-0000-4000-8000-000000000005",
+        "displayName": "High Alt Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true,
+        "altitudeMeters": 800
+      },
+      "profile": {
+        "id": "algeria",
+        "displayName": "Algeria",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "CeilMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-01-15T06:44:06\u002B01:00",
+        "Sunrise": "2025-01-15T08:04:30\u002B01:00",
+        "Dhuhr": "2025-01-15T13:18:59\u002B01:00",
+        "Asr": "2025-01-15T16:09:11\u002B01:00",
+        "Maghrib": "2025-01-15T18:33:28\u002B01:00",
+        "Isha": "2025-01-15T19:49:01\u002B01:00",
+        "Imsak": "2025-01-15T06:34:06\u002B01:00",
+        "Midnight": "2025-01-15T00:38:47\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-01-15T06:45:00\u002B01:00",
+        "Sunrise": "2025-01-15T08:05:00\u002B01:00",
+        "Dhuhr": "2025-01-15T13:19:00\u002B01:00",
+        "Asr": "2025-01-15T16:10:00\u002B01:00",
+        "Maghrib": "2025-01-15T18:34:00\u002B01:00",
+        "Isha": "2025-01-15T19:50:00\u002B01:00",
+        "Imsak": "2025-01-15T06:35:00\u002B01:00",
+        "Midnight": "2025-01-15T00:39:00\u002B01:00"
+      }
+    },
+    {
+      "name": "friday-follow-dhuhr",
+      "date": "2025-01-17",
+      "location": {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "algeria",
+        "displayName": "Algeria (18\u00B0/17\u00B0)",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-01-17T06:43:56\u002B01:00",
+        "Sunrise": "2025-01-17T08:09:09\u002B01:00",
+        "Dhuhr": "2025-01-17T13:19:40\u002B01:00",
+        "Asr": "2025-01-17T16:10:47\u002B01:00",
+        "Maghrib": "2025-01-17T18:30:12\u002B01:00",
+        "Isha": "2025-01-17T19:50:34\u002B01:00",
+        "Imsak": "2025-01-17T06:33:56\u002B01:00",
+        "Midnight": "2025-01-17T00:37:04\u002B01:00",
+        "Jumuah": "2025-01-17T13:19:40\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-01-17T06:44:00\u002B01:00",
+        "Sunrise": "2025-01-17T08:09:00\u002B01:00",
+        "Dhuhr": "2025-01-17T13:20:00\u002B01:00",
+        "Asr": "2025-01-17T16:11:00\u002B01:00",
+        "Maghrib": "2025-01-17T18:30:00\u002B01:00",
+        "Isha": "2025-01-17T19:51:00\u002B01:00",
+        "Imsak": "2025-01-17T06:34:00\u002B01:00",
+        "Midnight": "2025-01-17T00:37:00\u002B01:00",
+        "Jumuah": "2025-01-17T13:20:00\u002B01:00"
+      }
+    },
+    {
+      "name": "friday-fixed-1315",
+      "date": "2025-01-17",
+      "location": {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "ianaTimeZoneId": "Africa/Algiers",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FixedTime",
+        "fixedFridayLocalTime": "13:15:00",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      "profile": {
+        "id": "algeria",
+        "displayName": "Algeria (18\u00B0/17\u00B0)",
+        "fajrAngleDegrees": 18,
+        "maghrib": {
+          "kind": "Sunset",
+          "angleDegrees": 0,
+          "minutesAfter": 0
+        },
+        "isha": {
+          "kind": "Angle",
+          "angleDegrees": 17,
+          "minutesAfter": 0
+        },
+        "asrMadhab": "Standard",
+        "highLatitudeRule": "AngleBased",
+        "roundMode": "NearestMinute",
+        "imsakOffsetMinutes": 10,
+        "minuteAdjustments": {}
+      },
+      "rawTimes": {
+        "Fajr": "2025-01-17T06:43:56\u002B01:00",
+        "Sunrise": "2025-01-17T08:09:09\u002B01:00",
+        "Dhuhr": "2025-01-17T13:19:40\u002B01:00",
+        "Asr": "2025-01-17T16:10:47\u002B01:00",
+        "Maghrib": "2025-01-17T18:30:12\u002B01:00",
+        "Isha": "2025-01-17T19:50:34\u002B01:00",
+        "Imsak": "2025-01-17T06:33:56\u002B01:00",
+        "Midnight": "2025-01-17T00:37:04\u002B01:00",
+        "Jumuah": "2025-01-17T13:15:00\u002B01:00"
+      },
+      "times": {
+        "Fajr": "2025-01-17T06:44:00\u002B01:00",
+        "Sunrise": "2025-01-17T08:09:00\u002B01:00",
+        "Dhuhr": "2025-01-17T13:20:00\u002B01:00",
+        "Asr": "2025-01-17T16:11:00\u002B01:00",
+        "Maghrib": "2025-01-17T18:30:00\u002B01:00",
+        "Isha": "2025-01-17T19:51:00\u002B01:00",
+        "Imsak": "2025-01-17T06:34:00\u002B01:00",
+        "Midnight": "2025-01-17T00:37:00\u002B01:00",
+        "Jumuah": "2025-01-17T13:15:00\u002B01:00"
+      }
+    }
+  ]
+}

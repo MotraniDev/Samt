@@ -1,0 +1,397 @@
+{
+  "defaultSettings": {
+    "schemaVersion": 1,
+    "language": "ar",
+    "theme": "system",
+    "activeLocationId": "a1111111-1111-4111-8111-111111111111",
+    "activeCalculationProfileId": "algeria",
+    "asrMadhab": "Standard",
+    "autoStartEnabled": true,
+    "showMissedAlertOnResume": true,
+    "autoCheckUpdates": true,
+    "adhkarRemindersEnabled": false,
+    "adhkarMorningEnabled": true,
+    "adhkarEveningEnabled": true,
+    "adhkarAfterPrayerEnabled": true,
+    "adhkarSleepEnabled": true,
+    "adhkarMorningTime": "06:00",
+    "adhkarEveningTime": "17:00",
+    "adhkarSleepTime": "22:00",
+    "adhkarAfterPrayerDelayMinutes": 0,
+    "adhkarAutoAdvanceEnabled": true,
+    "windowOpacity": 1,
+    "setupWizardCompleted": false,
+    "hijriDayOffset": 0,
+    "specialDayRemindersEnabled": false,
+    "specialDayIslamicSetEnabled": false,
+    "specialDayCountrySetEnabled": false,
+    "specialDayReminderTime": "09:00",
+    "specialDayMutedIds": [],
+    "calendarPrimaryMode": "Hijri",
+    "calendarReminderDelivery": "WindowsNotification",
+    "userCalendarReminders": [],
+    "googleCalendarLink": {
+      "isLinked": false,
+      "lastSyncSucceeded": false,
+      "lastSyncMessage": "",
+      "lastSkippedCount": 0
+    },
+    "calendarSyncTombstones": [],
+    "locations": [
+      {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "source": "CitySeed",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      {
+        "id": "a4444444-4444-4444-8444-444444444444",
+        "displayName": "\u0628\u0634\u0627\u0631 / B\u00E9char",
+        "latitude": 31.6167,
+        "longitude": -2.2167,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "source": "CitySeed",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      {
+        "id": "a3333333-3333-4333-8333-333333333333",
+        "displayName": "\u0648\u0647\u0631\u0627\u0646 / Oran",
+        "latitude": 35.6969,
+        "longitude": -0.6331,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "source": "CitySeed",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      },
+      {
+        "id": "a2222222-2222-4222-8222-222222222222",
+        "displayName": "\u0627\u0644\u062C\u0632\u0627\u0626\u0631 / Algiers",
+        "latitude": 36.7538,
+        "longitude": 3.0588,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "source": "CitySeed",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FollowDhuhr",
+        "suppressDhuhrNotificationsOnFriday": true
+      }
+    ],
+    "notificationRules": [
+      {
+        "id": "b1111111-1111-4111-8111-111111111111",
+        "kind": "PrayerStart",
+        "targetPrayers": [
+          "Fajr",
+          "Dhuhr",
+          "Asr",
+          "Maghrib",
+          "Isha"
+        ],
+        "channels": "All",
+        "enabled": true
+      },
+      {
+        "id": "b2222222-2222-4222-8222-222222222222",
+        "kind": "BeforePrayer",
+        "targetPrayers": [
+          "Fajr",
+          "Dhuhr",
+          "Asr",
+          "Maghrib",
+          "Isha"
+        ],
+        "offsetMinutes": 15,
+        "channels": "WindowsToast, Overlay",
+        "enabled": true
+      },
+      {
+        "id": "c1000001-0001-4001-8001-000000000001",
+        "kind": "BeforePrayer",
+        "targetPrayers": [
+          "Fajr"
+        ],
+        "offsetMinutes": 30,
+        "channels": "WindowsToast, Overlay",
+        "enabled": true
+      }
+    ],
+    "defaultAudio": {
+      "source": "Library",
+      "soundId": "adhan-alaqsa",
+      "loop": false
+    },
+    "defaultOverlay": {
+      "enabled": true,
+      "entryEdge": "Bottom",
+      "animationDuration": "00:00:00.2800000",
+      "postAudioHold": "00:00:05",
+      "opacity": 0.94
+    },
+    "adhanSoundId": "adhan-alaqsa",
+    "preAlertSoundId": "phrase-takbir",
+    "userSounds": [],
+    "minuteAdjustments": {}
+  },
+  "richInput": {
+    "schemaVersion": 1,
+    "language": "ar",
+    "theme": "system",
+    "activeLocationId": "99999999-9999-4999-8999-999999999999",
+    "activeCalculationProfileId": "",
+    "asrMadhab": "Hanafi",
+    "autoStartEnabled": true,
+    "showMissedAlertOnResume": false,
+    "autoCheckUpdates": false,
+    "adhkarRemindersEnabled": true,
+    "adhkarMorningEnabled": true,
+    "adhkarEveningEnabled": false,
+    "adhkarAfterPrayerEnabled": true,
+    "adhkarSleepEnabled": true,
+    "adhkarMorningTime": "5:30",
+    "adhkarEveningTime": "bad-time",
+    "adhkarSleepTime": "23:15",
+    "adhkarAfterPrayerDelayMinutes": 999,
+    "adhkarAutoAdvanceEnabled": false,
+    "windowOpacity": 0.1,
+    "setupWizardCompleted": true,
+    "hijriDayOffset": 99,
+    "calendarCountryOverride": "  dz ",
+    "specialDayRemindersEnabled": true,
+    "specialDayIslamicSetEnabled": true,
+    "specialDayCountrySetEnabled": false,
+    "specialDayReminderTime": "08:30",
+    "specialDayMutedIds": [
+      " islamic.eid_fitr ",
+      "ISLAMIC.EID_FITR",
+      ""
+    ],
+    "calendarPrimaryMode": "Gregorian",
+    "calendarReminderDelivery": "WindowsNotification, SilentWindow",
+    "userCalendarReminders": [
+      {
+        "id": "e1111111-1111-4111-8111-111111111111",
+        "title": "  \u0645\u0648\u0639\u062F \u0639\u0627\u0626\u0644\u064A  ",
+        "note": "\u0645\u0644\u0627\u062D\u0638\u0629 \u062A\u062C\u0631\u064A\u0628\u064A\u0629",
+        "civilDate": "2026-12-25",
+        "time": "10:00",
+        "repeatCount": 3,
+        "intervalMinutes": 0,
+        "enabled": true,
+        "googleEventId": "evt_123",
+        "localUpdatedUtc": "2026-12-01T12:00:00\u002B00:00"
+      }
+    ],
+    "googleCalendarLink": {
+      "isLinked": true,
+      "accountEmail": "user@example.com",
+      "calendarId": "samt_cal_1",
+      "lastSyncUtc": "2026-12-10T09:00:00\u002B00:00",
+      "lastSyncSucceeded": true,
+      "lastSyncMessage": "Synced 1 event",
+      "lastSkippedCount": 0
+    },
+    "calendarSyncTombstones": [
+      {
+        "reminderId": "e2222222-2222-4222-8222-222222222222",
+        "googleEventId": "evt_deleted",
+        "deletedUtc": "2026-12-05T08:00:00\u002B00:00"
+      }
+    ],
+    "locations": [
+      {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "source": "CitySeed",
+        "countryCode": "dz",
+        "fridayTimeMode": "FixedTime",
+        "fixedFridayLocalTime": "13:15:00",
+        "suppressDhuhrNotificationsOnFriday": true
+      }
+    ],
+    "notificationRules": [
+      {
+        "id": "b1111111-1111-4111-8111-111111111111",
+        "kind": "PrayerStart",
+        "targetPrayers": [
+          "Fajr",
+          "Dhuhr",
+          "Asr",
+          "Maghrib",
+          "Isha"
+        ],
+        "channels": "WindowsToast",
+        "enabled": true
+      },
+      {
+        "id": "b2222222-2222-4222-8222-222222222222",
+        "kind": "BeforePrayer",
+        "targetPrayers": [
+          "Fajr",
+          "Dhuhr",
+          "Asr",
+          "Maghrib",
+          "Isha"
+        ],
+        "offsetMinutes": 15,
+        "channels": "WindowsToast",
+        "enabled": true
+      }
+    ],
+    "defaultAudio": {
+      "source": "WindowsDefault",
+      "loop": false
+    },
+    "defaultOverlay": {
+      "enabled": true,
+      "entryEdge": "Bottom",
+      "animationDuration": "00:00:00.2800000",
+      "postAudioHold": "00:00:05",
+      "opacity": 0.94
+    },
+    "adhanSoundId": "",
+    "preAlertSoundId": "phrase-takbir",
+    "userSounds": [],
+    "minuteAdjustments": {
+      "fajr": 2,
+      "asr": 0,
+      "maghrib": -500,
+      "unknownPrayer": 4
+    }
+  },
+  "richNormalized": {
+    "schemaVersion": 1,
+    "language": "ar",
+    "theme": "system",
+    "activeLocationId": "a1111111-1111-4111-8111-111111111111",
+    "activeCalculationProfileId": "algeria",
+    "asrMadhab": "Hanafi",
+    "autoStartEnabled": true,
+    "showMissedAlertOnResume": false,
+    "autoCheckUpdates": false,
+    "adhkarRemindersEnabled": true,
+    "adhkarMorningEnabled": true,
+    "adhkarEveningEnabled": false,
+    "adhkarAfterPrayerEnabled": true,
+    "adhkarSleepEnabled": true,
+    "adhkarMorningTime": "05:30",
+    "adhkarEveningTime": "17:00",
+    "adhkarSleepTime": "23:15",
+    "adhkarAfterPrayerDelayMinutes": 180,
+    "adhkarAutoAdvanceEnabled": false,
+    "windowOpacity": 0.3,
+    "setupWizardCompleted": true,
+    "hijriDayOffset": 3,
+    "calendarCountryOverride": "DZ",
+    "specialDayRemindersEnabled": true,
+    "specialDayIslamicSetEnabled": true,
+    "specialDayCountrySetEnabled": false,
+    "specialDayReminderTime": "08:30",
+    "specialDayMutedIds": [
+      "islamic.eid_fitr"
+    ],
+    "calendarPrimaryMode": "Gregorian",
+    "calendarReminderDelivery": "WindowsNotification, SilentWindow",
+    "userCalendarReminders": [
+      {
+        "id": "e1111111-1111-4111-8111-111111111111",
+        "title": "\u0645\u0648\u0639\u062F \u0639\u0627\u0626\u0644\u064A",
+        "note": "\u0645\u0644\u0627\u062D\u0638\u0629 \u062A\u062C\u0631\u064A\u0628\u064A\u0629",
+        "civilDate": "2026-12-25",
+        "time": "10:00",
+        "repeatCount": 3,
+        "intervalMinutes": 5,
+        "enabled": true,
+        "googleEventId": "evt_123",
+        "localUpdatedUtc": "2026-12-01T12:00:00\u002B00:00"
+      }
+    ],
+    "googleCalendarLink": {
+      "isLinked": true,
+      "accountEmail": "user@example.com",
+      "calendarId": "samt_cal_1",
+      "lastSyncUtc": "2026-12-10T09:00:00\u002B00:00",
+      "lastSyncSucceeded": true,
+      "lastSyncMessage": "Synced 1 event",
+      "lastSkippedCount": 0
+    },
+    "calendarSyncTombstones": [
+      {
+        "reminderId": "e2222222-2222-4222-8222-222222222222",
+        "googleEventId": "evt_deleted",
+        "deletedUtc": "2026-12-05T08:00:00\u002B00:00"
+      }
+    ],
+    "locations": [
+      {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "displayName": "\u0627\u0644\u0642\u0646\u0627\u062F\u0633\u0629 / Kennadsa",
+        "latitude": 31.5569,
+        "longitude": -2.4181,
+        "timeZoneId": "W. Central Africa Standard Time",
+        "source": "CitySeed",
+        "countryCode": "DZ",
+        "fridayTimeMode": "FixedTime",
+        "fixedFridayLocalTime": "13:15:00",
+        "suppressDhuhrNotificationsOnFriday": true
+      }
+    ],
+    "notificationRules": [
+      {
+        "id": "b1111111-1111-4111-8111-111111111111",
+        "kind": "PrayerStart",
+        "targetPrayers": [
+          "Fajr",
+          "Dhuhr",
+          "Asr",
+          "Maghrib",
+          "Isha"
+        ],
+        "channels": "All",
+        "enabled": true
+      },
+      {
+        "id": "b2222222-2222-4222-8222-222222222222",
+        "kind": "BeforePrayer",
+        "targetPrayers": [
+          "Fajr",
+          "Dhuhr",
+          "Asr",
+          "Maghrib",
+          "Isha"
+        ],
+        "offsetMinutes": 15,
+        "channels": "WindowsToast, Overlay",
+        "enabled": true
+      }
+    ],
+    "defaultAudio": {
+      "source": "Library",
+      "soundId": "adhan-alaqsa",
+      "loop": false
+    },
+    "defaultOverlay": {
+      "enabled": true,
+      "entryEdge": "Bottom",
+      "animationDuration": "00:00:00.2800000",
+      "postAudioHold": "00:00:05",
+      "opacity": 0.94
+    },
+    "adhanSoundId": "adhan-alaqsa",
+    "preAlertSoundId": "phrase-takbir",
+    "userSounds": [],
+    "minuteAdjustments": {
+      "Fajr": 2,
+      "Maghrib": -180
+    }
+  }
+}

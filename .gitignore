@@ -50,3 +50,4 @@ client_secret*.json
 
 ## Build / release artifacts
 artifacts/
+rust/target/

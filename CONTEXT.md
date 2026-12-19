@@ -1,6 +1,6 @@
 # SAMT — domain context
 
-**سَمت / SAMT** is a personal offline Windows prayer-times app (WinUI 3, C# / .NET).
+**سَمت / SAMT** is a personal offline prayer-times app targeting **Windows** (WinUI 3, C# / .NET) and planned **Linux** (Rust / Rune UI, Arch/Omarchy-first with optional shell bar widget).
 
 ## Product one-liner
 
@@ -23,13 +23,13 @@ Tray-resident app that calculates prayer times locally from coordinates, reminds
 | **Map place lookup** | Optional online place-name search to name a place and derive coordinates; used only when the user asks and network is available; manual entry remains the offline fallback. No paid Google Maps Platform. |
 | **Manual location entry** | Offline entry of a named place and its coordinates, used when location services or map place lookup are unavailable or unwanted. |
 | **App settings** | The user's preferences hub: display language, theme package, update check, adhkar reminders, Hijri/calendar preferences (day offset, calendar country override, special-day reminder master/sets/time), **Google Calendar link** controls (connect/disconnect, sync now, last calendar sync status, optional delete SAMT Google calendar), and official community links; distinct from diagnostics, which shows technical process status only. |
-| **Theme package** | A named, cohesive visual identity covering application surfaces, notifications, and overlays through colours, fonts, ornament, and background treatment. Curated packages only (no free-form theme builder). |
+| **Theme package** | A named, cohesive visual identity covering application surfaces, notifications, and overlays through colours, fonts, ornament, and background treatment. Curated packages only (no free-form theme builder). On Linux/Omarchy, an optional curated **System (Omarchy)** package may follow the live desktop theme while still respecting readability, accessibility, and Latin-digit rules. |
 | **Theme customization** | Reserved for later; vNext ships fixed packages only. Readability, accessibility, and Latin-digit rules always apply. |
 | **Adhkar collection** | A named set of remembrance texts (morning, evening, after prayer, sleep) bundled offline for reading and optional scheduled reminders. Expanded well-known subset with disclaimer — not a fatwa source. |
 | **Adhkar window** | The time range when a collection may be prompted; defaults follow the day's prayer schedule (Sleep uses a local clock default) and may be enabled or disabled per collection in app settings. |
 | **Adhkar reader** | A compact dedicated mini-window showing one remembrance at a time with navigation between items in the active collection. |
 | **Release manifest** | A versioned JSON document published with GitHub Releases that identifies an available update, its notes, download, and integrity hash. |
-| **Update check** | An opt-outable check for a newer release manifest that informs the user but never installs an update without approval; download is verified (SHA-256) before launching the installer. |
+| **Update check** | An opt-outable check for a newer release manifest that informs the user but never installs an update without approval. On Windows, the download is verified (SHA-256) before launching the installer; on Arch Linux / package-managed installs, the app surfaces an update-available notice only and defers installation to the package manager (`PKGBUILD` / pacman). |
 | **Hijri calendar** | Dedicated app surface: a browsable **Hijri-month** grid (primary), each cell dual-labeled with the mapped Gregorian date (Latin digits), special-day highlights, and special-day reminder controls; distinct from the dual-date strip on Today. All Hijri↔civil mapping uses the same `HijriDayOffset` as the rest of the app. Presented with a non-authority disclaimer (tabular Hijri + offset; not official moon-sighting or fatwa). |
 | **Calendar day sheet** | Per-day surface opened from a Hijri calendar cell: dual dates, special-day labels with source, optional mute for that day's special-day reminder, and user calendar reminders for that civil day. Not a prayer-times view. |
 | **User calendar reminder** | User-authored personal reminder on a civil date: title, optional note, local clock time (Latin digits) interpreted in the **active location** timezone, optional same-day repeat count/interval for local delivery only. Distinct from special-day reminders and from prayer NotificationRules. When the Google Calendar link is enabled, the cloud twin is one timed Google event (title, note, civil date, first time in active location TZ); same-day repeat count/interval do not appear as separate Google events or RRULEs. |
@@ -49,6 +49,8 @@ Tray-resident app that calculates prayer times locally from coordinates, reminds
 | **Installer language** | The language used by setup and update-installation screens; Arabic is the default when a choice is offered. |
 | **Publisher identity** | MotraniSoft branding displayed as the application publisher; it uses approved light and dark logo assets and does not replace the SAMT product identity. |
 | **Official community link** | A verified publisher-owned external link. GitHub is available now; Facebook and X remain absent from the UI until their official destinations are supplied. |
+| **Shell bar widget** | An optional compact desktop-bar indicator (on Omarchy, a QML/Quickshell shell plugin) that displays the next-prayer countdown and status by talking to the running standalone SAMT app; never a separate calculation engine. |
+| **Golden parity fixtures** | Shared offline expected-output fixtures under `testdata/` that both the Windows (.NET) and Linux (Rust) core engines must match during the temporary dual-core period so prayer schedules and reminder plans remain identical across platforms. |
 
 ## Non-goals
 
@@ -56,9 +58,20 @@ Full-app cloud backup / multi-device settings sync, Store listing, mosque search
 
 ## Stack
 
-- `Samt.Core` — pure domain + engine + storage interfaces
+- `Samt.Core` — pure domain + engine + storage interfaces (C# / `net9.0`, canonical on Windows)
 - `Samt.App` — WinUI 3 shell (Today, Locations, Alerts, Adhkar, Hijri calendar, Settings, Diagnostics, DesignLab)
-- Tests: xUnit, fixtures under `testdata/`
+- `rust/` — Cargo workspace (`samt-core`, `samt-ipc`, `samt-linux`) for the standalone Linux app using Rune UI (`anomalyco/rune` + feature-gated `omarchy-rune`), paired with an optional Omarchy shell bar widget (`packaging/omarchy-plugin/motranidev.samt/`) and Arch/systemd packaging (`packaging/linux/`)
+- Tests: xUnit (`tests/Samt.Core.Tests`), shared golden parity fixtures under `testdata/parity/` (exported via `tools/ExportParityFixtures`, verified in `rust/crates/samt-core/tests/parity.rs`)
+
+## Linux direction (Milestone 1 implemented)
+
+See `docs/adr/0004-linux-support-rust-rune-and-omarchy-widget.md`.
+
+- **Static RTL & headless UI gate (passed):** Verified Rune (`parley` + `harfrust`) renders joined Arabic shaping, diacritics, lam-alef ligatures, logical RTL/LTR mirroring, tabular Latin digits (`0–9`), Today, Locations & Method, Alerts & Settings, and bottom-dock Adhan overlay cards under both **Night Mosque** (default) and **System (Omarchy)** themes. Next: live Hyprland interactive verification (`TextEdit`, SNI tray hide/reopen, Wayland layer-shell overlay, and MP3 adhan playback).
+- **Golden parity lock (passed):** `testdata/parity/` fixtures exported from canonical `Samt.Core` (`138/138` xUnit passing) match `samt-core` (`5/5` parity suites passing: `prayer-schedules`, `kennadsa-baseline-2025-01`, `notification-planner`, `timeline-and-extras` including `HijriConverter` & `QiblaCalculator`, and lossless Windows `settings.json` round-trip).
+- **Milestone 1 (implemented):** `samt-core`, `samt-ipc` (`$XDG_RUNTIME_DIR/samt/ipc.sock` + `status --json`), and `samt-linux` (feature-gated `omarchy-rune` with non-Omarchy fallback, structured `i18n/{ar,en,fr,es}.json`, runtime MP3 resolution via `rodio`+`symphonia`, D-Bus/libnotify notifications, SNI tray, Wayland layer-shell overlay, suspend/resume missed-prayer summary, single-instance activation, `--background`/`--autostart`, `--no-tray`).
+- **Packaging & shell bar widget (implemented):** `packaging/linux/{samt.desktop,samt.service,PKGBUILD}` and optional Omarchy QML/Quickshell bar widget `packaging/omarchy-plugin/motranidev.samt/` (validated with `omarchy plugin validate` and visually previewed with `omarchy-agent-look-plugin`).
+- **Convergence checkpoint:** After living with Milestone 1 + the Omarchy widget on Hyprland, explicitly decide whether Rust + Rune should unify Windows too or stay a lean Linux companion before porting Phase 8/9 complexity (Adhkar, Hijri calendar, Google Calendar link).
 
 ## Phases
 
