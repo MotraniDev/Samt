@@ -538,22 +538,35 @@ fn settings_json_normalizes_and_preserves_windows_fields_losslessly() {
         NotificationChannel::WINDOWS_TOAST.union(NotificationChannel::OVERLAY)
     );
 
-    // Check normalized extra Windows fields match rich_normalized.
+    // Check promoted typed Phase 8/9 fields match rich_normalized.
     assert_eq!(
-        rich.extra.get("adhkarMorningTime").and_then(|v| v.as_str()),
+        Some(rich.adhkar_morning_time.as_str()),
         file.rich_normalized.get("adhkarMorningTime").and_then(|v| v.as_str())
     );
     assert_eq!(
-        rich.extra.get("adhkarEveningTime").and_then(|v| v.as_str()),
+        Some(rich.adhkar_evening_time.as_str()),
         file.rich_normalized.get("adhkarEveningTime").and_then(|v| v.as_str())
     );
     assert_eq!(
-        rich.extra.get("adhkarAfterPrayerDelayMinutes").and_then(|v| v.as_i64()),
+        Some(rich.adhkar_after_prayer_delay_minutes as i64),
         file.rich_normalized.get("adhkarAfterPrayerDelayMinutes").and_then(|v| v.as_i64())
     );
     assert_eq!(
-        rich.extra.get("calendarCountryOverride").and_then(|v| v.as_str()),
+        rich.calendar_country_override.as_deref(),
         file.rich_normalized.get("calendarCountryOverride").and_then(|v| v.as_str())
+    );
+    assert_eq!(rich.special_day_muted_ids, vec!["islamic.eid_fitr".to_string()]);
+    assert_eq!(rich.calendar_primary_mode, samt_core::CalendarPrimaryMode::Gregorian);
+    assert_eq!(
+        rich.calendar_reminder_delivery,
+        samt_core::CalendarReminderDelivery::WINDOWS_NOTIFICATION
+            .union(samt_core::CalendarReminderDelivery::SILENT_WINDOW)
+    );
+    assert_eq!(rich.user_calendar_reminders.len(), 1);
+    assert_eq!(rich.user_calendar_reminders[0].interval_minutes, 5);
+    assert_eq!(
+        rich.user_calendar_reminders[0].google_event_id.as_deref(),
+        Some("evt_123")
     );
 
     // Simulate editing a Linux setting and saving back — Phase 8/9 Windows data MUST survive.

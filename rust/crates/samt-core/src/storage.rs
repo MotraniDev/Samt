@@ -7,8 +7,9 @@ use thiserror::Error;
 
 use crate::domain::{
     AppSettings, AsrMadhab, AudioProfile, AudioSource, BuiltInSoundIds, CalculationMethods,
-    LocationProfile, NotificationChannel, NotificationEventKind, NotificationRule, OverlayEdge,
-    OverlayProfile, PrayerEvent, UserSoundEntry,
+    CalendarPrimaryMode, CalendarReminderDelivery, LocationProfile, NotificationChannel,
+    NotificationEventKind, NotificationRule, OverlayEdge, OverlayProfile, PrayerEvent,
+    UserCalendarReminder, UserSoundEntry,
 };
 use crate::locations::KnownLocations;
 use crate::notifications::NotificationRulesComposer;
@@ -37,9 +38,28 @@ impl SettingsJson {
             auto_start_enabled: true,
             show_missed_alert_on_resume: true,
             auto_check_updates: true,
+            adhkar_reminders_enabled: false,
+            adhkar_morning_enabled: true,
+            adhkar_evening_enabled: true,
+            adhkar_after_prayer_enabled: true,
+            adhkar_sleep_enabled: true,
+            adhkar_morning_time: "06:00".into(),
+            adhkar_evening_time: "17:00".into(),
+            adhkar_sleep_time: "22:00".into(),
+            adhkar_after_prayer_delay_minutes: 0,
+            adhkar_auto_advance_enabled: true,
             window_opacity: 1.0,
             setup_wizard_completed: false,
             hijri_day_offset: 0,
+            calendar_country_override: None,
+            special_day_reminders_enabled: false,
+            special_day_islamic_set_enabled: false,
+            special_day_country_set_enabled: false,
+            special_day_reminder_time: "09:00".into(),
+            special_day_muted_ids: Vec::new(),
+            calendar_primary_mode: CalendarPrimaryMode::Hijri,
+            calendar_reminder_delivery: CalendarReminderDelivery::WINDOWS_NOTIFICATION,
+            user_calendar_reminders: Vec::new(),
             locations: vec![
                 kennadsa,
                 KnownLocations::bechar(),
@@ -103,7 +123,7 @@ impl SettingsJson {
         Ok(Self::normalize(parsed))
     }
 
-    pub fn normalize(mut settings: AppSettings) -> AppSettings {
+    pub fn normalize(settings: AppSettings) -> AppSettings {
         let locations: Vec<LocationProfile> = if settings.locations.is_empty() {
             Self::create_default().locations
         } else {
@@ -121,13 +141,28 @@ impl SettingsJson {
             settings.active_calculation_profile_id
         };
 
-        // Normalize well-known extra Windows Phase 8/9 fields if present while preserving all others verbatim.
-        normalize_extra_fields(&mut settings.extra);
-
         let rules = if settings.notification_rules.is_empty() {
             Self::create_default_notification_rules()
         } else {
             upgrade_legacy_default_rules(settings.notification_rules)
+        };
+
+        let country_override = settings.calendar_country_override.and_then(|s| {
+            let t = s.trim();
+            if t.is_empty() {
+                None
+            } else {
+                Some(t.to_ascii_uppercase())
+            }
+        });
+
+        let delivery = CalendarReminderDelivery::from_bits_truncate(
+            settings.calendar_reminder_delivery.bits(),
+        );
+        let delivery = if delivery == CalendarReminderDelivery::NONE {
+            CalendarReminderDelivery::WINDOWS_NOTIFICATION
+        } else {
+            delivery
         };
 
         AppSettings {
@@ -148,9 +183,44 @@ impl SettingsJson {
             auto_start_enabled: settings.auto_start_enabled,
             show_missed_alert_on_resume: settings.show_missed_alert_on_resume,
             auto_check_updates: settings.auto_check_updates,
+            adhkar_reminders_enabled: settings.adhkar_reminders_enabled,
+            adhkar_morning_enabled: settings.adhkar_morning_enabled,
+            adhkar_evening_enabled: settings.adhkar_evening_enabled,
+            adhkar_after_prayer_enabled: settings.adhkar_after_prayer_enabled,
+            adhkar_sleep_enabled: settings.adhkar_sleep_enabled,
+            adhkar_morning_time: Self::normalize_clock_time(
+                Some(&settings.adhkar_morning_time),
+                "06:00",
+            ),
+            adhkar_evening_time: Self::normalize_clock_time(
+                Some(&settings.adhkar_evening_time),
+                "17:00",
+            ),
+            adhkar_sleep_time: Self::normalize_clock_time(
+                Some(&settings.adhkar_sleep_time),
+                "22:00",
+            ),
+            adhkar_after_prayer_delay_minutes: settings
+                .adhkar_after_prayer_delay_minutes
+                .clamp(0, 180),
+            adhkar_auto_advance_enabled: settings.adhkar_auto_advance_enabled,
             window_opacity: settings.window_opacity.clamp(0.30, 1.0),
             setup_wizard_completed: settings.setup_wizard_completed,
             hijri_day_offset: HijriConverter::clamp_day_offset(settings.hijri_day_offset),
+            calendar_country_override: country_override,
+            special_day_reminders_enabled: settings.special_day_reminders_enabled,
+            special_day_islamic_set_enabled: settings.special_day_islamic_set_enabled,
+            special_day_country_set_enabled: settings.special_day_country_set_enabled,
+            special_day_reminder_time: Self::normalize_clock_time(
+                Some(&settings.special_day_reminder_time),
+                "09:00",
+            ),
+            special_day_muted_ids: normalize_special_day_muted_ids(settings.special_day_muted_ids),
+            calendar_primary_mode: settings.calendar_primary_mode,
+            calendar_reminder_delivery: delivery,
+            user_calendar_reminders: normalize_user_calendar_reminders(
+                settings.user_calendar_reminders,
+            ),
             locations,
             notification_rules: rules,
             default_audio: normalize_audio(settings.default_audio),
@@ -275,32 +345,39 @@ fn upgrade_legacy_default_rules(rules: Vec<NotificationRule>) -> Vec<Notificatio
         .collect()
 }
 
-fn normalize_extra_fields(extra: &mut BTreeMap<String, serde_json::Value>) {
-    // Clock time normalization if present in Windows Phase 8/9 fields.
-    for (key, fallback) in [
-        ("adhkarMorningTime", "06:00"),
-        ("adhkarEveningTime", "17:00"),
-        ("adhkarSleepTime", "22:00"),
-        ("specialDayReminderTime", "09:00"),
-    ] {
-        if let Some(val) = extra.get_mut(key) {
-            let norm = SettingsJson::normalize_clock_time(val.as_str(), fallback);
-            *val = serde_json::Value::String(norm);
+fn normalize_special_day_muted_ids(ids: Vec<String>) -> Vec<String> {
+    let mut seen = BTreeSet::new();
+    let mut out = Vec::new();
+    for raw in ids {
+        let id = raw.trim();
+        if id.is_empty() {
+            continue;
+        }
+        if seen.insert(id.to_ascii_lowercase()) {
+            out.push(id.to_string());
         }
     }
-    if let Some(val) = extra.get_mut("adhkarAfterPrayerDelayMinutes")
-        && let Some(n) = val.as_i64()
-    {
-        *val = serde_json::Value::from(n.clamp(0, 180));
-    }
-    if let Some(val) = extra.get_mut("calendarCountryOverride") {
-        match val.as_str().map(str::trim) {
-            Some(s) if !s.is_empty() => *val = serde_json::Value::String(s.to_ascii_uppercase()),
-            _ => {
-                extra.remove("calendarCountryOverride");
-            }
+    out
+}
+
+fn normalize_user_calendar_reminders(items: Vec<UserCalendarReminder>) -> Vec<UserCalendarReminder> {
+    let mut out = Vec::new();
+    for mut item in items {
+        let title = item.title.trim().to_string();
+        if title.is_empty() {
+            continue;
         }
+        item.title = title;
+        item.note = item.note.trim().to_string();
+        item.time = SettingsJson::normalize_clock_time(Some(&item.time), "09:00");
+        item.repeat_count = item.repeat_count.clamp(1, 20);
+        item.interval_minutes = item.interval_minutes.clamp(0, 1440);
+        if item.repeat_count > 1 && item.interval_minutes <= 0 {
+            item.interval_minutes = 5;
+        }
+        out.push(item);
     }
+    out
 }
 
 /// XDG-backed atomic settings store (`~/.config/samt/settings.json`).

@@ -941,8 +941,149 @@ impl PrayerSchedule {
     }
 }
 
+/// Which calendar system is primary on the Calendar page grid.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum CalendarPrimaryMode {
+    #[default]
+    Hijri = 0,
+    Gregorian = 1,
+}
+
+/// How calendar / user day reminders are delivered (not prayer adhan channels).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct CalendarReminderDelivery(u8);
+
+impl CalendarReminderDelivery {
+    pub const NONE: Self = Self(0);
+    pub const WINDOWS_NOTIFICATION: Self = Self(1);
+    pub const SOUND: Self = Self(2);
+    pub const SILENT_WINDOW: Self = Self(4);
+    pub const ALL_KNOWN: Self = Self(7);
+
+    pub const fn contains(self, other: Self) -> bool {
+        (self.0 & other.0) == other.0
+    }
+
+    pub const fn union(self, other: Self) -> Self {
+        Self(self.0 | other.0)
+    }
+
+    pub const fn bits(self) -> u8 {
+        self.0
+    }
+
+    pub const fn from_bits_truncate(bits: u8) -> Self {
+        Self(bits & Self::ALL_KNOWN.0)
+    }
+
+    pub fn to_dotnet_string(self) -> String {
+        let m = self.0 & Self::ALL_KNOWN.0;
+        if m == 0 {
+            return "None".into();
+        }
+        let mut parts = Vec::new();
+        if m & Self::WINDOWS_NOTIFICATION.0 != 0 {
+            parts.push("WindowsNotification");
+        }
+        if m & Self::SOUND.0 != 0 {
+            parts.push("Sound");
+        }
+        if m & Self::SILENT_WINDOW.0 != 0 {
+            parts.push("SilentWindow");
+        }
+        parts.join(", ")
+    }
+
+    pub fn parse_dotnet_string(s: &str) -> Result<Self, String> {
+        let trimmed = s.trim();
+        if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("none") {
+            return Ok(Self::NONE);
+        }
+        if let Ok(n) = trimmed.parse::<u8>() {
+            return Ok(Self(n & Self::ALL_KNOWN.0));
+        }
+        let mut mask = 0u8;
+        for part in trimmed.split(',') {
+            match part.trim().to_ascii_lowercase().as_str() {
+                "none" | "" => {}
+                "windowsnotification" | "windowstoast" | "desktopnotification" | "toast" => {
+                    mask |= Self::WINDOWS_NOTIFICATION.0;
+                }
+                "sound" => mask |= Self::SOUND.0,
+                "silentwindow" => mask |= Self::SILENT_WINDOW.0,
+                other => {
+                    return Err(format!("unknown CalendarReminderDelivery flag: {other}"));
+                }
+            }
+        }
+        Ok(Self(mask))
+    }
+}
+
+impl Default for CalendarReminderDelivery {
+    fn default() -> Self {
+        Self::WINDOWS_NOTIFICATION
+    }
+}
+
+impl Serialize for CalendarReminderDelivery {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(&self.to_dotnet_string())
+    }
+}
+
+impl<'de> Deserialize<'de> for CalendarReminderDelivery {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct DeliveryVisitor;
+        impl<'de> Visitor<'de> for DeliveryVisitor {
+            type Value = CalendarReminderDelivery;
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("a CalendarReminderDelivery flag string or integer bitmask")
+            }
+            fn visit_str<E: de::Error>(self, v: &str) -> Result<Self::Value, E> {
+                CalendarReminderDelivery::parse_dotnet_string(v).map_err(E::custom)
+            }
+            fn visit_u64<E: de::Error>(self, v: u64) -> Result<Self::Value, E> {
+                Ok(CalendarReminderDelivery::from_bits_truncate(v as u8))
+            }
+            fn visit_i64<E: de::Error>(self, v: i64) -> Result<Self::Value, E> {
+                Ok(CalendarReminderDelivery::from_bits_truncate(v as u8))
+            }
+        }
+        deserializer.deserialize_any(DeliveryVisitor)
+    }
+}
+
+/// User-authored one-shot or repeating reminder on a civil calendar day.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UserCalendarReminder {
+    pub id: Uuid,
+    pub title: String,
+    #[serde(default)]
+    pub note: String,
+    pub civil_date: NaiveDate,
+    #[serde(default = "default_nine_am")]
+    pub time: String,
+    #[serde(default = "default_one")]
+    pub repeat_count: i32,
+    #[serde(default = "default_five")]
+    pub interval_minutes: i32,
+    #[serde(default = "default_true")]
+    pub enabled: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub google_event_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub local_updated_utc: Option<DateTime<FixedOffset>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_synced_utc: Option<DateTime<FixedOffset>>,
+    #[serde(flatten)]
+    pub extra: BTreeMap<String, serde_json::Value>,
+}
+
 /// Persisted `settings.json` sharing wire schema with Windows `Samt.Core`.
-/// Unimplemented Phase 8/9 Windows fields are preserved losslessly in `extra`.
+/// Still-unported Windows fields (e.g. `googleCalendarLink`, `calendarSyncTombstones`)
+/// are preserved losslessly in `extra`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppSettings {
@@ -964,12 +1105,50 @@ pub struct AppSettings {
     pub show_missed_alert_on_resume: bool,
     #[serde(default = "default_true")]
     pub auto_check_updates: bool,
+    #[serde(default)]
+    pub adhkar_reminders_enabled: bool,
+    #[serde(default = "default_true")]
+    pub adhkar_morning_enabled: bool,
+    #[serde(default = "default_true")]
+    pub adhkar_evening_enabled: bool,
+    #[serde(default = "default_true")]
+    pub adhkar_after_prayer_enabled: bool,
+    #[serde(default = "default_true")]
+    pub adhkar_sleep_enabled: bool,
+    #[serde(default = "default_six_am")]
+    pub adhkar_morning_time: String,
+    #[serde(default = "default_five_pm")]
+    pub adhkar_evening_time: String,
+    #[serde(default = "default_ten_pm")]
+    pub adhkar_sleep_time: String,
+    #[serde(default)]
+    pub adhkar_after_prayer_delay_minutes: i32,
+    #[serde(default = "default_true")]
+    pub adhkar_auto_advance_enabled: bool,
     #[serde(default = "default_window_opacity")]
     pub window_opacity: f64,
     #[serde(default = "default_true")]
     pub setup_wizard_completed: bool,
     #[serde(default)]
     pub hijri_day_offset: i32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub calendar_country_override: Option<String>,
+    #[serde(default)]
+    pub special_day_reminders_enabled: bool,
+    #[serde(default)]
+    pub special_day_islamic_set_enabled: bool,
+    #[serde(default)]
+    pub special_day_country_set_enabled: bool,
+    #[serde(default = "default_nine_am")]
+    pub special_day_reminder_time: String,
+    #[serde(default)]
+    pub special_day_muted_ids: Vec<String>,
+    #[serde(default)]
+    pub calendar_primary_mode: CalendarPrimaryMode,
+    #[serde(default)]
+    pub calendar_reminder_delivery: CalendarReminderDelivery,
+    #[serde(default)]
+    pub user_calendar_reminders: Vec<UserCalendarReminder>,
     #[serde(default)]
     pub locations: Vec<LocationProfile>,
     #[serde(default)]
@@ -986,8 +1165,8 @@ pub struct AppSettings {
     pub user_sounds: Vec<UserSoundEntry>,
     #[serde(default)]
     pub minute_adjustments: BTreeMap<String, i32>,
-    /// Lossless preservation of Windows Phase 8/9 fields (adhkar*, specialDay*,
-    /// userCalendarReminders, googleCalendarLink, calendarSyncTombstones, etc.).
+    /// Lossless preservation of remaining Windows fields (`googleCalendarLink`,
+    /// `calendarSyncTombstones`, etc.).
     #[serde(flatten)]
     pub extra: BTreeMap<String, serde_json::Value>,
 }
@@ -1061,5 +1240,23 @@ fn default_adhan_sound() -> String {
 }
 fn default_pre_alert_sound() -> String {
     BuiltInSoundIds::TAKBIR.into()
+}
+fn default_six_am() -> String {
+    "06:00".into()
+}
+fn default_five_pm() -> String {
+    "17:00".into()
+}
+fn default_ten_pm() -> String {
+    "22:00".into()
+}
+fn default_nine_am() -> String {
+    "09:00".into()
+}
+fn default_one() -> i32 {
+    1
+}
+fn default_five() -> i32 {
+    5
 }
 

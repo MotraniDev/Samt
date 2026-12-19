@@ -1,18 +1,32 @@
+pub mod adhkar;
 pub mod calculation;
+pub mod calendar;
 pub mod domain;
 pub mod formatting;
 pub mod locations;
 pub mod notifications;
 pub mod storage;
 pub mod time;
+pub mod updates;
 
+pub use adhkar::{
+    AdhkarAutoAdvance, AdhkarBasmala, AdhkarCatalog, AdhkarCollection, AdhkarCollectionKind,
+    AdhkarItem, AdhkarLibraryGroup, AdhkarReadingSession,
+};
 pub use calculation::{PrayerEngine, PrayerTimeRounder, QiblaCalculator, QiblaInfo};
+pub use calendar::{
+    CalendarCountryResolver, CountryCalendarCatalog, CountryCalendarPackage, HijriMonthCell,
+    IslamicObservanceCatalog, PlannedSpecialDayReminder, PlannedUserCalendarReminder,
+    ResolvedSpecialDay, SpecialDayDefinition, SpecialDayMark, SpecialDayReminderPlanner,
+    SpecialDayResolver, SpecialDaySource, SpecialDaySources, UserCalendarReminderPlanner,
+};
 pub use domain::{
     AppSettings, AsrMadhab, AudioProfile, AudioSource, BuiltInSoundIds, CalculationMethods,
-    CalculationProfile, FridayTimeMode, HighLatitudeRule, LocationProfile, LocationSource,
-    NotificationChannel, NotificationEventKind, NotificationRule, OverlayEdge, OverlayProfile,
-    PrayerEvent, PrayerSchedule, RoundMode, SoundCatalogItem, SoundCatalogRole, TwilightKind,
-    TwilightRule, UserSoundEntry,
+    CalculationProfile, CalendarPrimaryMode, CalendarReminderDelivery, FridayTimeMode,
+    HighLatitudeRule, LocationProfile, LocationSource, NotificationChannel, NotificationEventKind,
+    NotificationRule, OverlayEdge, OverlayProfile, PrayerEvent, PrayerSchedule, RoundMode,
+    SoundCatalogItem, SoundCatalogRole, TwilightKind, TwilightRule, UserCalendarReminder,
+    UserSoundEntry,
 };
 pub use formatting::LatinDigits;
 pub use locations::KnownLocations;
@@ -22,3 +36,7 @@ pub use notifications::{
 };
 pub use storage::{SettingsJson, SettingsStore, StorageError};
 pub use time::{HijriConverter, HijriDate, NextPrayerInfo, PrayerTimeline};
+pub use updates::{
+    DEFAULT_MANIFEST_URL, RELEASES_PAGE_URL, ReleaseManifest, UpdateNotice, evaluate_manifest,
+    format_version, parse_version,
+};

@@ -1,0 +1,1203 @@
+[
+  {
+    "kind": "Morning",
+    "titleKey": "Adhkar.Morning",
+    "group": "Daily",
+    "iconHint": "☀️",
+    "isSchedulable": true,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "m01",
+        "arabicText": "أَعُوذُ بِاللهِ مِنَ الشَّيْطَانِ الرَّجِيمِ. اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": true,
+        "benefitText": "من قالها حين يصبح أُجير من الجن حتى يمسي.",
+        "reference": "آية الكرسي — البقرة 255"
+      },
+      {
+        "id": "m02",
+        "arabicText": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ. قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+        "repeatCount": 3,
+        "isQuranicSurah": true,
+        "isAyatAlKursi": false,
+        "benefitText": "من قالها حين يصبح وحين يمسي كفته من كل شيء (مع المعوذتين).",
+        "reference": "سورة الإخلاص"
+      },
+      {
+        "id": "m03",
+        "arabicText": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ. قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+        "repeatCount": 3,
+        "isQuranicSurah": true,
+        "isAyatAlKursi": false,
+        "reference": "سورة الفلق"
+      },
+      {
+        "id": "m04",
+        "arabicText": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ. قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",
+        "repeatCount": 3,
+        "isQuranicSurah": true,
+        "isAyatAlKursi": false,
+        "reference": "سورة الناس"
+      },
+      {
+        "id": "m05",
+        "arabicText": "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "m06",
+        "arabicText": "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "سيد الاستغفار. من قالها موقناً بها حين يصبح ومات من يومه دخل الجنة."
+      },
+      {
+        "id": "m07",
+        "arabicText": "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا",
+        "repeatCount": 3,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "من قالها حين يصبح وحين يمسي كان حقاً على الله أن يرضيه يوم القيامة."
+      },
+      {
+        "id": "m08",
+        "arabicText": "اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَٰهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ",
+        "repeatCount": 4,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "من قالها أعتقه الله من النار."
+      },
+      {
+        "id": "m09",
+        "arabicText": "اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ، فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "من قالها حين يصبح أدى شكر يومه."
+      },
+      {
+        "id": "m10",
+        "arabicText": "حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+        "repeatCount": 7,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "من قالها كفاه الله ما أهمه من أمر الدنيا والآخرة."
+      },
+      {
+        "id": "m11",
+        "arabicText": "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+        "repeatCount": 3,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "لم يضره شيء."
+      },
+      {
+        "id": "m12",
+        "arabicText": "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "m13",
+        "arabicText": "أَصْبَحْنَا عَلَىٰ فِطْرَةِ الْإِسْلَامِ، وَعَلَىٰ كَلِمَةِ الْإِخْلَاصِ، وَعَلَىٰ دِينِ نَبِيِّنَا مُحَمَّدٍ ﷺ، وَعَلَىٰ مِلَّةِ أَبِينَا إِبْرَاهِيمَ حَنِيفًا مُسْلِمًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "m14",
+        "arabicText": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ",
+        "repeatCount": 3,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "m15",
+        "arabicText": "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَٰهَ إِلَّا أَنْتَ",
+        "repeatCount": 3,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "m16",
+        "arabicText": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَٰهَ إِلَّا أَنْتَ",
+        "repeatCount": 3,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "m17",
+        "arabicText": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِي وَعَنْ يَمِينِي وَعَنْ شِمَالِي وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "m18",
+        "arabicText": "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَىٰ نَفْسِي طَرْفَةَ عَيْنٍ",
+        "repeatCount": 3,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "m19",
+        "arabicText": "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذَا الْيَوْمِ: فَتْحَهُ، وَنَصْرَهُ، وَنُورَهُ، وَبَرَكَتَهُ، وَهُدَاهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهِ وَشَرِّ مَا بَعْدَهُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "m20",
+        "arabicText": "اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَىٰ نَفْسِي سُوءًا أَوْ أَجُرَّهُ إِلَىٰ مُسْلِمٍ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "m21",
+        "arabicText": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+        "repeatCount": 3,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "m22",
+        "arabicText": "اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ",
+        "repeatCount": 10,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "من صلى عليه حين يصبح وحين يمسي أدركته شفاعته يوم القيامة."
+      },
+      {
+        "id": "m23",
+        "arabicText": "اللَّهُمَّ إِنَّا نَعُوذُ بِكَ مِنْ أَنْ نُشْرِكَ بِكَ شَيْئًا نَعْلَمُهُ، وَنَسْتَغْفِرُكَ لِمَا لَا نَعْلَمُهُ",
+        "repeatCount": 3,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "m24",
+        "arabicText": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَأَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ، وَأَعُوذُ بِكَ مِنَ الْجُبْنِ وَالْبُخْلِ، وَأَعُوذُ بِكَ مِنْ غَلَبَةِ الدَّيْنِ وَقَهْرِ الرِّجَالِ",
+        "repeatCount": 3,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "m25",
+        "arabicText": "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ",
+        "repeatCount": 3,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "m26",
+        "arabicText": "يَا رَبِّ، لَكَ الْحَمْدُ كَمَا يَنْبَغِي لِجَلَالِ وَجْهِكَ، وَلِعَظِيمِ سُلْطَانِكَ",
+        "repeatCount": 3,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "m27",
+        "arabicText": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "m28",
+        "arabicText": "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
+        "repeatCount": 100,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "كانت له عدل عشر رقاب، وكتبت له مئة حسنة، ومُحيت عنه مئة سيئة."
+      },
+      {
+        "id": "m29",
+        "arabicText": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+        "repeatCount": 100,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "حُطَّتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ."
+      },
+      {
+        "id": "m30",
+        "arabicText": "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",
+        "repeatCount": 100,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      }
+    ]
+  },
+  {
+    "kind": "Evening",
+    "titleKey": "Adhkar.Evening",
+    "group": "Daily",
+    "iconHint": "🌙",
+    "isSchedulable": true,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "e01",
+        "arabicText": "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": true,
+        "benefitText": "من قالها حين يمسي أُجير من الجن حتى يصبح.",
+        "reference": "آية الكرسي — البقرة 255"
+      },
+      {
+        "id": "e02",
+        "arabicText": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ. قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+        "repeatCount": 3,
+        "isQuranicSurah": true,
+        "isAyatAlKursi": false,
+        "reference": "سورة الإخلاص"
+      },
+      {
+        "id": "e03",
+        "arabicText": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ. قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+        "repeatCount": 3,
+        "isQuranicSurah": true,
+        "isAyatAlKursi": false,
+        "reference": "سورة الفلق"
+      },
+      {
+        "id": "e04",
+        "arabicText": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ. قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",
+        "repeatCount": 3,
+        "isQuranicSurah": true,
+        "isAyatAlKursi": false,
+        "reference": "سورة الناس"
+      },
+      {
+        "id": "e05",
+        "arabicText": "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "e06",
+        "arabicText": "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "سيد الاستغفار."
+      },
+      {
+        "id": "e07",
+        "arabicText": "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا",
+        "repeatCount": 3,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "e08",
+        "arabicText": "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "e09",
+        "arabicText": "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+        "repeatCount": 3,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "e10",
+        "arabicText": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+        "repeatCount": 3,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "e11",
+        "arabicText": "حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+        "repeatCount": 7,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "e12",
+        "arabicText": "اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ",
+        "repeatCount": 10,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "e13",
+        "arabicText": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+        "repeatCount": 100,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "e14",
+        "arabicText": "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
+        "repeatCount": 100,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      }
+    ]
+  },
+  {
+    "kind": "Sleep",
+    "titleKey": "Adhkar.Sleep",
+    "group": "Daily",
+    "iconHint": "🛏️",
+    "isSchedulable": true,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "s01",
+        "arabicText": "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "s02",
+        "arabicText": "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "s03",
+        "arabicText": "بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، إِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "s04",
+        "arabicText": "اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَوَجَّهْتُ وَجْهِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "s05",
+        "arabicText": "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": true,
+        "reference": "آية الكرسي عند النوم"
+      },
+      {
+        "id": "s06",
+        "arabicText": "سُبْحَانَ اللَّهِ",
+        "repeatCount": 33,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "s07",
+        "arabicText": "الْحَمْدُ لِلَّهِ",
+        "repeatCount": 33,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "s08",
+        "arabicText": "اللَّهُ أَكْبَرُ",
+        "repeatCount": 34,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "s09",
+        "arabicText": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ. قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+        "repeatCount": 3,
+        "isQuranicSurah": true,
+        "isAyatAlKursi": false,
+        "benefitText": "الإخلاص والمعوذتان قبل النوم.",
+        "reference": "سورة الإخلاص"
+      }
+    ]
+  },
+  {
+    "kind": "WakeUp",
+    "titleKey": "Adhkar.WakeUp",
+    "group": "Daily",
+    "iconHint": "🌅",
+    "isSchedulable": false,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "w01",
+        "arabicText": "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "w02",
+        "arabicText": "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "w03",
+        "arabicText": "سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَٰهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "w04",
+        "arabicText": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      }
+    ]
+  },
+  {
+    "kind": "AfterPrayer",
+    "titleKey": "Adhkar.AfterPrayer",
+    "group": "PrayerRelated",
+    "iconHint": "🕌",
+    "isSchedulable": true,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "a01",
+        "arabicText": "أَسْتَغْفِرُ اللَّهَ",
+        "repeatCount": 3,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "a02",
+        "arabicText": "اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "a03",
+        "arabicText": "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "a04",
+        "arabicText": "سُبْحَانَ اللَّهِ",
+        "repeatCount": 33,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "a05",
+        "arabicText": "الْحَمْدُ لِلَّهِ",
+        "repeatCount": 33,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "a06",
+        "arabicText": "اللَّهُ أَكْبَرُ",
+        "repeatCount": 33,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "a07",
+        "arabicText": "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "a08",
+        "arabicText": "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": true,
+        "reference": "آية الكرسي بعد كل صلاة"
+      },
+      {
+        "id": "a09",
+        "arabicText": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ. قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+        "repeatCount": 1,
+        "isQuranicSurah": true,
+        "isAyatAlKursi": false,
+        "benefitText": "المعوذات بعد كل صلاة.",
+        "reference": "سورة الإخلاص"
+      },
+      {
+        "id": "a10",
+        "arabicText": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ. قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+        "repeatCount": 1,
+        "isQuranicSurah": true,
+        "isAyatAlKursi": false,
+        "reference": "سورة الفلق"
+      },
+      {
+        "id": "a11",
+        "arabicText": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ. قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",
+        "repeatCount": 1,
+        "isQuranicSurah": true,
+        "isAyatAlKursi": false,
+        "reference": "سورة الناس"
+      },
+      {
+        "id": "a12",
+        "arabicText": "اللَّهُمَّ أَعِنِّي عَلَىٰ ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      }
+    ]
+  },
+  {
+    "kind": "Prayer",
+    "titleKey": "Adhkar.Prayer",
+    "group": "PrayerRelated",
+    "iconHint": "🧎",
+    "isSchedulable": false,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "p01",
+        "arabicText": "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَىٰ جَدُّكَ، وَلَا إِلَٰهَ غَيْرُكَ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "دعاء الاستفتاح."
+      },
+      {
+        "id": "p02",
+        "arabicText": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "p03",
+        "arabicText": "سُبْحَانَ رَبِّيَ الْعَظِيمِ",
+        "repeatCount": 3,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "في الركوع."
+      },
+      {
+        "id": "p04",
+        "arabicText": "سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ، رَبَّنَا وَلَكَ الْحَمْدُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "p05",
+        "arabicText": "سُبْحَانَ رَبِّيَ الْأَعْلَىٰ",
+        "repeatCount": 3,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "في السجود."
+      },
+      {
+        "id": "p06",
+        "arabicText": "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "p07",
+        "arabicText": "التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ…",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      }
+    ]
+  },
+  {
+    "kind": "Adhan",
+    "titleKey": "Adhkar.Adhan",
+    "group": "PrayerRelated",
+    "iconHint": "📣",
+    "isSchedulable": false,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "ad01",
+        "arabicText": "يَقُولُ مِثْلَ مَا يَقُولُ الْمُؤَذِّنُ إِلَّا فِي «حَيَّ عَلَى الصَّلَاةِ» وَ«حَيَّ عَلَى الْفَلَاحِ» فَيَقُولُ: لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "ad02",
+        "arabicText": "اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "ad03",
+        "arabicText": "وَأَنَا أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، رَضِيتُ بِاللَّهِ رَبًّا وَبِمُحَمَّدٍ رَسُولًا وَبِالْإِسْلَامِ دِينًا",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      }
+    ]
+  },
+  {
+    "kind": "Mosque",
+    "titleKey": "Adhkar.Mosque",
+    "group": "PrayerRelated",
+    "iconHint": "🕌",
+    "isSchedulable": false,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "ms01",
+        "arabicText": "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "عند دخول المسجد."
+      },
+      {
+        "id": "ms02",
+        "arabicText": "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "عند الخروج من المسجد."
+      },
+      {
+        "id": "ms03",
+        "arabicText": "أَعُوذُ بِاللَّهِ الْعَظِيمِ وَبِوَجْهِهِ الْكَرِيمِ وَسُلْطَانِهِ الْقَدِيمِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      }
+    ]
+  },
+  {
+    "kind": "Tasbeeh",
+    "titleKey": "Adhkar.Tasbeeh",
+    "group": "PraiseAndDuas",
+    "iconHint": "📿",
+    "isSchedulable": false,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "t01",
+        "arabicText": "سُبْحَانَ اللَّهِ",
+        "repeatCount": 33,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "t02",
+        "arabicText": "الْحَمْدُ لِلَّهِ",
+        "repeatCount": 33,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "t03",
+        "arabicText": "اللَّهُ أَكْبَرُ",
+        "repeatCount": 34,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "t04",
+        "arabicText": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+        "repeatCount": 100,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "t05",
+        "arabicText": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ",
+        "repeatCount": 100,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "t06",
+        "arabicText": "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
+        "repeatCount": 100,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "t07",
+        "arabicText": "لَا إِلَٰهَ إِلَّا اللَّهُ",
+        "repeatCount": 100,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      }
+    ]
+  },
+  {
+    "kind": "Istighfar",
+    "titleKey": "Adhkar.Istighfar",
+    "group": "PraiseAndDuas",
+    "iconHint": "🤲",
+    "isSchedulable": false,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "i01",
+        "arabicText": "أَسْتَغْفِرُ اللَّهَ",
+        "repeatCount": 100,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "i02",
+        "arabicText": "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",
+        "repeatCount": 100,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "i03",
+        "arabicText": "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ",
+        "repeatCount": 3,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "i04",
+        "arabicText": "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ… (سيد الاستغفار)",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      }
+    ]
+  },
+  {
+    "kind": "Salawat",
+    "titleKey": "Adhkar.Salawat",
+    "group": "PraiseAndDuas",
+    "iconHint": "☪️",
+    "isSchedulable": false,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "sl01",
+        "arabicText": "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ",
+        "repeatCount": 10,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "sl02",
+        "arabicText": "اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ",
+        "repeatCount": 10,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "sl03",
+        "arabicText": "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "sl04",
+        "arabicText": "صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ",
+        "repeatCount": 100,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      }
+    ]
+  },
+  {
+    "kind": "GeneralDuas",
+    "titleKey": "Adhkar.GeneralDuas",
+    "group": "PraiseAndDuas",
+    "iconHint": "🙏",
+    "isSchedulable": false,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "g01",
+        "arabicText": "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "g02",
+        "arabicText": "رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "g03",
+        "arabicText": "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "g04",
+        "arabicText": "لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "g05",
+        "arabicText": "اللَّهُمَّ اهْدِنِي وَسَدِّدْنِي",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "g06",
+        "arabicText": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَىٰ وَالتُّقَىٰ وَالْعَفَافَ وَالْغِنَىٰ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      }
+    ]
+  },
+  {
+    "kind": "QuranDuas",
+    "titleKey": "Adhkar.QuranDuas",
+    "group": "PraiseAndDuas",
+    "iconHint": "📖",
+    "isSchedulable": false,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "q01",
+        "arabicText": "رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً ۚ إِنَّكَ أَنْتَ الْوَهَّابُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "reference": "آل عمران 8"
+      },
+      {
+        "id": "q02",
+        "arabicText": "رَبِّ زِدْنِي عِلْمًا",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "reference": "طه 114"
+      },
+      {
+        "id": "q03",
+        "arabicText": "رَبَّنَا اغْفِرْ لَنَا ذُنُوبَنَا وَإِسْرَافَنَا فِي أَمْرِنَا وَثَبِّتْ أَقْدَامَنَا",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "reference": "آل عمران 147"
+      },
+      {
+        "id": "q04",
+        "arabicText": "رَبَّنَا تَقَبَّلْ مِنَّا ۖ إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "reference": "البقرة 127"
+      }
+    ]
+  },
+  {
+    "kind": "SunnahDuas",
+    "titleKey": "Adhkar.SunnahDuas",
+    "group": "PraiseAndDuas",
+    "iconHint": "🕊️",
+    "isSchedulable": false,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "sn01",
+        "arabicText": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ…",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "sn02",
+        "arabicText": "اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "sn03",
+        "arabicText": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "sn04",
+        "arabicText": "يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَىٰ دِينِكَ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      }
+    ]
+  },
+  {
+    "kind": "Home",
+    "titleKey": "Adhkar.Home",
+    "group": "LifeSituations",
+    "iconHint": "🏠",
+    "isSchedulable": false,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "h01",
+        "arabicText": "بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى اللَّهِ رَبِّنَا تَوَكَّلْنَا",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "عند الدخول."
+      },
+      {
+        "id": "h02",
+        "arabicText": "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ الْمَوْلِجِ وَخَيْرَ الْمَخْرَجِ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "h03",
+        "arabicText": "بِسْمِ اللَّهِ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "عند الخروج — التسمية."
+      }
+    ]
+  },
+  {
+    "kind": "Travel",
+    "titleKey": "Adhkar.Travel",
+    "group": "LifeSituations",
+    "iconHint": "✈️",
+    "isSchedulable": false,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "tr01",
+        "arabicText": "اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَىٰ رَبِّنَا لَمُنْقَلِبُونَ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "tr02",
+        "arabicText": "اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَىٰ، وَمِنَ الْعَمَلِ مَا تَرْضَىٰ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "tr03",
+        "arabicText": "آيِبُونَ تَائِبُونَ عَابِدُونَ لِرَبِّنَا حَامِدُونَ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "عند الرجوع."
+      }
+    ]
+  },
+  {
+    "kind": "Food",
+    "titleKey": "Adhkar.Food",
+    "group": "LifeSituations",
+    "iconHint": "🍽️",
+    "isSchedulable": false,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "f01",
+        "arabicText": "بِسْمِ اللَّهِ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "عند البدء بالطعام."
+      },
+      {
+        "id": "f02",
+        "arabicText": "بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "إن نسي التسمية في أوله."
+      },
+      {
+        "id": "f03",
+        "arabicText": "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "f04",
+        "arabicText": "الْحَمْدُ لِلَّهِ حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ، غَيْرَ مَكْفِيٍّ وَلَا مُوَدَّعٍ وَلَا مُسْتَغْنًى عَنْهُ رَبَّنَا",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      }
+    ]
+  },
+  {
+    "kind": "Clothing",
+    "titleKey": "Adhkar.Clothing",
+    "group": "LifeSituations",
+    "iconHint": "👕",
+    "isSchedulable": false,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "c01",
+        "arabicText": "الْحَمْدُ لِلَّهِ الَّذِي كَسَانِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "c02",
+        "arabicText": "اللَّهُمَّ لَكَ الْحَمْدُ أَنْتَ كَسَوْتَنِيهِ، أَسْأَلُكَ مِنْ خَيْرِهِ وَخَيْرِ مَا صُنِعَ لَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّهِ وَشَرِّ مَا صُنِعَ لَهُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      }
+    ]
+  },
+  {
+    "kind": "Sickness",
+    "titleKey": "Adhkar.Sickness",
+    "group": "LifeSituations",
+    "iconHint": "🩺",
+    "isSchedulable": false,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "sk01",
+        "arabicText": "أَذْهِبِ الْبَاسَ رَبَّ النَّاسِ، اشْفِ وَأَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "sk02",
+        "arabicText": "أَعُوذُ بِعِزَّةِ اللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ",
+        "repeatCount": 7,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "sk03",
+        "arabicText": "بِسْمِ اللَّهِ",
+        "repeatCount": 3,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "يُرقى المريض."
+      }
+    ]
+  },
+  {
+    "kind": "Distress",
+    "titleKey": "Adhkar.Distress",
+    "group": "LifeSituations",
+    "iconHint": "💚",
+    "isSchedulable": false,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "d01",
+        "arabicText": "لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "دعاء يونس."
+      },
+      {
+        "id": "d02",
+        "arabicText": "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "d03",
+        "arabicText": "اللَّهُمَّ رَحْمَتَكَ أَرْجُو فَلَا تَكِلْنِي إِلَىٰ نَفْسِي طَرْفَةَ عَيْنٍ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "d04",
+        "arabicText": "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      }
+    ]
+  },
+  {
+    "kind": "Misc",
+    "titleKey": "Adhkar.Misc",
+    "group": "LifeSituations",
+    "iconHint": "✨",
+    "isSchedulable": false,
+    "sourceKey": "Adhkar.Source.AzkarMe",
+    "items": [
+      {
+        "id": "x01",
+        "arabicText": "بِسْمِ اللَّهِ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false,
+        "benefitText": "عند كل أمر ذي بال."
+      },
+      {
+        "id": "x02",
+        "arabicText": "الْحَمْدُ لِلَّهِ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "x03",
+        "arabicText": "اللَّهُ أَكْبَرُ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "x04",
+        "arabicText": "أَسْتَغْفِرُ اللَّهَ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      },
+      {
+        "id": "x05",
+        "arabicText": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ",
+        "repeatCount": 1,
+        "isQuranicSurah": false,
+        "isAyatAlKursi": false
+      }
+    ]
+  }
+]
