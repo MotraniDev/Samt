@@ -26,6 +26,8 @@ package() {
   install -Dm755 "${root}/rust/target/release/samt-linux" "${pkgdir}/usr/bin/samt-linux"
   install -Dm644 "${root}/packaging/linux/samt.desktop" "${pkgdir}/usr/share/applications/samt.desktop"
   install -Dm644 "${root}/packaging/linux/samt.service" "${pkgdir}/usr/lib/systemd/user/samt.service"
+  install -Dm644 "${root}/src/Samt.App/Assets/StoreLogo.png" \
+    "${pkgdir}/usr/share/icons/hicolor/256x256/apps/samt.png"
 
   # Runtime audio library (NOT embedded into binary)
   install -d "${pkgdir}/usr/share/samt/audio/library"

@@ -1,0 +1,65 @@
+name: Linux CI
+
+on:
+  push:
+    paths:
+      - "rust/**"
+      - "testdata/parity/**"
+      - "packaging/linux/**"
+      - "packaging/omarchy-plugin/**"
+      - ".github/workflows/linux-ci.yml"
+  pull_request:
+    paths:
+      - "rust/**"
+      - "testdata/parity/**"
+      - "packaging/linux/**"
+      - "packaging/omarchy-plugin/**"
+      - ".github/workflows/linux-ci.yml"
+  workflow_dispatch:
+
+jobs:
+  rust-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libasound2-dev \
+            libdbus-1-dev \
+            libxkbcommon-dev \
+            libwayland-dev \
+            libvulkan-dev \
+            pkg-config
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "rust -> target"
+
+      - name: Test Rust workspace (locked)
+        working-directory: rust
+        run: cargo test --workspace --locked
+
+      - name: Check non-Omarchy fallback build
+        working-directory: rust
+        run: cargo check --workspace --no-default-features --locked
+
+      - name: Run Clippy (-D warnings)
+        working-directory: rust
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Validate JSON catalogs and PKGBUILD syntax
+        run: |
+          for f in \
+            rust/crates/samt-linux/i18n/*.json \
+            packaging/omarchy-plugin/motranidev.samt/manifest.json \
+            packaging/omarchy-plugin/motranidev.samt/i18n/*.json; do
+            python3 -m json.tool "$f" > /dev/null
+          done
+          bash -n packaging/linux/PKGBUILD

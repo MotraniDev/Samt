@@ -72,6 +72,7 @@ pub fn start<S: 'static>(
     on_toggle_mute: Arc<dyn Fn() + Send + Sync>,
     on_dismiss: Arc<dyn Fn() + Send + Sync>,
     on_test_overlay: Arc<dyn Fn() + Send + Sync>,
+    on_quit: Arc<dyn Fn() + Send + Sync>,
 ) -> Option<Arc<Tray>> {
     let spec = TraySpec::new("samt-linux", "سَمت / SAMT", samt_tray_icon())
         .tooltip("سَمت / SAMT")
@@ -90,7 +91,7 @@ pub fn start<S: 'static>(
             "toggle_mute" => on_toggle_mute(),
             "dismiss" => on_dismiss(),
             "overlay" => on_test_overlay(),
-            "quit" => app_handle.quit(),
+            "quit" => on_quit(),
             _ => {}
         },
         _ => {}

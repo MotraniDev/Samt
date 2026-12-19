@@ -225,11 +225,11 @@ impl PrayerEngine {
             sunset_hours,
         );
 
-        let fajr = fajr_hours.unwrap_or_else(|| match sunrise_hours {
+        let fajr = fajr_hours.unwrap_or(match sunrise_hours {
             Some(sr) => sr - 1.5,
             None => dhuhr_hours - 2.0,
         });
-        let isha = isha_hours.unwrap_or_else(|| match sunset_hours {
+        let isha = isha_hours.unwrap_or(match sunset_hours {
             Some(ss) => ss + 1.5,
             None => dhuhr_hours + 2.0,
         });

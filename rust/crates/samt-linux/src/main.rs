@@ -413,16 +413,22 @@ fn header_view(s: &State, p: Palette) -> El {
     col().w_full().gap(10.0).child(top).child(nav)
 }
 
-fn prayer_row(
-    label: &str,
-    time_hm: &str,
+struct PrayerRowProps<'a> {
+    label: &'a str,
+    time_hm: &'a str,
     is_next: bool,
     is_passed: bool,
     adjustment: i32,
-    dir: Direction,
-    lang: &str,
-    p: Palette,
-) -> El {
+}
+
+fn prayer_row(props: PrayerRowProps<'_>, dir: Direction, lang: &str, p: Palette) -> El {
+    let PrayerRowProps {
+        label,
+        time_hm,
+        is_next,
+        is_passed,
+        adjustment,
+    } = props;
     let is_rtl = dir.is_rtl();
     let name_style = TextStyle::new(if is_rtl { 19.0 } else { 15.5 }, if is_next { 700.0 } else { 400.0 })
         .family(if is_rtl { DISPLAY_FAMILY } else { UI_FAMILY })
@@ -601,11 +607,13 @@ fn today_view(s: &State, p: Palette) -> El {
         if let Some(dt) = sched.get(event) {
             let is_next = next.is_some_and(|n| n.event == event && n.time.date_naive() == today);
             schedule = schedule.child(prayer_row(
-                i18n::prayer_name(lang, event),
-                &LatinDigits::time_hm(dt),
-                is_next,
-                dt <= now_fixed,
-                s.settings.get_minute_adjustment(event),
+                PrayerRowProps {
+                    label: i18n::prayer_name(lang, event),
+                    time_hm: &LatinDigits::time_hm(dt),
+                    is_next,
+                    is_passed: dt <= now_fixed,
+                    adjustment: s.settings.get_minute_adjustment(event),
+                },
                 dir,
                 lang,
                 p,
@@ -761,7 +769,14 @@ fn locations_view(s: &State, p: Palette) -> El {
     }
 
     let input_style = TextStyle::new(13.0, 400.0).family(UI_FAMILY).lh(19.0);
-    let mk_input = |key: &'static str, edit: &TextEdit, placeholder: &str, _ltr: bool| {
+    let mk_input = |key: &'static str, edit: &TextEdit, placeholder: &str, ltr: bool| {
+        // Work around Rune placing single-line Align::End placeholders past the right edge when empty
+        // (runtime/paint/content.rs computes rest_origin from empty layout.full_width() == 0).
+        let align = if ltr || !dir.is_rtl() || edit.text.is_empty() {
+            Align::Start
+        } else {
+            Align::End
+        };
         text_input(edit, input_style)
             .key(key)
             .single_line()
@@ -772,7 +787,7 @@ fn locations_view(s: &State, p: Palette) -> El {
             .fill(p.bg_top.alpha(0.65))
             .border(1.0, p.hairline)
             .color(p.ivory)
-            .align(Align::Start)
+            .align(align)
             .placeholder(placeholder, p.ivory_muted.alpha(0.6))
     };
 
@@ -1428,12 +1443,41 @@ fn scene_overlay_omarchy(s: &mut State) {
     s.preview_overlay_scene = true;
 }
 
-/// Handle CLI subcommands (`status --json`, `activate`, `toggle-mute`, `dismiss-alert`, `test-overlay`, `quit`).
+/// Handle CLI subcommands (`--help`, `--version`, `status [--json]`, `activate`, `toggle-mute`, `dismiss-alert`, `test-overlay`, `quit`).
 /// Returns `Some(exit_code)` when handled without starting the GUI.
 fn handle_cli(args: &[String]) -> Option<i32> {
     let cmd = args.first()?.as_str();
     let sock = socket_path();
     match cmd {
+        "-h" | "--help" | "help" => {
+            println!(
+                "samt-linux {ver} — Offline prayer times, countdown, and adhan alerts\n\
+                 \n\
+                 Usage:\n\
+                 \x20 samt-linux [OPTIONS]\n\
+                 \x20 samt-linux <COMMAND>\n\
+                 \n\
+                 Options:\n\
+                 \x20 --background, --autostart   Start windowless in the SNI tray\n\
+                 \x20 --no-tray                   Disable SNI tray registration\n\
+                 \x20 -h, --help                  Print this help message\n\
+                 \x20 -V, --version               Print version information\n\
+                 \n\
+                 Commands:\n\
+                 \x20 status [--json]             Print current prayer schedule snapshot as JSON\n\
+                 \x20 activate                    Show/focus the running SAMT window\n\
+                 \x20 toggle-mute                 Toggle adhan/alert mute state\n\
+                 \x20 dismiss-alert               Hide active overlay and stop audio playback\n\
+                 \x20 test-overlay                Trigger a test prayer-start overlay\n\
+                 \x20 quit                        Stop audio and quit the running daemon",
+                ver = env!("CARGO_PKG_VERSION")
+            );
+            Some(0)
+        }
+        "-V" | "--version" | "version" => {
+            println!("samt-linux {}", env!("CARGO_PKG_VERSION"));
+            Some(0)
+        }
         "status" => {
             let resp = send_request(&sock, &IpcRequest::Status).ok();
             let snapshot = if let Some(IpcResponse {
@@ -1569,8 +1613,10 @@ fn main() {
         let ctrl_mute = controller.clone();
         let ctrl_dismiss = controller.clone();
         let ctrl_overlay = controller.clone();
+        let ctrl_quit = controller.clone();
         let ui_sync_mute = app_handle.clone();
         let ui_sync_dismiss = app_handle.clone();
+        let app_quit = app_handle.clone();
         tray::start(
             app_handle.clone(),
             &initial_settings.language,
@@ -1583,6 +1629,10 @@ fn main() {
                 ui_sync_dismiss.update(|s, _tx| s.active_alert = None);
             }),
             Arc::new(move || ctrl_overlay.trigger_test_overlay()),
+            Arc::new(move || {
+                ctrl_quit.stop_audio();
+                app_quit.quit();
+            }),
         )
     };
     controller.attach_tray(tray_handle);
