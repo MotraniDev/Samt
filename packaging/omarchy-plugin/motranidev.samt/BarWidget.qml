@@ -246,7 +246,7 @@ BarWidget {
     bar: root.bar
     owner: root
     open: root.popupOpen
-    contentWidth: popup.fittedContentWidth(Style.space(280))
+    contentWidth: popup.fittedContentWidth(Style.space(288))
     contentHeight: popup.fittedContentHeight(column.implicitHeight)
 
     Column {
@@ -254,9 +254,74 @@ BarWidget {
       width: parent.width
       spacing: Style.space(8)
 
-      Row {
+      // Top-center dominant countdown hero (signature: next prayer + clear Latin digits first).
+      Rectangle {
+        visible: root.countdownText.length > 0 && root.nextPrayerName.length > 0
         width: parent.width
-        spacing: Style.space(8)
+        implicitHeight: heroCol.implicitHeight + Style.space(16)
+        radius: Style.cornerRadius
+        color: Style.normalFill
+        border.width: 1
+        border.color: Commons.Color.popups.border
+
+        Column {
+          id: heroCol
+          anchors.centerIn: parent
+          width: parent.width - Style.space(16)
+          spacing: Style.space(2)
+
+          Text {
+            textFormat: Text.PlainText
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            text: root.nextPrayerName +
+              (root.nextPrayerTime.length > 0 ? ("  ·  \u2066" + root.nextPrayerTime + "\u2069") : "") +
+              (root.muted ? ("  ·  " + strings.t("status.muted")) : "")
+            color: Commons.Color.popups.text
+            font.family: Style.font.family
+            font.pixelSize: Style.font.subtitle
+            font.bold: true
+          }
+
+          Text {
+            textFormat: Text.PlainText
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: "\u2066" + root.countdownText + "\u2069"
+            color: Commons.Color.accent
+            font.family: Style.font.family
+            font.pixelSize: Style.font.displayLarge
+            font.bold: true
+            font.letterSpacing: 1.5
+          }
+
+          Text {
+            textFormat: Text.PlainText
+            visible: root.locationName.length > 0 || root.gregorianDate.length > 0
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            text: {
+              var parts = []
+              if (root.locationName.length > 0) parts.push(root.locationName)
+              if (root.hijriLabel.length > 0) parts.push(root.hijriLabel)
+              if (root.gregorianDate.length > 0) parts.push(root.gregorianDate)
+              return parts.join("  ·  ")
+            }
+            color: Commons.Color.popups.text
+            opacity: 0.72
+            font.family: Style.font.family
+            font.pixelSize: Style.font.caption
+          }
+        }
+      }
+
+      // Compact fallback header when offline / before first status snapshot arrives.
+      Column {
+        visible: !(root.countdownText.length > 0 && root.nextPrayerName.length > 0)
+        width: parent.width
+        spacing: Style.space(2)
 
         Text {
           textFormat: Text.PlainText
@@ -269,45 +334,22 @@ BarWidget {
 
         Text {
           textFormat: Text.PlainText
-          visible: root.muted
-          text: strings.t("status.muted")
-          color: Commons.Color.accent
+          visible: root.locationName.length > 0
+          width: parent.width
+          elide: Text.ElideRight
+          text: root.locationName
+          color: Commons.Color.popups.text
+          opacity: 0.8
           font.family: Style.font.family
           font.pixelSize: Style.font.caption
-          anchors.verticalCenter: parent.verticalCenter
         }
-      }
-
-      Text {
-        textFormat: Text.PlainText
-        visible: root.locationName.length > 0
-        width: parent.width
-        elide: Text.ElideRight
-        text: root.locationName
-        color: Commons.Color.popups.text
-        opacity: 0.85
-        font.family: Style.font.family
-        font.pixelSize: Style.font.caption
-      }
-
-      Text {
-        textFormat: Text.PlainText
-        visible: root.gregorianDate.length > 0
-        width: parent.width
-        text: root.hijriLabel.length > 0
-          ? (root.hijriLabel + "  ·  " + root.gregorianDate)
-          : root.gregorianDate
-        color: Commons.Color.popups.text
-        opacity: 0.65
-        font.family: Style.font.family
-        font.pixelSize: Style.font.caption
       }
 
       Rectangle {
         width: parent.width
         height: 1
         color: Commons.Color.popups.border
-        opacity: 0.5
+        opacity: 0.45
       }
 
       Column {
@@ -358,17 +400,6 @@ BarWidget {
           font.family: Style.font.family
           font.pixelSize: Style.font.caption
         }
-      }
-
-      Text {
-        textFormat: Text.PlainText
-        visible: root.countdownText.length > 0 && root.nextPrayerName.length > 0
-        width: parent.width
-        text: root.nextPrayerName + " · " + root.countdownText
-        color: Commons.Color.accent
-        font.family: Style.font.family
-        font.pixelSize: Style.font.body
-        font.bold: true
       }
 
       Text {
