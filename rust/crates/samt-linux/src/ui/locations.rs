@@ -1,8 +1,11 @@
+use std::{mem, thread};
+
 use chrono::NaiveTime;
 use rune::{Align, El, TextEdit, TextStyle, col, edit_access, text, text_input};
 use samt_core::location_form::{
     LocationDraft, LocationFormError, delete_location, upsert_location,
 };
+use samt_core::places::{PlaceResult, add_place, parse_search_response};
 use samt_core::{
     AsrMadhab, CalculationMethods, CalculationProfile, FridayTimeMode, LocationProfile,
     PrayerEvent, TwilightKind,
@@ -10,10 +13,48 @@ use samt_core::{
 use uuid::Uuid;
 
 use crate::i18n;
+use crate::places::{SearchFailed, search_online};
 use crate::rtl::{Direction, align_start, bidi_isolate_ltr, ensure_latin_digits, logical_row};
 use crate::state::{State, Tab};
 use crate::theme::{NUMERIC_FAMILY, Palette, UI_FAMILY};
 use crate::ui::widgets::{danger_button, pill_button, section_card, small_stepper};
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum SearchStatus {
+    /// Nothing asked yet, or the results are showing.
+    #[default]
+    Idle,
+    Searching,
+    NoResults,
+    Failed,
+}
+
+/// The city search card.
+struct PlaceSearch {
+    query: TextEdit,
+    status: SearchStatus,
+    results: Vec<PlaceResult>,
+}
+
+impl Default for PlaceSearch {
+    fn default() -> Self {
+        Self {
+            query: TextEdit::new(String::new()),
+            status: SearchStatus::Idle,
+            results: Vec::new(),
+        }
+    }
+}
+
+impl PlaceSearch {
+    fn finish(&mut self, outcome: Result<Vec<PlaceResult>, SearchFailed>) {
+        (self.status, self.results) = match outcome {
+            Ok(results) if results.is_empty() => (SearchStatus::NoResults, results),
+            Ok(results) => (SearchStatus::Idle, results),
+            Err(SearchFailed) => (SearchStatus::Failed, Vec::new()),
+        };
+    }
+}
 
 /// The add / edit location form.
 pub(crate) struct LocationForm {
@@ -31,6 +72,7 @@ pub(crate) struct LocationForm {
     suppress_dhuhr: bool,
     /// The outcome of the last Save.
     status: Option<Result<(), LocationFormError>>,
+    search: PlaceSearch,
 }
 
 impl Default for LocationForm {
@@ -53,7 +95,14 @@ impl LocationForm {
             friday_mode: draft.friday_mode,
             suppress_dhuhr: draft.suppress_dhuhr_on_friday,
             status: None,
+            search: PlaceSearch::default(),
         }
+    }
+
+    /// Puts another location in the fields; the search card keeps its state.
+    fn show(&mut self, mut next: LocationForm) {
+        next.search = mem::take(&mut self.search);
+        *self = next;
     }
 
     fn edit(location: &LocationProfile) -> Self {
@@ -109,7 +158,7 @@ fn save_form(s: &mut State) {
     s.mutate_settings(|cfg| saved = Some(upsert_location(cfg, editing, profile)));
     // As on Windows, the form stays on what was just saved.
     if let Some(location) = s.settings.locations.iter().find(|l| Some(l.id) == saved) {
-        s.loc_form = LocationForm::edit(location);
+        s.loc_form.show(LocationForm::edit(location));
         s.loc_form.status = Some(Ok(()));
     }
 }
@@ -345,12 +394,159 @@ fn form_card(s: &State, p: Palette) -> El {
                     i18n::t(lang, "locations.new"),
                     false,
                     p,
-                    |s: &mut State| s.loc_form = LocationForm::default(),
+                    |s: &mut State| s.loc_form.show(LocationForm::default()),
                 ),
             ],
         )
         .gap(6.0),
     )
+}
+
+/// Runs on a button press only, never while typing: the service asks for that.
+fn start_search(s: &mut State) {
+    if s.loc_form.search.status == SearchStatus::Searching {
+        return;
+    }
+    let query = s.loc_form.search.query.text.trim().to_string();
+    let search = &mut s.loc_form.search;
+    search.results.clear();
+    search.status = SearchStatus::Idle;
+    if query.is_empty() {
+        return;
+    }
+    // A headless run has no app handle and never reaches the network.
+    let Some(app) = s.app_handle.clone() else {
+        search.finish(Err(SearchFailed));
+        return;
+    };
+    search.status = SearchStatus::Searching;
+    let spawned = thread::Builder::new()
+        .name("samt-place-search".into())
+        .spawn(move || {
+            let outcome = search_online(&query);
+            app.update(move |s, _tx| s.loc_form.search.finish(outcome));
+        });
+    if spawned.is_err() {
+        search.finish(Err(SearchFailed));
+    }
+}
+
+/// Adds a result as a new location, makes it active and opens it in the form.
+fn pick_place(s: &mut State, index: usize) {
+    let Some(place) = s.loc_form.search.results.get(index).cloned() else {
+        return;
+    };
+    let mut added = None;
+    s.mutate_settings(|cfg| added = Some(add_place(cfg, &place)));
+    match added {
+        Some(Ok(id)) => {
+            // One press adds one location.
+            s.loc_form.search.results.clear();
+            if let Some(location) = s.settings.locations.iter().find(|l| l.id == id) {
+                s.loc_form.show(LocationForm::edit(location));
+                s.loc_form.status = Some(Ok(()));
+            }
+        }
+        Some(Err(error)) => s.loc_form.status = Some(Err(error)),
+        None => {}
+    }
+}
+
+fn result_row(index: usize, place: &PlaceResult, dir: Direction, p: Palette) -> El {
+    // Not full width, so a Latin name still sits at the start edge of an Arabic card.
+    let line = |content: &str, size: f32, weight: f32| {
+        text(ensure_latin_digits(content))
+            .font(
+                TextStyle::new(size, weight)
+                    .family(UI_FAMILY)
+                    .lh(size * 1.45),
+            )
+            .wrap_anywhere()
+    };
+    let mut row = align_start(col().w_full().gap(2.0), dir)
+        .child(line(&place.short_name, 13.5, 600.0).color(p.ivory));
+    if place.display_name != place.short_name {
+        row = row.child(
+            line(&place.display_name, 11.5, 400.0)
+                .color(p.ivory_muted)
+                .max_lines(2),
+        );
+    }
+    let detail = format!(
+        "{:.2}, {:.2} · {}",
+        place.latitude, place.longitude, place.time_zone_id
+    );
+    row.child(
+        text(ensure_latin_digits(&detail))
+            .font(
+                TextStyle::new(11.0, 400.0)
+                    .family(NUMERIC_FAMILY)
+                    .lh(15.0)
+                    .features("'tnum' 1"),
+            )
+            .color(p.ivory_muted),
+    )
+    .key(format!("search/result/{index}"))
+    .px(12.0)
+    .py(8.0)
+    .radius(10.0)
+    .fill(p.bg_top.alpha(0.45))
+    .border(1.0, p.hairline)
+    .role("button")
+    .label(place.short_name.as_str())
+    .focusable(true)
+    .on_press(move |s: &mut State| pick_place(s, index))
+}
+
+/// City search: a name, the results, and what is sent where.
+fn search_card(s: &State, p: Palette) -> El {
+    let dir = s.dir();
+    let lang = s.lang();
+    let search = &s.loc_form.search;
+    let note = |key: &'static str, color| {
+        text(i18n::t(lang, key))
+            .font(TextStyle::new(11.5, 400.0).family(UI_FAMILY).lh(16.5))
+            .color(color)
+            .wrap()
+            .w_full()
+    };
+
+    let input = form_input(
+        s,
+        p,
+        "search/query",
+        |f| &mut f.search.query,
+        &search.query,
+        i18n::t(lang, "locations.search_placeholder"),
+    );
+    let button = pill_button(
+        "search/submit",
+        i18n::t(lang, "locations.search_button"),
+        search.status != SearchStatus::Searching,
+        p,
+        start_search,
+    );
+
+    let mut card = section_card(i18n::t(lang, "locations.search_title"), dir, p)
+        .child(note("locations.search_hint", p.ivory_muted))
+        .child(
+            logical_row(dir, [col().grow(1.0).min_w(0.0).child(input), button])
+                .w_full()
+                .items_center()
+                .gap(8.0),
+        )
+        .child(note("locations.search_sent_note", p.ivory_muted));
+
+    card = match search.status {
+        SearchStatus::Idle => card,
+        SearchStatus::Searching => card.child(note("locations.search_searching", p.gold_soft)),
+        SearchStatus::NoResults => card.child(note("locations.search_no_results", p.ivory)),
+        SearchStatus::Failed => card.child(note("locations.search_failed", p.danger)),
+    };
+    for (index, place) in search.results.iter().enumerate() {
+        card = card.child(result_row(index, place, dir, p));
+    }
+    card.child(note("locations.search_attribution", p.ivory_muted))
 }
 
 /// The chosen calculation method, and the full list when it is open.
@@ -420,9 +616,24 @@ fn method_card(s: &State, p: Palette) -> El {
     ))
 }
 
-/// Snapshot scene `place_search` (task A).
+/// Snapshot scene `place_search`: fixed results, one with a long name. No request is made.
 pub(crate) fn scene_place_search(s: &mut State) {
+    const ANSWER: &str = r#"[
+        {"lat": "35.6976540", "lon": "-0.6337370",
+         "display_name": "وهران, دائرة وهران, ولاية وهران, 31000, الجزائر",
+         "address": {"country_code": "dz"}},
+        {"lat": "34.0181246", "lon": "-5.0078451",
+         "display_name": "Sidi Mohamed Ben Lahcen Al Oranais, Arrondissement Agdal, Préfecture de Fès, Fès-Meknès, Maroc",
+         "address": {"country_code": "ma"}},
+        {"lat": "37.0856083", "lon": "-89.6561600",
+         "display_name": "Oran, Scott County, Missouri, 63771, United States",
+         "address": {"country_code": "us"}}
+    ]"#;
     s.tab = Tab::Locations;
+    s.loc_form.search.query = TextEdit::new("وهران".to_string());
+    s.loc_form
+        .search
+        .finish(parse_search_response(ANSWER, "Africa/Algiers").map_err(|_| SearchFailed));
 }
 
 /// Snapshot scene `methods`: the open method list.
@@ -484,7 +695,7 @@ pub(crate) fn locations_view(s: &State, p: Palette) -> El {
                 p,
                 move |s: &mut State| {
                     if let Some(loc) = s.settings.locations.iter().find(|l| l.id == loc_id) {
-                        s.loc_form = LocationForm::edit(loc);
+                        s.loc_form.show(LocationForm::edit(loc));
                     }
                 },
             ),
@@ -499,7 +710,7 @@ pub(crate) fn locations_view(s: &State, p: Palette) -> El {
                         delete_location(cfg, loc_id);
                     });
                     if s.loc_form.editing == Some(loc_id) {
-                        s.loc_form = LocationForm::default();
+                        s.loc_form.show(LocationForm::default());
                     }
                 },
             ));
@@ -605,7 +816,44 @@ pub(crate) fn locations_view(s: &State, p: Palette) -> El {
         .gap(10.0)
         .padding(2.0)
         .child(saved_card)
+        .child(search_card(s, p))
         .child(form_card(s, p))
         .child(method_card)
         .child(adj_card)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_search_ends_in_results_nothing_or_a_failure() {
+        let found = parse_search_response(r#"[{"lat":"1","lon":"2"}]"#, "Etc/UTC").unwrap();
+        let mut search = PlaceSearch::default();
+
+        search.finish(Ok(found));
+        assert_eq!(
+            (search.status, search.results.len()),
+            (SearchStatus::Idle, 1)
+        );
+        search.finish(Ok(Vec::new()));
+        assert_eq!(
+            (search.status, search.results.len()),
+            (SearchStatus::NoResults, 0)
+        );
+        search.finish(Err(SearchFailed));
+        assert_eq!(search.status, SearchStatus::Failed);
+    }
+
+    #[test]
+    fn loading_a_location_into_the_form_keeps_the_search() {
+        let mut form = LocationForm::default();
+        form.search.query = TextEdit::new("Oran".to_string());
+        form.search.status = SearchStatus::Searching;
+
+        form.show(LocationForm::default());
+
+        assert_eq!(form.search.query.text, "Oran");
+        assert_eq!(form.search.status, SearchStatus::Searching);
+    }
 }

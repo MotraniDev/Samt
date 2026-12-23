@@ -1,0 +1,23 @@
+[
+  {
+    "place_id": 1,
+    "lat": "35.6976540",
+    "lon": "-0.6337370",
+    "display_name": "وهران, دائرة وهران, ولاية وهران, 31000, الجزائر",
+    "address": { "city": "وهران", "country": "الجزائر", "country_code": "dz" }
+  },
+  {
+    "place_id": 2,
+    "lat": "33.5945144",
+    "lon": "-7.6200284",
+    "display_name": "الدار البيضاء, المغرب",
+    "address": { "country_code": "ma" }
+  },
+  {
+    "place_id": 3,
+    "lat": "48.8588897",
+    "lon": "2.3200410",
+    "display_name": "Paris, Île-de-France, France métropolitaine, France",
+    "address": { "country_code": "fr" }
+  }
+]

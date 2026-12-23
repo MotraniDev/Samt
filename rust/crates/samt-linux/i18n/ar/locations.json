@@ -55,5 +55,14 @@
   "method.name.jakim": "ماليزيا (JAKIM)",
   "method.name.kemenag": "إندونيسيا — وزارة الشؤون الدينية",
   "method.name.tehran": "طهران — معهد الجيوفيزياء",
-  "method.name.jafari": "الجعفري — قم"
+  "method.name.jafari": "الجعفري — قم",
+  "locations.search_title": "البحث عن مكان",
+  "locations.search_hint": "البحث بالاسم (يتطلب إنترنت). يمكنك تعديل الإحداثيات يدوياً.",
+  "locations.search_placeholder": "مثال: وهران",
+  "locations.search_button": "بحث",
+  "locations.search_sent_note": "يُرسَل النص الذي تكتبه إلى OpenStreetMap عند الضغط على «بحث».",
+  "locations.search_searching": "جارٍ البحث…",
+  "locations.search_no_results": "لا نتائج.",
+  "locations.search_failed": "تعذّر البحث. تحقق من الشبكة أو أدخل الإحداثيات.",
+  "locations.search_attribution": "بحث الأماكن عبر بيانات مفتوحة (Nominatim). ⁦© OpenStreetMap contributors⁩"
 }
