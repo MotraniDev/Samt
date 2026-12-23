@@ -55,5 +55,14 @@
   "method.name.jakim": "Malaisie (JAKIM)",
   "method.name.kemenag": "Indonésie (Kemenag)",
   "method.name.tehran": "Téhéran — Institut de géophysique",
-  "method.name.jafari": "Jaafarite (Qom)"
+  "method.name.jafari": "Jaafarite (Qom)",
+  "locations.search_title": "Rechercher un lieu",
+  "locations.search_hint": "Recherche par nom (nécessite Internet). Vous pouvez affiner les coordonnées manuellement.",
+  "locations.search_placeholder": "ex. Oran",
+  "locations.search_button": "Rechercher",
+  "locations.search_sent_note": "Le texte saisi est envoyé à OpenStreetMap quand vous appuyez sur Rechercher.",
+  "locations.search_searching": "Recherche…",
+  "locations.search_no_results": "Aucun résultat.",
+  "locations.search_failed": "Recherche impossible. Vérifiez le réseau ou saisissez les coordonnées.",
+  "locations.search_attribution": "Recherche de lieux via des données ouvertes (Nominatim). © OpenStreetMap contributors"
 }

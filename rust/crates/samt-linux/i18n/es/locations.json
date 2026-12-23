@@ -55,5 +55,14 @@
   "method.name.jakim": "Malasia (JAKIM)",
   "method.name.kemenag": "Indonesia (Kemenag)",
   "method.name.tehran": "Teherán — Instituto de Geofísica",
-  "method.name.jafari": "Yafarí (Qom)"
+  "method.name.jafari": "Yafarí (Qom)",
+  "locations.search_title": "Buscar un lugar",
+  "locations.search_hint": "Búsqueda por nombre (requiere Internet). Puede refinar las coordenadas manualmente.",
+  "locations.search_placeholder": "p. ej. Oran",
+  "locations.search_button": "Buscar",
+  "locations.search_sent_note": "El texto que escribe se envía a OpenStreetMap al pulsar Buscar.",
+  "locations.search_searching": "Buscando…",
+  "locations.search_no_results": "Sin resultados.",
+  "locations.search_failed": "No se pudo buscar. Compruebe la red o introduzca las coordenadas.",
+  "locations.search_attribution": "Búsqueda de lugares con datos abiertos (Nominatim). © OpenStreetMap contributors"
 }

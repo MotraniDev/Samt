@@ -55,5 +55,14 @@
   "method.name.jakim": "Malaysia (JAKIM)",
   "method.name.kemenag": "Indonesia (Kemenag)",
   "method.name.tehran": "Tehran — Institute of Geophysics",
-  "method.name.jafari": "Jafari (Qum)"
+  "method.name.jafari": "Jafari (Qum)",
+  "locations.search_title": "Search for a place",
+  "locations.search_hint": "Search by name (requires Internet). You can refine coordinates manually.",
+  "locations.search_placeholder": "e.g. Oran",
+  "locations.search_button": "Search",
+  "locations.search_sent_note": "The text you type is sent to OpenStreetMap when you press Search.",
+  "locations.search_searching": "Searching…",
+  "locations.search_no_results": "No results.",
+  "locations.search_failed": "Could not search. Check the network or enter coordinates.",
+  "locations.search_attribution": "Place search via open data (Nominatim). © OpenStreetMap contributors"
 }

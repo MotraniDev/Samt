@@ -1,0 +1,11 @@
+[
+  { "lat": "91", "lon": "0", "display_name": "too far north" },
+  { "lat": "0", "lon": "-180.5", "display_name": "too far west" },
+  { "lat": "NaN", "lon": "0", "display_name": "not a number" },
+  { "lat": "inf", "lon": "0", "display_name": "infinite" },
+  { "lat": "north", "lon": "0", "display_name": "a word" },
+  { "lon": "0", "display_name": "no latitude" },
+  { "lat": null, "lon": "0", "display_name": "null latitude" },
+  "not an object",
+  { "lat": "36.7538", "lon": "3.0588", "display_name": "الجزائر العاصمة, الجزائر", "country_code": "DZ" }
+]
