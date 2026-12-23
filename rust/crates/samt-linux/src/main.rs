@@ -239,6 +239,9 @@ fn main() {
     #[cfg(not(feature = "omarchy"))]
     let app_spec = spec;
 
+    // Wayland app_id / X11 WM_CLASS; matches StartupWMClass in packaging/linux/samt.desktop.
+    rune::set_app_id("samt-linux");
+
     let mut app = RuneApp::new(app_spec)
         .args(rune_args)
         .keep_running()
