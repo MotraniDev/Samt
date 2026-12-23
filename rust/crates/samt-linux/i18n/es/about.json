@@ -8,5 +8,16 @@
   "updates.available": "Actualización disponible",
   "updates.failed": "Error al comprobar",
   "updates.package_hint": "En Linux, actualiza mediante pacman / PKGBUILD.",
-  "updates.dismiss": "Cerrar"
+  "updates.dismiss": "Cerrar",
+  "about.title": "Acerca de",
+  "about.publisher": "Editor",
+  "about.version": "Versión",
+  "about.autostart": "Iniciar con mi sesión",
+  "about.community": "Enlaces oficiales",
+  "about.github": "GitHub",
+  "about.autostart_not_installed": "El servicio samt.service no está instalado.",
+  "about.autostart_masked": "El servicio samt.service está enmascarado.",
+  "about.autostart_fixed": "Este servicio no se puede cambiar desde aquí.",
+  "about.autostart_unknown": "No se pudo consultar a systemd.",
+  "about.autostart_failed": "No se pudo cambiar este ajuste."
 }

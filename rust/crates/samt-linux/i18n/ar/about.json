@@ -8,5 +8,16 @@
   "updates.available": "يتوفر إصدار جديد",
   "updates.failed": "تعذر التحقق من التحديثات",
   "updates.package_hint": "على Linux حدّث عبر مدير الحزم (pacman / PKGBUILD).",
-  "updates.dismiss": "إخفاء"
+  "updates.dismiss": "إخفاء",
+  "about.title": "حول",
+  "about.publisher": "الناشر",
+  "about.version": "الإصدار",
+  "about.autostart": "بدء التشغيل مع جلستي",
+  "about.community": "روابط رسمية",
+  "about.github": "GitHub",
+  "about.autostart_not_installed": "خدمة samt.service غير مثبّتة.",
+  "about.autostart_masked": "خدمة samt.service محجوبة (masked).",
+  "about.autostart_fixed": "لا يمكن تغيير تشغيل هذه الخدمة من هنا.",
+  "about.autostart_unknown": "تعذر الاستعلام من systemd.",
+  "about.autostart_failed": "تعذر تغيير الإعداد."
 }

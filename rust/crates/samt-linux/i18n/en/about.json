@@ -8,5 +8,16 @@
   "updates.available": "Update available",
   "updates.failed": "Update check failed",
   "updates.package_hint": "On Linux, update via your package manager (pacman / PKGBUILD).",
-  "updates.dismiss": "Dismiss"
+  "updates.dismiss": "Dismiss",
+  "about.title": "About",
+  "about.publisher": "Publisher",
+  "about.version": "Version",
+  "about.autostart": "Start with my session",
+  "about.community": "Official links",
+  "about.github": "GitHub",
+  "about.autostart_not_installed": "The samt.service unit is not installed.",
+  "about.autostart_masked": "The samt.service unit is masked.",
+  "about.autostart_fixed": "This service cannot be switched from here.",
+  "about.autostart_unknown": "Could not ask systemd.",
+  "about.autostart_failed": "Could not change this setting."
 }
