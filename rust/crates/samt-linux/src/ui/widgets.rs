@@ -1,6 +1,6 @@
 //! Small reusable UI builders.
 
-use rune::{El, TextStyle, col, row, text};
+use rune::{El, TextEdit, TextStyle, col, row, text};
 use samt_core::SettingsJson;
 
 use crate::rtl::{Direction, align_start, ensure_latin_digits, logical_row};
@@ -151,4 +151,15 @@ pub(crate) fn step_clock_hm(raw: &str, delta_minutes: i32) -> String {
         .unwrap_or(0);
     let total = (h * 60 + m + delta_minutes).rem_euclid(1440);
     format!("{:02}:{:02}", total / 60, total % 60)
+}
+
+/// Applies `change` to a field while it is typed in, keeping the caret where it was in the
+/// text. Used for Latin digits, as the Windows editors do.
+pub(crate) fn rewrite_typed(edit: &mut TextEdit, change: fn(&str) -> String) {
+    let changed = change(&edit.text);
+    if changed != edit.text {
+        let caret = change(&edit.text[..edit.focus]).len();
+        edit.replace_text(changed);
+        edit.set_caret(caret);
+    }
 }

@@ -181,7 +181,8 @@ impl RateLimiter {
     }
 }
 
-/// Adds a found place as a new location and makes it the active one. Returns its id.
+/// Adds a found place as a new location and makes it the active one. A location already at
+/// those coordinates is made active instead, unchanged. Returns the id.
 pub fn add_place(
     settings: &mut AppSettings,
     place: &PlaceResult,
@@ -197,6 +198,17 @@ pub fn add_place(
     };
     let mut profile = draft.validate()?;
     profile.source = LocationSource::PlaceSearch;
+    let spot = |latitude: f64, longitude: f64| format!("{latitude:.6},{longitude:.6}");
+    let found = spot(profile.latitude, profile.longitude);
+    if let Some(saved) = settings
+        .locations
+        .iter()
+        .find(|l| spot(l.latitude, l.longitude) == found)
+    {
+        let id = saved.id;
+        settings.active_location_id = Some(id);
+        return Ok(id);
+    }
     Ok(upsert_location(settings, None, profile))
 }
 

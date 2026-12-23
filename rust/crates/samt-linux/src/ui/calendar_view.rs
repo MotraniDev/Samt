@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use chrono::{DateTime, Datelike, FixedOffset, NaiveDate, Utc};
-use rune::{Align, El, TextEdit, TextStyle, col, row, text, text_input};
+use rune::{Align, El, TextEdit, TextStyle, col, edit_access, row, text, text_input};
 use samt_core::{
     CalendarCountryResolver, CalendarPrimaryMode, HijriConverter, KnownLocations, LatinDigits,
     SettingsJson, SpecialDayMark, SpecialDayResolver, SpecialDaySource, UserCalendarReminder,
@@ -12,7 +12,7 @@ use crate::i18n;
 use crate::rtl::{align_start, bidi_isolate_ltr, ensure_latin_digits, logical_row};
 use crate::state::{State, Tab};
 use crate::theme::{NUMERIC_FAMILY, Palette, UI_FAMILY};
-use crate::ui::widgets::{danger_button, pill_button, section_card, small_stepper};
+use crate::ui::widgets::{danger_button, pill_button, rewrite_typed, section_card, small_stepper};
 
 pub struct CalendarUiState {
     pub view_hijri_year: i32,
@@ -126,6 +126,12 @@ impl CalendarUiState {
             }
         }
     }
+}
+
+/// Run on every change of a form field: digits stay Latin and the last error no longer applies.
+fn form_edited(cal: &mut CalendarUiState, field: fn(&mut CalendarUiState) -> &mut TextEdit) {
+    rewrite_typed(field(cal), ensure_latin_digits);
+    cal.rem_error = None;
 }
 
 /// What the reminder form holds, ready to store.
@@ -673,14 +679,14 @@ pub fn view(s: &State, p: Palette) -> El {
                     text(reminder_line(rem))
                         .font(TextStyle::new(13.0, 600.0).family(UI_FAMILY).lh(18.0))
                         .color(if rem.enabled { p.ivory } else { p.ivory_muted })
-                        .wrap(),
+                        .wrap_anywhere(),
                 );
             let info = if !rem.note.is_empty() {
                 info.child(
                     text(ensure_latin_digits(&rem.note))
                         .font(TextStyle::new(11.5, 400.0).family(UI_FAMILY).lh(16.0))
                         .color(p.ivory_muted)
-                        .wrap(),
+                        .wrap_anywhere(),
                 )
             } else {
                 info
@@ -755,7 +761,11 @@ pub fn view(s: &State, p: Palette) -> El {
 
     // Add reminder form (with safe Align::Start workaround for empty Rune single-line inputs).
     let input_style = TextStyle::new(12.5, 400.0).family(UI_FAMILY).lh(18.0);
-    let mk_input = |key: &'static str, edit: &TextEdit, placeholder: &str, ltr: bool| {
+    let mk_input = |key: &'static str,
+                    edit: &TextEdit,
+                    field: fn(&mut CalendarUiState) -> &mut TextEdit,
+                    placeholder: &str,
+                    ltr: bool| {
         let align = if ltr || !dir.is_rtl() || edit.text.is_empty() {
             Align::Start
         } else {
@@ -773,6 +783,8 @@ pub fn view(s: &State, p: Palette) -> El {
             .color(p.ivory)
             .align(align)
             .placeholder(placeholder, p.ivory_muted.alpha(0.6))
+            .on_edit(edit_access(move |st: &mut State| field(&mut st.cal)))
+            .on_input_change(move |st: &mut State, _tx| form_edited(&mut st.cal, field))
     };
 
     if s.cal.editing.is_some() {
@@ -787,7 +799,7 @@ pub fn view(s: &State, p: Palette) -> El {
     let number_field = |key: &'static str,
                         label: &str,
                         edit: &TextEdit,
-                        field: fn(&mut State) -> &mut TextEdit| {
+                        field: fn(&mut CalendarUiState) -> &mut TextEdit| {
         align_start(col().grow(1.0).w(0.0).gap(3.0), dir)
             .child(
                 text(label)
@@ -796,7 +808,7 @@ pub fn view(s: &State, p: Palette) -> El {
                     .wrap()
                     .w_full(),
             )
-            .child(mk_input(key, edit, "", false).on_edit(field))
+            .child(mk_input(key, edit, field, "", false))
     };
 
     rem_card = rem_card
@@ -807,33 +819,31 @@ pub fn view(s: &State, p: Palette) -> El {
                     mk_input(
                         "cal/rem_title",
                         &s.cal.rem_title,
+                        |c| &mut c.rem_title,
                         i18n::t(lang, "cal.title_placeholder"),
                         false,
                     )
-                    .grow(1.0)
-                    .on_edit(|st: &mut State| &mut st.cal.rem_title),
+                    .grow(1.0),
                     mk_input(
                         "cal/rem_time",
                         &s.cal.rem_time,
+                        |c| &mut c.rem_time,
                         i18n::t(lang, "cal.time_placeholder"),
                         true,
                     )
-                    .w(86.0)
-                    .on_edit(|st: &mut State| &mut st.cal.rem_time),
+                    .w(86.0),
                 ],
             )
             .w_full()
             .gap(6.0),
         )
-        .child(
-            mk_input(
-                "cal/rem_note",
-                &s.cal.rem_note,
-                i18n::t(lang, "cal.note_placeholder"),
-                false,
-            )
-            .on_edit(|st: &mut State| &mut st.cal.rem_note),
-        )
+        .child(mk_input(
+            "cal/rem_note",
+            &s.cal.rem_note,
+            |c| &mut c.rem_note,
+            i18n::t(lang, "cal.note_placeholder"),
+            false,
+        ))
         .child(
             logical_row(
                 dir,
@@ -842,13 +852,13 @@ pub fn view(s: &State, p: Palette) -> El {
                         "cal/rem_repeat",
                         i18n::t(lang, "cal.repeat_count"),
                         &s.cal.rem_repeat,
-                        |st| &mut st.cal.rem_repeat,
+                        |c| &mut c.rem_repeat,
                     ),
                     number_field(
                         "cal/rem_interval",
                         i18n::t(lang, "cal.interval"),
                         &s.cal.rem_interval,
-                        |st| &mut st.cal.rem_interval,
+                        |c| &mut c.rem_interval,
                     ),
                 ],
             )
@@ -925,7 +935,10 @@ pub(crate) fn scene_reminder_edit(s: &mut State) {
     };
     let edited = reminder(1, "موعد الطبيب", "أحضر نتائج التحاليل", "16:30", 3, 10);
     s.cal.begin_edit(&edited);
-    s.settings.user_calendar_reminders = vec![edited, reminder(2, "صلة الرحم", "", "09:00", 1, 5)];
+    // A pasted address has no spaces; it must wrap inside the card.
+    let link = format!("https://example.org/{}", "unbroken-address".repeat(6));
+    s.settings.user_calendar_reminders =
+        vec![edited, reminder(2, "صلة الرحم", &link, "09:00", 1, 5)];
 }
 
 #[cfg(test)]
@@ -1072,5 +1085,31 @@ mod tests {
             reminder_line(&list[1]),
             "b — 09:00 \u{2066}(3× / 5 min)\u{2069}"
         );
+    }
+
+    #[test]
+    fn typing_keeps_latin_digits_and_drops_the_old_error() {
+        let mut ui = CalendarUiState::new(NaiveDate::from_ymd_opt(2026, 12, 19).unwrap(), 0);
+        type Field = fn(&mut CalendarUiState) -> &mut TextEdit;
+        let fields: [(Field, &str, &str); 5] = [
+            (|c| &mut c.rem_time, "١٦:٣٠", "16:30"),
+            (|c| &mut c.rem_repeat, "٣", "3"),
+            (|c| &mut c.rem_interval, "۱۰", "10"),
+            (|c| &mut c.rem_title, "موعد ٥", "موعد 5"),
+            (|c| &mut c.rem_note, "plain", "plain"),
+        ];
+        for (field, typed, shown) in fields {
+            let edit = field(&mut ui);
+            *edit = TextEdit::new(typed);
+            edit.set_caret(typed.len());
+            ui.rem_error = Some("wrong".into());
+
+            form_edited(&mut ui, field);
+
+            let edit = field(&mut ui);
+            assert_eq!(edit.text, shown);
+            assert_eq!(edit.focus, shown.len(), "the caret stays at the end");
+            assert_eq!(ui.rem_error, None);
+        }
     }
 }

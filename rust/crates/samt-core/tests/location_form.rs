@@ -330,3 +330,15 @@ fn the_friday_time_is_ignored_when_following_dhuhr() {
     };
     assert_eq!(form.validate().unwrap().fixed_friday_local_time, None);
 }
+
+#[test]
+fn an_arabic_decimal_mark_is_read_in_coordinates() {
+    let typed = LocationDraft {
+        latitude: "٣١٫٥٥٦٩".into(),
+        longitude: "-٢٫٤١٨١".into(),
+        ..draft()
+    };
+    let profile = typed.validate().unwrap();
+    assert_eq!(profile.latitude, 31.5569);
+    assert_eq!(profile.longitude, -2.4181);
+}

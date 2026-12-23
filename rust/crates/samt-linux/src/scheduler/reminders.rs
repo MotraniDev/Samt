@@ -1,6 +1,7 @@
 //! Special-day and user calendar reminders: collected under the lock, sent
 //! after it is released.
 
+use std::collections::HashSet;
 use std::time::Instant;
 
 use chrono::{DateTime, FixedOffset, TimeDelta};
@@ -9,6 +10,7 @@ use samt_core::{
     AppSettings, BuiltInSoundIds, CalendarReminderDelivery, LatinDigits,
     PlannedUserCalendarReminder, SpecialDayReminderPlanner, UserCalendarReminderPlanner,
 };
+use uuid::Uuid;
 
 use super::{RuntimeController, SharedRuntime};
 use crate::audio::AudioController;
@@ -25,6 +27,7 @@ pub(super) struct DueReminders {
 }
 
 struct UserDue {
+    reminder_id: Uuid,
     title: String,
     note: String,
     /// The reminder's local time, `HH:MM`.
@@ -38,6 +41,7 @@ struct UserDue {
 impl UserDue {
     fn new(item: PlannedUserCalendarReminder, missed: bool, settings: &AppSettings) -> Self {
         Self {
+            reminder_id: item.reminder_id,
             title: item.title,
             note: item.note,
             time: LatinDigits::time_hm(item.fire_at),
@@ -213,6 +217,7 @@ fn deliver(due: DueReminders, muted: bool, alert_sounding: bool, out: &mut impl 
         }
         if window {
             out.popup(ReminderCard {
+                reminder_id: reminder.reminder_id,
                 title: reminder.title,
                 note: reminder.note,
                 time_label: reminder.time,
@@ -265,12 +270,22 @@ impl RuntimeController {
         if cards.is_empty() && popup::is_idle() {
             return;
         }
-        let (language, theme) = {
+        let (language, theme, saved) = {
             let st = self.inner.lock().unwrap();
-            (st.settings.language.clone(), st.settings.theme.clone())
+            let saved: HashSet<Uuid> = st
+                .settings
+                .user_calendar_reminders
+                .iter()
+                .map(|r| r.id)
+                .collect();
+            (
+                st.settings.language.clone(),
+                st.settings.theme.clone(),
+                saved,
+            )
         };
         let look = popup::Look::resolve(&language, &theme);
-        for card in popup::refresh(&self.popup, look, cards, Instant::now()) {
+        for card in popup::refresh(&self.popup, look, cards, &saved, Instant::now()) {
             if !card.notified {
                 send(&card.title, &body_of(&card.note, &card.time_label));
             }
@@ -284,7 +299,6 @@ mod tests {
     use samt_core::{
         KnownLocations, PrayerEngine, PrayerEvent, SettingsJson, UserCalendarReminder,
     };
-    use uuid::Uuid;
 
     use super::super::{TickDue, collect_tick};
     use super::*;
@@ -327,6 +341,7 @@ mod tests {
             user: titles
                 .iter()
                 .map(|title| UserDue {
+                    reminder_id: Uuid::nil(),
                     title: title.to_string(),
                     note: "note".into(),
                     time: "09:00".into(),
@@ -376,6 +391,7 @@ mod tests {
         assert_eq!(
             out.cards,
             [ReminderCard {
+                reminder_id: Uuid::nil(),
                 title: "a".into(),
                 note: "note".into(),
                 time_label: "09:00".into(),

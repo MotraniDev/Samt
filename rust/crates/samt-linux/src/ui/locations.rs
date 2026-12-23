@@ -17,7 +17,7 @@ use crate::places::{SearchFailed, search_online};
 use crate::rtl::{Direction, align_start, bidi_isolate_ltr, ensure_latin_digits, logical_row};
 use crate::state::{State, Tab};
 use crate::theme::{NUMERIC_FAMILY, Palette, UI_FAMILY};
-use crate::ui::widgets::{danger_button, pill_button, section_card, small_stepper};
+use crate::ui::widgets::{danger_button, pill_button, rewrite_typed, section_card, small_stepper};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum SearchStatus {
@@ -163,14 +163,16 @@ fn save_form(s: &mut State) {
     }
 }
 
-/// Keeps Latin digits in a field while it is typed in, as the Windows editor does.
-fn latinize(edit: &mut TextEdit) {
-    let latin = ensure_latin_digits(&edit.text);
-    if latin != edit.text {
-        let caret = ensure_latin_digits(&edit.text[..edit.focus]).len();
-        edit.replace_text(latin);
-        edit.set_caret(caret);
-    }
+/// Run on every change of a form field.
+fn typed(form: &mut LocationForm, key: &str, field: fn(&mut LocationForm) -> &mut TextEdit) {
+    // In a coordinate the Arabic decimal mark is the decimal point.
+    let change: fn(&str) -> String = if matches!(key, "add/lat" | "add/lon") {
+        |text| ensure_latin_digits(text).replace('\u{066B}', ".")
+    } else {
+        ensure_latin_digits
+    };
+    rewrite_typed(field(form), change);
+    form.status = None;
 }
 
 fn form_input(
@@ -201,10 +203,7 @@ fn form_input(
         .align(align)
         .placeholder(placeholder, p.ivory_muted.alpha(0.6))
         .on_edit(edit_access(move |s: &mut State| field(&mut s.loc_form)))
-        .on_input_change(move |s: &mut State, _tx| {
-            latinize(field(&mut s.loc_form));
-            s.loc_form.status = None;
-        })
+        .on_input_change(move |s: &mut State, _tx| typed(&mut s.loc_form, key, field))
 }
 
 fn form_label(label: &str, p: Palette) -> El {
@@ -436,6 +435,7 @@ fn pick_place(s: &mut State, index: usize) {
     let Some(place) = s.loc_form.search.results.get(index).cloned() else {
         return;
     };
+    let saved_before = s.settings.locations.len();
     let mut added = None;
     s.mutate_settings(|cfg| added = Some(add_place(cfg, &place)));
     match added {
@@ -444,7 +444,8 @@ fn pick_place(s: &mut State, index: usize) {
             s.loc_form.search.results.clear();
             if let Some(location) = s.settings.locations.iter().find(|l| l.id == id) {
                 s.loc_form.show(LocationForm::edit(location));
-                s.loc_form.status = Some(Ok(()));
+                // "Saved" only when something was: an existing location is just selected.
+                s.loc_form.status = (s.settings.locations.len() > saved_before).then_some(Ok(()));
             }
         }
         Some(Err(error)) => s.loc_form.status = Some(Err(error)),
@@ -845,6 +846,26 @@ mod tests {
         );
         search.finish(Err(SearchFailed));
         assert_eq!(search.status, SearchStatus::Failed);
+    }
+
+    #[test]
+    fn coordinates_typed_on_an_arabic_keyboard_are_shown_in_latin() {
+        let mut form = LocationForm {
+            lat: TextEdit::new("٣١٫٥"),
+            ..Default::default()
+        };
+        form.lat.set_caret(form.lat.text.len());
+        typed(&mut form, "add/lat", |f| &mut f.lat);
+        assert_eq!((form.lat.text.as_str(), form.lat.focus), ("31.5", 4));
+
+        form.lon = TextEdit::new("-٢٫٤");
+        typed(&mut form, "add/lon", |f| &mut f.lon);
+        assert_eq!(form.lon.text, "-2.4");
+
+        // Only coordinates read it as a decimal point.
+        form.name = TextEdit::new("أ٫ب ٥");
+        typed(&mut form, "add/name", |f| &mut f.name);
+        assert_eq!(form.name.text, "أ٫ب 5");
     }
 
     #[test]

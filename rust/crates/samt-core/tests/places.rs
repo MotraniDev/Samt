@@ -255,3 +255,27 @@ fn the_prayer_engine_reads_every_zone_the_boundaries_name() {
         .collect();
     assert_eq!(unknown, Vec::<&str>::new());
 }
+
+#[test]
+fn a_place_already_saved_is_selected_instead_of_added_again() {
+    let mut settings = SettingsJson::create_default();
+    let place = parse(NORMAL).remove(0);
+    let first = add_place(&mut settings, &place).unwrap();
+    let count = settings.locations.len();
+    settings.locations.last_mut().unwrap().display_name = "Home".into();
+    settings.active_location_id = settings.locations.first().map(|l| l.id);
+
+    // The same spot, as far as six decimals tell.
+    let mut again = place.clone();
+    again.latitude += 0.000_000_1;
+    assert_eq!(add_place(&mut settings, &again).unwrap(), first);
+
+    assert_eq!(settings.locations.len(), count);
+    assert_eq!(settings.active_location_id, Some(first));
+    assert_eq!(settings.get_active_location().unwrap().display_name, "Home");
+
+    let mut next_door = place;
+    next_door.longitude += 0.001;
+    assert_ne!(add_place(&mut settings, &next_door).unwrap(), first);
+    assert_eq!(settings.locations.len(), count + 1);
+}

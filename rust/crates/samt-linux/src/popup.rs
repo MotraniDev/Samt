@@ -6,9 +6,11 @@
 //! appears and Close names the card it was drawn on, so neither can dismiss the
 //! card that follows.
 
-use std::collections::VecDeque;
+use std::collections::{HashSet, VecDeque};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::{Duration, Instant};
+
+use uuid::Uuid;
 
 use rune::{
     Align, Availability, Cx, El, OverlayHandle, OverlaySpec, ScreenEdge, TextStyle, col, row, text,
@@ -31,6 +33,8 @@ const SWAP_GUARD: Duration = Duration::from_millis(400);
 /// One reminder to show.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReminderCard {
+    /// The reminder it shows, so a deleted one can be dropped.
+    pub reminder_id: Uuid,
     pub title: String,
     pub note: String,
     pub time_label: String,
@@ -127,6 +131,14 @@ impl Queue {
         }
     }
 
+    /// Drop the cards `keep` refuses: those waiting and the one on screen.
+    fn retain(&mut self, keep: impl Fn(&ReminderCard) -> bool, now: Instant) {
+        self.waiting.retain(&keep);
+        if self.shown.as_ref().is_some_and(|s| !keep(&s.card)) {
+            self.advance(now, true);
+        }
+    }
+
     /// Give up on every card, the one on screen first.
     fn drain(&mut self) -> Vec<ReminderCard> {
         let shown = self.shown.take().map(|s| s.card);
@@ -167,21 +179,24 @@ pub(crate) fn is_idle() -> bool {
     lock(&POPUPS).queue.is_idle()
 }
 
-/// Expire the card on screen if its time is up, add `cards`, and bring the
-/// window up to date. Returns the cards that can't be shown because the desktop
+/// Drop the cards of reminders that are not in `saved` any more, expire the card
+/// on screen if its time is up, add `cards`, and bring the window up to date. Returns the cards that can't be shown because the desktop
 /// refused the window; each new card tries it again.
 pub(crate) fn refresh(
     handle: &OverlayHandle<PopupState>,
     look: Look,
     cards: Vec<ReminderCard>,
+    saved: &HashSet<Uuid>,
     now: Instant,
 ) -> Vec<ReminderCard> {
     // Known only after a `show`, so it is about cards from an earlier turn.
     let refused = cards.is_empty() && handle.availability() == Availability::Unavailable;
     let mut state = lock(&POPUPS);
     let before = state.queue.current_id();
+    let kept = |card: &ReminderCard| saved.contains(&card.reminder_id);
+    state.queue.retain(kept, now);
     state.queue.expire(now);
-    for card in cards {
+    for card in cards.into_iter().filter(kept) {
         state.queue.push(card, now);
     }
     if refused {
@@ -358,12 +373,14 @@ pub(crate) fn preview_view(s: &State) -> El {
     let lang = s.lang();
     let samples = [
         ReminderCard {
+            reminder_id: Uuid::nil(),
             title: "موعد الطبيب".into(),
             note: "خذ معك التحاليل والملف الطبي".into(),
             time_label: "16:30".into(),
             notified: false,
         },
         ReminderCard {
+            reminder_id: Uuid::nil(),
             title: "اجتماع أولياء التلاميذ في متوسطة الشهيد يوم ١٥ ديسمبر لمناقشة نتائج \
                     الفصل الأول وبرنامج العطلة الشتوية وتوزيع الكشوف على الأولياء"
                 .into(),
@@ -406,6 +423,7 @@ mod tests {
 
     fn card(title: &str) -> ReminderCard {
         ReminderCard {
+            reminder_id: Uuid::nil(),
             title: title.into(),
             note: String::new(),
             time_label: "09:00".into(),
@@ -432,6 +450,28 @@ mod tests {
         queue.close(queue.current_id().unwrap(), t0 + SWAP_GUARD);
         assert_eq!(title(&queue), Some("c"));
         queue.close(queue.current_id().unwrap(), t0 + SWAP_GUARD * 2);
+        assert!(queue.is_idle());
+    }
+
+    #[test]
+    fn a_deleted_reminder_leaves_no_card_behind() {
+        let t0 = Instant::now();
+        let mut queue = Queue::new();
+        let of = |n: u128, name: &str| ReminderCard {
+            reminder_id: Uuid::from_u128(n),
+            ..card(name)
+        };
+        for waiting in [of(1, "a"), of(2, "b"), of(1, "a again"), of(3, "c")] {
+            queue.push(waiting, t0);
+        }
+
+        // Waiting cards go quietly; the one on screen stays where it is.
+        queue.retain(|c| c.reminder_id != Uuid::from_u128(2), t0);
+        assert_eq!(title(&queue), Some("a"));
+        // The card on screen goes too, and the next one kept takes its place.
+        queue.retain(|c| c.reminder_id != Uuid::from_u128(1), t0);
+        assert_eq!(title(&queue), Some("c"));
+        queue.retain(|_| false, t0);
         assert!(queue.is_idle());
     }
 

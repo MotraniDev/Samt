@@ -163,8 +163,10 @@ fn format_coordinate(value: f64) -> String {
     fixed.trim_end_matches('0').trim_end_matches('.').into()
 }
 
+/// An Arabic keyboard types its own decimal mark, U+066B.
 fn parse_degrees(raw: &str, limit: f64) -> Option<f64> {
-    let value: f64 = LatinDigits::ensure_latin(raw).trim().parse().ok()?;
+    let typed = LatinDigits::ensure_latin(raw).replace('\u{066B}', ".");
+    let value: f64 = typed.trim().parse().ok()?;
     (-limit..=limit).contains(&value).then_some(value)
 }
 
