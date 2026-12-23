@@ -58,7 +58,7 @@ fn prayer_row(props: PrayerRowProps<'_>, dir: Direction, lang: &str, p: Palette)
         text(label)
             .font(name_style)
             .color(if is_passed && !is_next {
-                p.ivory.alpha(0.62)
+                p.passed_name
             } else {
                 p.ivory
             }),
@@ -98,7 +98,7 @@ fn prayer_row(props: PrayerRowProps<'_>, dir: Direction, lang: &str, p: Palette)
         .color(if is_next {
             p.gold_soft
         } else if is_passed {
-            p.gold.alpha(0.55)
+            p.passed_time
         } else {
             p.gold
         });
@@ -176,7 +176,7 @@ pub(crate) fn today_view(s: &State, p: Palette) -> El {
             .child(
                 text(ensure_latin_digits(&qibla_line))
                     .font(TextStyle::new(11.5, 400.0).family(UI_FAMILY).lh(17.0))
-                    .color(p.ivory_muted.alpha(0.85)),
+                    .color(p.faint),
             )
         }
     };
@@ -296,9 +296,6 @@ pub(crate) fn today_view(s: &State, p: Palette) -> El {
         .child(action_bar)
 }
 
-/// Quiet gold becomes a warmer amber for the last ten minutes.
-const FINAL_STRETCH_COLOR: &str = "#F29E4C";
-
 /// The signature element: how long until the next Adhan.
 fn countdown_hero(
     frame: El,
@@ -316,11 +313,8 @@ fn countdown_hero(
     let (next_event, next_time) = next;
     let remaining = next_time - now;
     let urgent = PrayerTimeline::is_final_stretch(remaining);
-    let accent = if urgent {
-        rune::color::hex(FINAL_STRETCH_COLOR).unwrap_or(p.gold_soft)
-    } else {
-        p.gold_soft
-    };
+    // Quiet gold turns warmer for the last ten minutes.
+    let accent = if urgent { p.urgent } else { p.gold_soft };
     // Breathe once a second; the UI ticks at that rate while visible.
     let dimmed = urgent && !env_reduce_motion() && remaining.num_seconds() % 2 == 0;
     let title = i18n::t(lang, "hero.time_until").replace("{prayer}", name(next_event, next_time));
@@ -353,7 +347,7 @@ fn countdown_hero(
                     .features("'tnum' 1"),
             )
             .color(accent)
-            .opacity(if dimmed { 0.6 } else { 1.0 })
+            .opacity(if dimmed { p.urgent_dim } else { 1.0 })
             .opacity_motion(Curve::ease_in_out(0.9)),
         );
 
@@ -432,7 +426,7 @@ fn adhan_now_hero(
                 .child(
                     text(i18n::t(lang, "action.stop_adhan"))
                         .font(TextStyle::new(18.0, 700.0).family(UI_FAMILY).lh(26.0))
-                        .color(p.ivory),
+                        .color(p.on_danger),
                 ),
         )
 }
