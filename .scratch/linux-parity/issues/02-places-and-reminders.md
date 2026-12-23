@@ -1,6 +1,6 @@
 # 02 — City search and calendar reminders
 
-Status: ready-for-agent
+Status: ready-for-human
 Depends on: 01 (uses the new location form). Merge order: A, B, C.
 
 ## Prepare
@@ -51,3 +51,6 @@ Depends on: 01 (uses the new location form). Merge order: A, B, C.
 1. Search "Oran", pick it, check the prayer times, switch back.
 2. Add a reminder 2 minutes ahead, repeat 2 times, delivery = all three.
 3. Edit it; check the change is kept.
+
+2026-12-23: Built by three agents, merged, reviewed, tested, fixes applied on `linux-parity-p2`. Waiting for the live checklist. Added to it: type Arabic-Indic digits in the reminder time field (they should turn Latin).
+Changed from the plan: time zones come from an offline boundary lookup (`tzf-rs`), because the country rule was an hour off in some places. Known limit: a reminder missed during sleep from the day before is not reported.
