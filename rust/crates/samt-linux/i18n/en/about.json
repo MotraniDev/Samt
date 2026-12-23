@@ -19,5 +19,6 @@
   "about.autostart_masked": "The samt.service unit is masked.",
   "about.autostart_fixed": "This service cannot be switched from here.",
   "about.autostart_unknown": "Could not ask systemd.",
-  "about.autostart_failed": "Could not change this setting."
+  "about.autostart_failed": "Could not change this setting.",
+  "opacity.title": "Window opacity"
 }

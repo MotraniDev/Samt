@@ -19,5 +19,6 @@
   "about.autostart_masked": "Le service samt.service est masqué.",
   "about.autostart_fixed": "Ce service ne peut pas être modifié ici.",
   "about.autostart_unknown": "Impossible d'interroger systemd.",
-  "about.autostart_failed": "Impossible de modifier ce réglage."
+  "about.autostart_failed": "Impossible de modifier ce réglage.",
+  "opacity.title": "Opacité des fenêtres"
 }

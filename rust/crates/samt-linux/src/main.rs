@@ -29,7 +29,7 @@ use crate::overlay::OverlayState;
 use crate::rtl::{ensure_latin_digits, logical_row};
 use crate::scheduler::RuntimeController;
 use crate::state::{State, Tab};
-use crate::theme::{SAMT_FONTS, UI_FAMILY, env_reduce_motion};
+use crate::theme::{Palette, SAMT_FONTS, UI_FAMILY, env_reduce_motion};
 use crate::ui::header::header_view;
 use crate::ui::locations::locations_view;
 use crate::ui::scenes::{
@@ -42,6 +42,20 @@ use crate::ui::today::today_view;
 use crate::ui::widgets::pill_button;
 use crate::ui::{adhkar_view, calendar_view};
 use crate::updates::UpdateCheckState;
+
+/// The window background's alpha for a `window_opacity` setting, in the Windows range.
+fn window_alpha(setting: f64) -> f32 {
+    setting.clamp(0.30, 1.0) as f32
+}
+
+/// The window's root background. Only this turns see-through; cards and text stay as they are.
+fn window_fill(root: El, p: Palette, opacity: f64) -> El {
+    let a = window_alpha(opacity);
+    root.gradient(
+        p.bg_top.alpha(p.bg_top.a * a),
+        p.bg_bottom.alpha(p.bg_bottom.a * a),
+    )
+}
 
 fn view(s: &State, cx: &mut Cx<State>) -> El {
     if env_reduce_motion() {
@@ -59,12 +73,12 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
     }
 
     if s.wizard_step.is_some() {
-        return col()
+        let root = col()
             .w_full()
             .h_full()
             .padding(18.0)
-            .gradient(p.bg_top, p.bg_bottom)
             .child(ui::wizard::view(s, p));
+        return window_fill(root, p, s.settings.window_opacity);
     }
 
     let body = match s.tab {
@@ -157,14 +171,14 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
             .child(ui::diagnostics::view(s, p)),
     };
 
-    col()
+    let root = col()
         .w_full()
         .h_full()
         .padding(18.0)
         .gap(12.0)
-        .gradient(p.bg_top, p.bg_bottom)
         .child(header_view(s, p))
-        .child(body)
+        .child(body);
+    window_fill(root, p, s.settings.window_opacity)
 }
 
 fn init_placeholder() -> State {
@@ -256,6 +270,12 @@ fn main() {
     rune::set_app_id("samt-linux");
 
     let mut app = RuneApp::new(app_spec)
+        // Fixed when the window is created, so always on; `window_fill` sets how see-through.
+        // Overlays have their own surfaces and are not affected.
+        .window_options(rune::WindowOptions {
+            transparent: true,
+            ..Default::default()
+        })
         .args(rune_args)
         .keep_running()
         .release_gpu_when_closed()

@@ -19,5 +19,6 @@
   "about.autostart_masked": "خدمة samt.service محجوبة (masked).",
   "about.autostart_fixed": "لا يمكن تغيير تشغيل هذه الخدمة من هنا.",
   "about.autostart_unknown": "تعذر الاستعلام من systemd.",
-  "about.autostart_failed": "تعذر تغيير الإعداد."
+  "about.autostart_failed": "تعذر تغيير الإعداد.",
+  "opacity.title": "شفافية النوافذ"
 }
