@@ -39,7 +39,6 @@ pub(crate) struct State {
     pub(crate) update_state: UpdateCheckState,
     pub(crate) update_banner_dismissed: bool,
     pub(crate) loc_form: LocationForm,
-    #[allow(dead_code)] // shown by the About card (task E)
     pub(crate) autostart: AutostartState,
     pub(crate) preview_overlay_muted: bool,
     pub(crate) sound_error: Option<&'static str>,
