@@ -1,1 +1,26 @@
-{}
+{
+  "wizard.title": "First-run setup",
+  "wizard.welcome": "Welcome to SAMT",
+  "wizard.skip": "Skip setup",
+  "wizard.back": "Back",
+  "wizard.next": "Next",
+  "wizard.finish": "Finish",
+  "wizard.step1_title": "Location",
+  "wizard.step1_hint": "Choose your location for prayer times. You can change this later under Places.",
+  "wizard.step2_title": "Prayer times",
+  "wizard.step2_hint": "Confirm calculation method and Asr madhab. Times are computed offline from your coordinates.",
+  "wizard.step3_title": "Adhkar schedule",
+  "wizard.step3_hint": "Optionally enable reminders and set default times. Change anytime in Settings.",
+  "wizard.step4_title": "Quick tour",
+  "wizard.step4_hint": "What you need to know to get started.",
+  "wizard.location_status": "Active location",
+  "wizard.use_seed": "Use a default city",
+  "wizard.manual": "Enter manually",
+  "wizard.manual_hint": "This ends the setup and opens Places.",
+  "wizard.preview_title": "Today's times",
+  "wizard.tour_tray": "Closing the window hides SAMT to the tray; quit from Settings or the tray menu.",
+  "wizard.tour_today": "Today shows the next-prayer countdown and the day's times.",
+  "wizard.tour_alerts": "Alerts: notification, Adhan overlay, and audio.",
+  "wizard.tour_adhkar": "Offline Adhkar with a reader and counter; optional morning, evening, after-prayer, and sleep reminders.",
+  "wizard.run_again": "Run setup again"
+}

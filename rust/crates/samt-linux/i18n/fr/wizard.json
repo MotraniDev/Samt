@@ -1,1 +1,26 @@
-{}
+{
+  "wizard.title": "Configuration initiale",
+  "wizard.welcome": "Bienvenue dans SAMT",
+  "wizard.skip": "Ignorer",
+  "wizard.back": "Retour",
+  "wizard.next": "Suivant",
+  "wizard.finish": "Terminer",
+  "wizard.step1_title": "Lieu",
+  "wizard.step1_hint": "Choisissez votre lieu pour les horaires de prière. Modifiable plus tard.",
+  "wizard.step2_title": "Horaires de prière",
+  "wizard.step2_hint": "Confirmez la méthode de calcul et le madhab d'Asr.",
+  "wizard.step3_title": "Planning des adhkar",
+  "wizard.step3_hint": "Activez les rappels et définissez les heures par défaut.",
+  "wizard.step4_title": "Aperçu",
+  "wizard.step4_hint": "L'essentiel pour commencer.",
+  "wizard.location_status": "Lieu actif",
+  "wizard.use_seed": "Utiliser une ville par défaut",
+  "wizard.manual": "Saisir manuellement",
+  "wizard.manual_hint": "Termine la configuration et ouvre Lieux.",
+  "wizard.preview_title": "Horaires du jour",
+  "wizard.tour_tray": "Fermer la fenêtre masque l'app dans la zone de notification.",
+  "wizard.tour_today": "Aujourd'hui affiche le compte à rebours et les horaires.",
+  "wizard.tour_alerts": "Alertes : notification, overlay d'adhan et audio.",
+  "wizard.tour_adhkar": "Adhkar hors ligne avec lecteur et compteur.",
+  "wizard.run_again": "Relancer la configuration"
+}

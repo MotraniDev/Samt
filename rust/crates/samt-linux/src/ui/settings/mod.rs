@@ -1,7 +1,7 @@
 //! The Settings page: one card per module, composed here in display order.
 
 pub(crate) mod about;
-mod adhkar;
+pub(crate) mod adhkar;
 pub(crate) mod alerts;
 mod appearance;
 pub(crate) mod calendar;
