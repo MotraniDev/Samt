@@ -1,6 +1,6 @@
 # 01 — Daily essentials
 
-Status: ready-for-human
+Status: done
 Depends on: 00. Merge order: A, B, C, D, E.
 
 ## Prepare (before builders)
@@ -78,3 +78,5 @@ Depends on: 00. Merge order: A, B, C, D, E.
 2026-12-23: Built by five agents, integrated, reviewed and tested on `linux-parity-p1` (ba1d1ac). Waiting for the live checklist before merging into `linux-parity`.
 
 Kept as Windows does, not fixed: with "no Dhuhr alert on Friday" off, nothing sounds at a fixed Friday time (hint added). Per-prayer pre-alert minutes are 1 or a multiple of 5 (Windows allows any value 1-180).
+
+2026-12-23: Installed and tried by the user ("Everything is working as it should"). Merged into `linux-parity` together with the follow-up fixes (official Algeria times, 22 methods, complete Adhkar texts, no fatwa footnote).
