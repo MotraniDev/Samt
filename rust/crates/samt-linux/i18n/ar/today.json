@@ -6,5 +6,7 @@
   "hero.imsak": "الإمساك",
   "hero.midnight": "منتصف الليل",
   "hero.time_until": "متبقي على أذان {prayer}",
-  "hero.adhan_now": "الأذان الآن"
+  "hero.adhan_now": "الأذان الآن",
+  "ramadan.badge": "رمضان",
+  "ramadan.maghrib_iftar": "المغرب (الإفطار)"
 }

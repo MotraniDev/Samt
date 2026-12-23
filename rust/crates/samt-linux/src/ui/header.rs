@@ -1,6 +1,6 @@
 use chrono::Datelike;
-use rune::{El, TextStyle, col, text};
-use samt_core::{KnownLocations, LatinDigits};
+use rune::{El, TextStyle, col, row, text};
+use samt_core::{KnownLocations, LatinDigits, ramadan};
 
 use crate::i18n;
 use crate::rtl::{align_end, align_start, bidi_isolate_ltr, ensure_latin_digits, logical_row};
@@ -33,16 +33,33 @@ pub(crate) fn header_view(s: &State, p: Palette) -> El {
         local_date.year()
     ));
 
+    let mut title = vec![
+        text(i18n::t(lang, "app.name"))
+            .font(
+                TextStyle::new(if is_rtl { 30.0 } else { 24.0 }, 700.0)
+                    .family(if is_rtl { DISPLAY_FAMILY } else { UI_FAMILY })
+                    .lh(38.0),
+            )
+            .color(p.gold),
+    ];
+    if ramadan::is_ramadan(local_date, s.settings.hijri_day_offset) {
+        title.push(
+            row()
+                .px(10.0)
+                .py(2.0)
+                .radius(999.0)
+                .fill(p.badge_bg)
+                .border(1.0, p.gold.alpha(0.5))
+                .child(
+                    text(i18n::t(lang, "ramadan.badge"))
+                        .font(TextStyle::new(12.0, 600.0).family(UI_FAMILY).lh(18.0))
+                        .color(p.badge_fg),
+                ),
+        );
+    }
+
     let brand = align_start(col().gap(0.0), dir)
-        .child(
-            text(i18n::t(lang, "app.name"))
-                .font(
-                    TextStyle::new(if is_rtl { 30.0 } else { 24.0 }, 700.0)
-                        .family(if is_rtl { DISPLAY_FAMILY } else { UI_FAMILY })
-                        .lh(38.0),
-                )
-                .color(p.gold),
-        )
+        .child(logical_row(dir, title).items_center().gap(8.0))
         .child(
             text(format!("{hijri_str} · {greg_str}"))
                 .font(TextStyle::new(12.0, 400.0).family(UI_FAMILY).lh(17.0))
