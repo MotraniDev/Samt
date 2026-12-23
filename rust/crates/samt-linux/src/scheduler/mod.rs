@@ -78,7 +78,6 @@ pub struct RuntimeController {
     inner: Arc<Mutex<SharedRuntime>>,
     audio: AudioController,
     overlay: OverlayHandle<OverlayState>,
-    #[allow(dead_code)] // shown by task C
     popup: OverlayHandle<PopupState>,
     tray_slot: Arc<Mutex<Option<Arc<Tray>>>>,
     store: Arc<SettingsStore>,
