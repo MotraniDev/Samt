@@ -373,6 +373,18 @@ pub fn resolve_palette(pkg: ThemePackage) -> Palette {
     pkg.fixed_palette()
 }
 
+/// The colours for a stored `theme` value, for what is drawn without the window:
+/// the Adhan overlay and the reminder pop-up. The desktop theme is read now, so
+/// it is right after a restart and after the desktop changes.
+pub fn palette_for_setting(setting: &str) -> Palette {
+    let package = ThemePackage::from_setting(setting);
+    #[cfg(feature = "omarchy")]
+    if package == ThemePackage::SystemOmarchy {
+        return resolve_palette(package, &omarchy_rune::Theme::load());
+    }
+    package.fixed_palette()
+}
+
 pub fn env_reduce_motion() -> bool {
     matches!(
         std::env::var("SAMT_REDUCE_MOTION").as_deref(),
@@ -525,6 +537,8 @@ mod tests {
         };
         let mut rows = vec![
             row("text", p.ivory, &panels),
+            // Rune washes a selection with 20% of the foreground the view sets.
+            row("selected text", p.ivory, &[over(p.ivory.alpha(0.2), field)]),
             row("text on a tint", p.ivory, &tinted),
             row("text on a Ramadan day", p.ivory, &ramadan_cell),
             row("muted", p.ivory_muted, &panels),

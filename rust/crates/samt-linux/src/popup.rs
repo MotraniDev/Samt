@@ -19,7 +19,7 @@ use rune::{
 use crate::i18n;
 use crate::rtl::{align_start, ensure_latin_digits, logical_row};
 use crate::state::State;
-use crate::theme::{self, NUMERIC_FAMILY, Palette, ThemePackage, UI_FAMILY};
+use crate::theme::{self, NUMERIC_FAMILY, Palette, UI_FAMILY};
 
 pub const POPUP_SIZE: (f32, f32) = (400.0, 220.0);
 /// Distance from the screen's side and bottom edges.
@@ -53,16 +53,9 @@ impl Look {
     /// From the settings' language and theme values. The system theme is read
     /// from the desktop now, so it is right even if the window was never opened.
     pub fn resolve(language: &str, theme_setting: &str) -> Self {
-        let palette = match ThemePackage::from_setting(theme_setting) {
-            ThemePackage::NightMosque => theme::night_mosque_palette(),
-            #[cfg(feature = "omarchy")]
-            package => theme::resolve_palette(package, &omarchy_rune::Theme::load()),
-            #[cfg(not(feature = "omarchy"))]
-            package => theme::resolve_palette(package),
-        };
         Self {
             lang: i18n::normalize_lang(language).to_string(),
-            palette,
+            palette: theme::palette_for_setting(theme_setting),
         }
     }
 }

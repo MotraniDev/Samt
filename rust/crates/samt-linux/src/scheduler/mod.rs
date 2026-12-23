@@ -25,7 +25,6 @@ use crate::i18n;
 use crate::notify;
 use crate::overlay::OverlayState;
 use crate::popup::PopupState;
-use crate::theme::{Palette, ThemePackage, night_mosque_palette};
 use crate::tray;
 use crate::updates::{self, UpdateCheckState};
 
@@ -59,7 +58,6 @@ pub struct SharedRuntime {
     pub last_mono: Instant,
     pub last_tooltip_key: String,
     pub cached_schedule: Option<(NaiveDate, uuid::Uuid, u64, PrayerSchedule, PrayerSchedule)>,
-    pub palette: Palette,
     pub update_state: UpdateCheckState,
     pub update_check_in_flight: bool,
 }
@@ -84,7 +82,6 @@ impl SharedRuntime {
             last_mono: Instant::now(),
             last_tooltip_key: String::new(),
             cached_schedule: None,
-            palette: night_mosque_palette(),
             update_state: UpdateCheckState::Idle,
             update_check_in_flight: false,
         }
@@ -101,7 +98,7 @@ impl SharedRuntime {
 /// What one tick found to do. It is done after the lock is released.
 #[derive(Default)]
 struct TickDue {
-    alerts: Vec<(PlannedNotification, AppSettings, String, Palette)>,
+    alerts: Vec<(PlannedNotification, AppSettings, String)>,
     /// Title and lines of the prayers missed during a suspend.
     missed: Option<(String, Vec<String>)>,
     reminders: DueReminders,
@@ -214,12 +211,9 @@ fn collect_tick(st: &mut SharedRuntime, now_utc: DateTime<Utc>, now_mono: Instan
             );
             for item in due {
                 if item.fire_at <= now_fixed && st.fired_ids.insert(fired_key(&item)) {
-                    found.alerts.push((
-                        item,
-                        st.settings.clone(),
-                        location.display_name.clone(),
-                        st.palette,
-                    ));
+                    found
+                        .alerts
+                        .push((item, st.settings.clone(), location.display_name.clone()));
                 }
             }
             adhkar::queue_clock_adhkar(st, today, now_time, now_utc);
@@ -271,10 +265,6 @@ impl RuntimeController {
     pub fn attach_tray(&self, tray_handle: Option<Arc<Tray>>) {
         *self.tray_slot.lock().unwrap() = tray_handle;
         self.refresh_tray();
-    }
-
-    pub fn set_palette(&self, palette: Palette) {
-        self.inner.lock().unwrap().palette = palette;
     }
 
     pub fn settings(&self) -> AppSettings {
@@ -436,7 +426,7 @@ impl RuntimeController {
             notify::send_missed_summary(&title, &lines);
         }
 
-        for (item, settings, loc_name, palette) in to_fire {
+        for (item, settings, loc_name) in to_fire {
             let is_start = item.kind == PlannedNotificationKind::PrayerStart;
             let lang = settings.language.clone();
             let prayer_localized = i18n::prayer_name(&lang, item.prayer).to_string();
@@ -471,13 +461,14 @@ impl RuntimeController {
 
             let overlay = (item.channels.contains(NotificationChannel::OVERLAY)
                 && settings.default_overlay.enabled)
-                .then(|| OverlayContent {
-                    title: prayer_localized.clone(),
-                    subtitle: LatinDigits::ensure_latin(&loc_name),
-                    time_label: time_hm.clone(),
-                    is_before: !is_start,
-                    lang: lang.clone(),
-                    palette,
+                .then(|| {
+                    OverlayContent::new(
+                        &settings,
+                        prayer_localized.clone(),
+                        LatinDigits::ensure_latin(&loc_name),
+                        time_hm.clone(),
+                        !is_start,
+                    )
                 });
             let sound_id = item.channels.contains(NotificationChannel::AUDIO).then(|| {
                 if is_start {
@@ -548,7 +539,6 @@ impl RuntimeController {
         if should_refresh_tray {
             self.refresh_tray();
         }
-        let _ = ThemePackage::NightMosque;
         on_ui_tick(muted_now, alert_now, update_now);
     }
 }

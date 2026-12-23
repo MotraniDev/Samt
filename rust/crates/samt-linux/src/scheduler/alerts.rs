@@ -7,7 +7,7 @@ use samt_ipc::{ActiveAlertSnapshot, prayer_names};
 use super::{RuntimeController, SharedRuntime};
 use crate::i18n;
 use crate::overlay::AlertSound;
-use crate::theme::Palette;
+use crate::theme::{Palette, palette_for_setting};
 
 /// An alert about to take over: what to announce, play and draw.
 pub(super) struct AlertRequest {
@@ -25,6 +25,26 @@ pub(super) struct OverlayContent {
     pub(super) is_before: bool,
     pub(super) lang: String,
     pub(super) palette: Palette,
+}
+
+impl OverlayContent {
+    /// The card in the language and theme the settings hold now.
+    pub(super) fn new(
+        settings: &AppSettings,
+        title: String,
+        subtitle: String,
+        time_label: String,
+        is_before: bool,
+    ) -> Self {
+        Self {
+            title,
+            subtitle,
+            time_label,
+            is_before,
+            lang: settings.language.clone(),
+            palette: palette_for_setting(&settings.theme),
+        }
+    }
 }
 
 impl RuntimeController {
@@ -156,14 +176,14 @@ impl RuntimeController {
 
     pub fn trigger_test_overlay(&self) {
         let now_utc = Utc::now();
-        let (settings, palette, loc_name) = {
+        let (settings, loc_name) = {
             let st = self.inner.lock().unwrap();
             let loc = st
                 .settings
                 .get_active_location()
                 .cloned()
                 .unwrap_or_else(KnownLocations::kennadsa);
-            (st.settings.clone(), st.palette, loc.display_name)
+            (st.settings.clone(), loc.display_name)
         };
         let tz = settings
             .get_active_location()
@@ -171,7 +191,6 @@ impl RuntimeController {
             .unwrap_or(chrono_tz::UTC);
         let now_fixed = now_utc.with_timezone(&tz).fixed_offset();
         let time_hm = LatinDigits::time_hm(now_fixed);
-        let lang = settings.language.clone();
         let (name_ar, name_en) = prayer_names(PrayerEvent::Asr);
 
         // Behaves like a real Adhan, including the Adhkar afterwards (without
@@ -186,14 +205,13 @@ impl RuntimeController {
                     time_hm: time_hm.clone(),
                 },
                 sound_id: Some(settings.adhan_sound_id.clone()),
-                overlay: Some(OverlayContent {
-                    title: i18n::prayer_name(&lang, PrayerEvent::Asr).to_string(),
-                    subtitle: LatinDigits::ensure_latin(&loc_name),
-                    time_label: time_hm,
-                    is_before: false,
-                    lang,
-                    palette,
-                }),
+                overlay: Some(OverlayContent::new(
+                    &settings,
+                    i18n::prayer_name(&settings.language, PrayerEvent::Asr).to_string(),
+                    LatinDigits::ensure_latin(&loc_name),
+                    time_hm,
+                    false,
+                )),
                 silent_hold_secs: 30,
             },
             &settings,
@@ -228,10 +246,23 @@ mod tests {
     };
 
     use super::super::RuntimeController;
+    use super::OverlayContent;
     use crate::audio::{AudioController, write_silence};
     use crate::overlay::AlertSound;
+    use crate::theme::{light_palette, ramadan_palette};
 
     const TRACK: Duration = Duration::from_secs(3);
+
+    #[test]
+    fn the_overlay_wears_the_saved_theme_without_a_settings_change() {
+        let mut settings = SettingsJson::create_default();
+        for (theme, palette) in [("light", light_palette()), ("ramadan", ramadan_palette())] {
+            settings.theme = theme.into();
+            let card = OverlayContent::new(&settings, "".into(), "".into(), "".into(), false);
+            assert_eq!(card.palette.bg_top, palette.bg_top, "{theme}");
+            assert_eq!(card.palette.ivory, palette.ivory, "{theme}");
+        }
+    }
 
     struct Rig {
         ctrl: RuntimeController,

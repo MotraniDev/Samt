@@ -143,9 +143,6 @@ impl State {
 
     pub(crate) fn sync_palette(&self) {
         let p = self.palette();
-        if let Some(ctrl) = &self.controller {
-            ctrl.set_palette(p);
-        }
         if let Some(handle) = &self.overlay_handle {
             let dir = self.dir();
             let lang = self.lang().to_string();
