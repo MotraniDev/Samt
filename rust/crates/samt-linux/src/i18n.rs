@@ -12,7 +12,7 @@ use crate::rtl::Direction;
 macro_rules! area_files {
     ($lang:literal) => {
         area_files!(
-            $lang, "common", "today", "locations", "alerts", "adhkar", "calendar", "sounds", "about"
+            $lang, "common", "today", "locations", "alerts", "adhkar", "calendar", "sounds", "about", "diag", "wizard"
         )
     };
     ($lang:literal, $($area:literal),+) => {

@@ -6,6 +6,8 @@ use crate::state::State;
 use crate::theme::{Palette, ThemePackage, UI_FAMILY};
 use crate::ui::widgets::{pill_button, section_card};
 
+use super::opacity::opacity_row;
+
 pub(crate) fn appearance_card(s: &State, p: Palette) -> El {
     let dir = s.dir();
     let lang = s.lang();
@@ -58,6 +60,7 @@ pub(crate) fn appearance_card(s: &State, p: Palette) -> El {
             )
             .gap(6.0),
         )
+        .child(opacity_row(s, p))
         .child(
             text(i18n::t(lang, "settings.updates_note"))
                 .font(TextStyle::new(11.5, 400.0).family(UI_FAMILY).lh(16.0))

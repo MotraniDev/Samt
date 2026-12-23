@@ -21,6 +21,7 @@ pub(crate) enum Tab {
     Calendar,
     Locations,
     Settings,
+    Diagnostics,
 }
 
 pub(crate) struct State {
@@ -29,6 +30,8 @@ pub(crate) struct State {
     pub(crate) package: ThemePackage,
     pub(crate) settings: AppSettings,
     pub(crate) tab: Tab,
+    /// The setup wizard's step (1 to 4), while it is open.
+    pub(crate) wizard_step: Option<u8>,
     pub(crate) now_utc: DateTime<Utc>,
     pub(crate) fixed_clock: bool,
     pub(crate) muted: bool,
@@ -87,6 +90,7 @@ impl State {
             package,
             settings,
             tab: Tab::Today,
+            wizard_step: None,
             now_utc,
             fixed_clock,
             muted: false,

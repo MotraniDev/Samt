@@ -58,6 +58,15 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
         return popup::preview_view(s);
     }
 
+    if s.wizard_step.is_some() {
+        return col()
+            .w_full()
+            .h_full()
+            .padding(18.0)
+            .gradient(p.bg_top, p.bg_bottom)
+            .child(ui::wizard::view(s, p));
+    }
+
     let body = match s.tab {
         Tab::Today => {
             let mut today_col = col().w_full().gap(8.0);
@@ -138,6 +147,14 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
                 stick_bottom: false,
             })
             .child(settings_view(s, p)),
+        Tab::Diagnostics => col()
+            .w_full()
+            .grow(1.0)
+            .min_h(0.0)
+            .scroll(ScrollSpec {
+                stick_bottom: false,
+            })
+            .child(ui::diagnostics::view(s, p)),
     };
 
     col()
@@ -182,7 +199,12 @@ fn main() {
 
     let store = SettingsStore::new(SettingsStore::default_path());
     let initial_settings = if is_headless {
-        SettingsJson::create_default()
+        let mut defaults = SettingsJson::create_default();
+        // Snapshots can ask for any theme.
+        if let Ok(theme) = std::env::var("SAMT_SNAP_THEME") {
+            defaults.theme = theme;
+        }
+        defaults
     } else {
         let mut loaded = store.load_or_default();
         // What the alert cards show as off must not fire.
@@ -218,6 +240,11 @@ fn main() {
         ("reminder_edit", ui::calendar_view::scene_reminder_edit),
         ("calendar_delivery", ui::settings::calendar::scene_delivery),
         ("reminder_popup", popup::scene),
+        ("diagnostics", ui::diagnostics::scene),
+        ("wizard_1", ui::wizard::scene_1),
+        ("wizard_2", ui::wizard::scene_2),
+        ("wizard_3", ui::wizard::scene_3),
+        ("wizard_4", ui::wizard::scene_4),
     ];
 
     #[cfg(feature = "omarchy")]

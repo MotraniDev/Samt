@@ -131,6 +131,13 @@ pub(crate) fn header_view(s: &State, p: Palette) -> El {
                 p,
                 |s: &mut State| s.tab = Tab::Settings,
             ),
+            pill_button(
+                "nav/diagnostics",
+                i18n::t(lang, "nav.diagnostics"),
+                s.tab == Tab::Diagnostics,
+                p,
+                |s: &mut State| s.tab = Tab::Diagnostics,
+            ),
         ],
     )
     .gap(5.0)

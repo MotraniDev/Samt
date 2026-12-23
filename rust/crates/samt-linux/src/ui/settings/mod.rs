@@ -5,6 +5,7 @@ mod adhkar;
 pub(crate) mod alerts;
 mod appearance;
 pub(crate) mod calendar;
+mod opacity;
 mod sounds;
 mod updates;
 
