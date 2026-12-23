@@ -382,12 +382,17 @@ fn readable_on_light(p: &mut Palette) {
     let field = over(p.bg_top.alpha(0.65), p.surface);
     // The overlay and pop-up cards over the worst desktop behind them.
     let cards = hero.map(|h| over(h.alpha(0.95), Color::BLACK));
+    // Solid and pale, so badges look the same and the calendar's stronger
+    // wash of this colour on Ramadan days stays light.
+    p.badge_bg = over(p.badge_bg, p.bg_top);
+    let ramadan_cell = over(p.badge_bg.alpha(0.55), p.surface);
     let mut panels = vec![p.bg_top, p.surface, p.surface_active, inner, field];
     panels.extend(hero);
     panels.extend(cards);
     panels.push(over(p.badge_bg, p.surface));
+    panels.push(ramadan_cell);
     // Calendar cells also carry the other date at 75%.
-    let cells = [p.surface, p.surface_active, inner];
+    let cells = [p.surface, p.surface_active, inner, ramadan_cell];
     let all =
         |text: Color, on: &[Color], floor: f32| on.iter().all(|&b| contrast(text, b) >= floor);
 
@@ -702,7 +707,9 @@ mod tests {
         let asked = [
             "muted",
             "muted on a tint",
+            "muted on a Ramadan day",
             "other date",
+            "other date on a Ramadan day",
             "passed name",
             "passed time",
             "qibla line",
