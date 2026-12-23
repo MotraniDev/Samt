@@ -4,10 +4,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use chrono::{DateTime, FixedOffset, NaiveDate, TimeZone};
-use samt_core::alert_rules::{AlertChoices, AlertSide, step_minutes};
+use samt_core::alert_rules::{AlertChoices, AlertSide, disable_orphan_exceptions, step_minutes};
 use samt_core::{
-    NotificationChannel, NotificationPlanner, NotificationRule, NotificationRulesComposer,
-    PlannedNotification, PlannedNotificationKind, PrayerEvent, PrayerSchedule, SettingsJson,
+    AppSettings, AudioProfile, AudioSource, NotificationChannel, NotificationPlanner,
+    NotificationRule, NotificationRulesComposer, PlannedNotification, PlannedNotificationKind,
+    PrayerEvent, PrayerSchedule, SettingsJson, SettingsStore,
 };
 use serde_json::json;
 use uuid::Uuid;
@@ -332,4 +333,153 @@ fn rules_with_other_ids_are_read_as_the_composer_reads_them() {
 
     assert_eq!(choices.before.prayers, set(&[Fajr, Asr]));
     assert_eq!(choices.prayer_minutes, BTreeMap::from([(Fajr, 30)]));
+}
+
+/// Fajr is the only prayer of the pre-alert card, with 30 minutes of its own.
+fn only_fajr_at_30(general: i32) -> Vec<NotificationRule> {
+    let mut rules = defaults();
+    edit(&mut rules, |c| {
+        c.set_general_minutes(general);
+        for prayer in [Dhuhr, Asr, Maghrib, Isha] {
+            c.toggle_prayer(BeforePrayer, prayer);
+        }
+        c.set_prayer_minutes(Fajr, Some(30));
+    });
+    rules
+}
+
+#[test]
+fn a_single_chosen_prayer_keeps_its_own_minutes() {
+    for general in [15, 0] {
+        let rules = only_fajr_at_30(general);
+        let choices = AlertChoices::load(&rules);
+        assert_eq!(choices.before.prayers, set(&[Fajr]), "general {general}");
+        assert_eq!(choices.prayer_minutes, [(Fajr, 30)].into());
+        assert_eq!(choices.general_minutes, general);
+        assert_eq!(
+            fire_times(&rules, PlannedNotificationKind::BeforePrayer),
+            [(Fajr, at(5, 30))],
+            "general {general}"
+        );
+    }
+}
+
+#[test]
+fn a_single_chosen_prayer_survives_the_card_going_off_and_on() {
+    let mut rules = only_fajr_at_30(15);
+    edit(&mut rules, |c| c.toggle_card(BeforePrayer));
+    assert!(fire_times(&rules, PlannedNotificationKind::BeforePrayer).is_empty());
+
+    let on = edit(&mut rules, |c| c.toggle_card(BeforePrayer));
+    assert_eq!(on.before.prayers, set(&[Fajr]));
+    assert_eq!(before_fires(&rules, Fajr), Some(at(5, 30)));
+    assert_eq!(before_fires(&rules, Asr), None);
+}
+
+#[test]
+fn rows_left_on_under_a_switched_off_general_rule_are_disabled() {
+    // As Windows and the previous Linux build left them: the general rule is
+    // off, Fajr's own row is still on, so the card reads off while it fires.
+    let mut rules = defaults();
+    let general_id = NotificationRulesComposer::before_general_rule_id();
+    rules
+        .iter_mut()
+        .find(|r| r.id == general_id)
+        .unwrap()
+        .enabled = false;
+    assert!(!AlertChoices::load(&rules).before.is_on());
+    assert_eq!(before_fires(&rules, Fajr), Some(at(5, 30)));
+
+    let mut rules = disable_orphan_exceptions(rules);
+
+    assert!(fire_times(&rules, PlannedNotificationKind::BeforePrayer).is_empty());
+    assert_eq!(
+        fire_times(&rules, PlannedNotificationKind::PrayerStart).len(),
+        5
+    );
+    let choices = AlertChoices::load(&rules);
+    assert_eq!(choices.prayer_minutes, [(Fajr, 30)].into());
+    edit(&mut rules, |c| c.toggle_card(BeforePrayer));
+    assert_eq!(before_fires(&rules, Fajr), Some(at(5, 30)));
+}
+
+#[test]
+fn rules_saved_here_never_need_that_repair() {
+    let chosen: [&[PrayerEvent]; 4] = [&[], &[Fajr], &[Asr, Isha], &PrayerEvent::FIVE_DAILY];
+    for general in [0, 15] {
+        for prayers in chosen {
+            for enabled in [true, false] {
+                let mut choices = AlertChoices::load(&defaults());
+                choices.general_minutes = general;
+                choices.before.enabled = enabled;
+                choices.before.prayers = set(prayers);
+                let saved = choices.save(&defaults());
+                assert_eq!(
+                    disable_orphan_exceptions(saved.clone()),
+                    saved,
+                    "general {general}, {prayers:?}, enabled {enabled}"
+                );
+            }
+        }
+    }
+    assert_eq!(disable_orphan_exceptions(defaults()), defaults());
+}
+
+/// Both cards on "Desktop Notification" only.
+fn notification_only() -> AppSettings {
+    let mut settings = SettingsJson::create_default();
+    edit(&mut settings.notification_rules, |c| {
+        c.toggle_channel(AtPrayer, NotificationChannel::OVERLAY);
+        c.toggle_channel(AtPrayer, NotificationChannel::AUDIO);
+        c.toggle_channel(BeforePrayer, NotificationChannel::OVERLAY);
+    });
+    settings
+}
+
+fn channels(settings: &AppSettings) -> (NotificationChannel, NotificationChannel) {
+    let choices = AlertChoices::load(&settings.notification_rules);
+    (choices.at_prayer.channels, choices.before.channels)
+}
+
+const TOAST: NotificationChannel = NotificationChannel::WINDOWS_TOAST;
+
+#[test]
+fn notification_only_survives_save_and_reload() {
+    let dir = std::env::temp_dir().join(format!("samt-toast-only-{}", std::process::id()));
+    let store = SettingsStore::new(dir.join("settings.json"));
+
+    store.save(&notification_only()).unwrap();
+    let loaded = store.load_or_default();
+    let _ = std::fs::remove_dir_all(&dir);
+
+    assert_eq!(channels(&loaded), (TOAST, TOAST));
+}
+
+#[test]
+fn toast_only_rules_are_upgraded_only_in_a_legacy_file() {
+    let audio = |source, sound_id: Option<&str>| AudioProfile {
+        source,
+        sound_id: sound_id.map(Into::into),
+        ..Default::default()
+    };
+    let loaded = |default_audio| {
+        let settings = AppSettings {
+            default_audio,
+            ..notification_only()
+        };
+        let json = SettingsJson::serialize(&settings).unwrap();
+        channels(&SettingsJson::deserialize(&json).unwrap())
+    };
+    let upgraded = (
+        NotificationChannel::ALL,
+        TOAST.union(NotificationChannel::OVERLAY),
+    );
+
+    assert_eq!(loaded(audio(AudioSource::WindowsDefault, None)), upgraded);
+    assert_eq!(loaded(audio(AudioSource::Bundled, None)), upgraded);
+    assert_eq!(
+        loaded(audio(AudioSource::Bundled, Some("takbir"))),
+        (TOAST, TOAST)
+    );
+    assert_eq!(loaded(SettingsJson::create_default_audio()), (TOAST, TOAST));
 }

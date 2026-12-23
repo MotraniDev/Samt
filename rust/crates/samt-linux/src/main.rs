@@ -17,6 +17,7 @@ use std::sync::{Arc, OnceLock};
 
 use chrono::Utc;
 use rune::{App as RuneApp, AppSpec, Cx, El, ScrollSpec, TextStyle, col, text};
+use samt_core::alert_rules::disable_orphan_exceptions;
 use samt_core::{AdhkarCollectionKind, SettingsJson, SettingsStore};
 use samt_ipc::{IpcRequest, IpcResponse, IpcServer, send_request, socket_path};
 
@@ -178,7 +179,10 @@ fn main() {
     let initial_settings = if is_headless {
         SettingsJson::create_default()
     } else {
-        store.load_or_default()
+        let mut loaded = store.load_or_default();
+        // What the alert cards show as off must not fire.
+        loaded.notification_rules = disable_orphan_exceptions(loaded.notification_rules);
+        loaded
     };
 
     let mut spec = AppSpec::new("سَمت / SAMT", (560.0, 820.0), init_placeholder, view);

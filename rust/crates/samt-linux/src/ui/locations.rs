@@ -271,38 +271,46 @@ fn form_card(s: &State, p: Palette) -> El {
         ));
     }
 
-    card = card.child(
-        logical_row(
-            dir,
-            [
-                align_start(col().grow(1.0).min_w(0.0), dir).child(
-                    text(i18n::t(lang, "locations.suppress_dhuhr"))
-                        .font(TextStyle::new(12.5, 400.0).family(UI_FAMILY).lh(18.0))
-                        .color(p.ivory),
-                ),
-                pill_button(
-                    "add/suppress",
-                    i18n::t(
-                        lang,
-                        if form.suppress_dhuhr {
-                            "settings.on"
-                        } else {
-                            "settings.off"
+    card = card
+        .child(
+            logical_row(
+                dir,
+                [
+                    align_start(col().grow(1.0).min_w(0.0), dir).child(
+                        text(i18n::t(lang, "locations.suppress_dhuhr"))
+                            .font(TextStyle::new(12.5, 400.0).family(UI_FAMILY).lh(18.0))
+                            .color(p.ivory),
+                    ),
+                    pill_button(
+                        "add/suppress",
+                        i18n::t(
+                            lang,
+                            if form.suppress_dhuhr {
+                                "settings.on"
+                            } else {
+                                "settings.off"
+                            },
+                        ),
+                        form.suppress_dhuhr,
+                        p,
+                        |s: &mut State| {
+                            s.loc_form.suppress_dhuhr = !s.loc_form.suppress_dhuhr;
+                            s.loc_form.status = None;
                         },
                     ),
-                    form.suppress_dhuhr,
-                    p,
-                    |s: &mut State| {
-                        s.loc_form.suppress_dhuhr = !s.loc_form.suppress_dhuhr;
-                        s.loc_form.status = None;
-                    },
-                ),
-            ],
+                ],
+            )
+            .w_full()
+            .gap(10.0)
+            .items_center(),
         )
-        .w_full()
-        .gap(10.0)
-        .items_center(),
-    );
+        .child(
+            text(i18n::t(lang, "locations.suppress_dhuhr_hint"))
+                .font(TextStyle::new(11.5, 400.0).family(UI_FAMILY).lh(16.5))
+                .color(p.ivory_muted)
+                .wrap()
+                .w_full(),
+        );
 
     if let Some(status) = form.status {
         let (key, color) = match status {
@@ -359,7 +367,8 @@ pub(crate) fn locations_view(s: &State, p: Palette) -> El {
         let name = align_start(col().grow(1.0).min_w(0.0), dir).child(
             text(ensure_latin_digits(&loc.display_name))
                 .font(TextStyle::new(13.5, 600.0).family(UI_FAMILY).lh(19.0))
-                .color(if is_active { p.gold_soft } else { p.ivory }),
+                .color(if is_active { p.gold_soft } else { p.ivory })
+                .wrap_anywhere(),
         );
         let detail = text(ensure_latin_digits(&coords))
             .font(

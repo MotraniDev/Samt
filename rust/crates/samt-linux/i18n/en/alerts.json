@@ -24,7 +24,7 @@
   "settings.channels": "Channels",
   "settings.channel_sound": "Sound",
   "settings.sound_hint": "When enabled, plays the pre-alert sound selected in the sound library below.",
-  "settings.friday_hint": "Friday time and Dhuhr suppress are set per location on the Locations page.",
+  "settings.friday_hint": "Friday time and Dhuhr suppress are set per location on the Places page.",
   "settings.channel_notify": "Desktop Notification",
   "settings.channel_overlay": "Overlay Card",
   "settings.channel_audio": "Audio / adhan",

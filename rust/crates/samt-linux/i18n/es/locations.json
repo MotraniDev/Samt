@@ -17,6 +17,7 @@
   "locations.friday_fixed": "Hora local fija",
   "locations.fixed_friday_time": "Hora fija (local)",
   "locations.suppress_dhuhr": "Suprimir alerta de Dhuhr el viernes (usar Yumúa)",
+  "locations.suppress_dhuhr_hint": "Si está desactivado, la alerta sigue a la hora de Dhuhr y no suena nada a la hora fija del viernes.",
   "locations.status_saved": "Ubicación guardada.",
   "locations.error_name": "El nombre es obligatorio.",
   "locations.error_latitude": "Latitud no válida (−90 a 90).",

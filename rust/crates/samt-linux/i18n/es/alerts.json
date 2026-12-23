@@ -24,7 +24,7 @@
   "settings.channels": "Canales",
   "settings.channel_sound": "Sonido",
   "settings.sound_hint": "Si está activado, reproduce el sonido de prealerta elegido en la biblioteca siguiente.",
-  "settings.friday_hint": "La hora del viernes y la supresión de Dhuhr se configuran por ubicación en la página Ubicaciones.",
+  "settings.friday_hint": "La hora del viernes y la supresión de Dhuhr se configuran por ubicación en la página Lugares.",
   "settings.channel_notify": "Notificación",
   "settings.channel_overlay": "Overlay",
   "settings.channel_audio": "Audio / adhan",

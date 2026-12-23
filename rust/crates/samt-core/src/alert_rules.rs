@@ -54,11 +54,7 @@ impl AlertChoices {
                 .iter()
                 .find(|r| r.kind == NotificationEventKind::PrayerStart)
         });
-        let general = rules.iter().find(|r| r.id == general_id).or_else(|| {
-            rules.iter().find(|r| {
-                r.kind == NotificationEventKind::BeforePrayer && r.target_prayers.len() != 1
-            })
-        });
+        let general = general_before_rule(rules);
         // The composer reads an empty list back as all five.
         let emptied = |r: Option<&NotificationRule>| {
             r.is_some_and(|r| !r.enabled && r.target_prayers.is_empty())
@@ -129,10 +125,18 @@ impl AlertChoices {
                 }
             })
             .collect();
+        // A general rule naming one prayer would tie with that prayer's own row
+        // and win by id. Naming all five avoids it; the other four are cancelled
+        // by their own rows.
+        let general_targets = if self.before.prayers.len() == 1 {
+            PrayerEvent::FIVE_DAILY.into_iter().collect()
+        } else {
+            self.before.prayers.clone()
+        };
         let mut rules = NotificationRulesComposer::compose(
             self.general_minutes,
             &exceptions,
-            &self.before.prayers,
+            &general_targets,
             &self.at_prayer.prayers,
             self.before.channels,
             self.at_prayer.channels,
@@ -226,4 +230,33 @@ pub fn step_minutes(minutes: i32, up: bool, min: i32) -> i32 {
         (minutes - 1) / MINUTE_STEP * MINUTE_STEP
     };
     next.clamp(min, MAX_MINUTES)
+}
+
+/// Disables prayers' own pre-alert rows left on under a switched-off general
+/// rule, as Windows and earlier Linux builds saved them: the card reads off, so
+/// they must not fire. Their minutes are kept for switching it on again.
+pub fn disable_orphan_exceptions(mut rules: Vec<NotificationRule>) -> Vec<NotificationRule> {
+    let Some((general_id, false)) = general_before_rule(&rules).map(|r| (r.id, r.enabled)) else {
+        return rules;
+    };
+    for rule in &mut rules {
+        if rule.kind == NotificationEventKind::BeforePrayer
+            && rule.id != general_id
+            && rule.target_prayers.len() == 1
+        {
+            rule.enabled = false;
+        }
+    }
+    rules
+}
+
+/// The general pre-alert rule, found as the composer finds it: by id, else by
+/// shape.
+fn general_before_rule(rules: &[NotificationRule]) -> Option<&NotificationRule> {
+    let id = NotificationRulesComposer::before_general_rule_id();
+    rules.iter().find(|r| r.id == id).or_else(|| {
+        rules
+            .iter()
+            .find(|r| r.kind == NotificationEventKind::BeforePrayer && r.target_prayers.len() != 1)
+    })
 }

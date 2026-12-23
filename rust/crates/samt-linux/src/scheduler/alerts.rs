@@ -214,37 +214,24 @@ mod tests {
     //! The real scheduler and audio thread, driven with a silent file. No window
     //! is opened: the overlay handle belongs to an app that never runs.
 
-    use std::path::{Path, PathBuf};
+    use std::path::PathBuf;
     use std::sync::{Arc, Mutex};
     use std::thread;
     use std::time::{Duration, Instant};
 
-    use chrono::{TimeDelta, Utc};
+    use chrono::{NaiveTime, TimeDelta, TimeZone, Utc};
     use rodio::OutputStream;
-    use samt_core::{AdhkarCollectionKind, SettingsJson, SettingsStore, UserSoundEntry};
+    use samt_core::{
+        AdhkarCollectionKind, FridayTimeMode, NotificationChannel, NotificationEventKind,
+        NotificationRule, NotificationRulesComposer, PrayerEvent, SettingsJson, SettingsStore,
+        UserSoundEntry,
+    };
 
     use super::super::RuntimeController;
-    use crate::audio::AudioController;
+    use crate::audio::{AudioController, write_silence};
     use crate::overlay::AlertSound;
 
     const TRACK: Duration = Duration::from_secs(3);
-
-    fn write_silence(path: &Path, length: Duration) {
-        let data_len = (16_000 * length.as_secs()) as u32;
-        let mut bytes = Vec::new();
-        bytes.extend_from_slice(b"RIFF");
-        bytes.extend_from_slice(&(36 + data_len).to_le_bytes());
-        bytes.extend_from_slice(b"WAVEfmt ");
-        for field in [16u32.to_le_bytes(), [1, 0, 1, 0], 8000u32.to_le_bytes()] {
-            bytes.extend_from_slice(&field);
-        }
-        bytes.extend_from_slice(&16_000u32.to_le_bytes());
-        bytes.extend_from_slice(&[2, 0, 16, 0]);
-        bytes.extend_from_slice(b"data");
-        bytes.extend_from_slice(&data_len.to_le_bytes());
-        bytes.resize(bytes.len() + data_len as usize, 0);
-        std::fs::write(path, bytes).unwrap();
-    }
 
     struct Rig {
         ctrl: RuntimeController,
@@ -522,5 +509,53 @@ mod tests {
         assert!(rig.alert_on_screen());
         assert!(!rig.sound().playing);
         assert!(!rig.ctrl.toggle_alert_mute());
+    }
+
+    #[test]
+    fn a_jumuah_moved_later_the_same_day_is_announced_again() {
+        let Some(rig) = Rig::new("jumuah") else {
+            return;
+        };
+        let set_jumuah = |hour, minute| {
+            rig.ctrl.update_settings(|s| {
+                for location in &mut s.locations {
+                    location.friday_time_mode = FridayTimeMode::FixedTime;
+                    location.fixed_friday_local_time = NaiveTime::from_hms_opt(hour, minute, 0);
+                }
+            });
+        };
+        rig.ctrl.update_settings(|s| {
+            s.notification_rules = vec![NotificationRule {
+                id: NotificationRulesComposer::prayer_start_rule_id(),
+                kind: NotificationEventKind::PrayerStart,
+                target_prayers: vec![PrayerEvent::Dhuhr],
+                offset_minutes: None,
+                channels: NotificationChannel::AUDIO,
+                enabled: true,
+                audio: None,
+                overlay: None,
+                extra: Default::default(),
+            }];
+        });
+        // A local time on Friday 25 December 2026 (UTC+1), 10 s after the last
+        // tick: the alert is due, and the gap is too short to be a resume.
+        let tick_at = |hour: u32, minute, second| {
+            let now = Utc
+                .with_ymd_and_hms(2026, 12, 25, hour - 1, minute, second)
+                .unwrap();
+            rig.ctrl.inner.lock().unwrap().last_wall_utc = now - TimeDelta::seconds(10);
+            rig.ctrl.tick(now, &|_, _, _| {});
+        };
+
+        set_jumuah(13, 30);
+        tick_at(13, 30, 5);
+        assert!(rig.alert_on_screen(), "the Friday Adhan fires");
+        rig.ctrl.dismiss_alert();
+        tick_at(13, 30, 6);
+        assert!(!rig.alert_on_screen(), "once per time");
+
+        set_jumuah(13, 45);
+        tick_at(13, 45, 5);
+        assert!(rig.alert_on_screen(), "the moved time fires too");
     }
 }

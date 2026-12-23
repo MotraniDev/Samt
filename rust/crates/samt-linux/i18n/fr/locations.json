@@ -17,6 +17,7 @@
   "locations.friday_fixed": "Heure locale fixe",
   "locations.fixed_friday_time": "Heure fixe (locale)",
   "locations.suppress_dhuhr": "Désactiver l'alerte Dhuhr le vendredi (Jumu'a à la place)",
+  "locations.suppress_dhuhr_hint": "Si désactivé, l'alerte reste à l'heure de Dhuhr et rien ne sonne à l'heure fixe du vendredi.",
   "locations.status_saved": "Lieu enregistré.",
   "locations.error_name": "Le nom est requis.",
   "locations.error_latitude": "Latitude invalide (−90 à 90).",

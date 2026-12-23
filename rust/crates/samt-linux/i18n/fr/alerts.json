@@ -1,7 +1,7 @@
 {
   "action.mute": "Couper les alertes",
   "action.unmute": "Activer les alertes",
-  "action.muted_badge": "Muet",
+  "action.muted_badge": "Son coupé",
   "action.test_overlay": "Tester l'overlay",
   "action.dismiss": "Fermer",
   "action.dismiss_alert": "Arrêter l'alerte",

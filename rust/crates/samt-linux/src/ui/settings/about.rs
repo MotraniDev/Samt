@@ -178,6 +178,7 @@ fn publisher_logo(light: bool) -> Option<Pixels> {
 /// Snapshot scene `about`.
 pub(crate) fn scene(s: &mut State) {
     s.tab = Tab::Settings;
+    s.preview_about = true;
     s.autostart.status = UnitStatus::Enabled;
 }
 

@@ -383,9 +383,29 @@ fn append_tone(sink: &Sink, kind: ToneKind) {
     }
 }
 
+/// A silent mono WAV of whole seconds: tests must never be heard.
+#[cfg(test)]
+pub(crate) fn write_silence(path: &std::path::Path, length: Duration) {
+    let data_len = (16_000 * length.as_secs()) as u32;
+    let mut bytes = Vec::new();
+    bytes.extend_from_slice(b"RIFF");
+    bytes.extend_from_slice(&(36 + data_len).to_le_bytes());
+    bytes.extend_from_slice(b"WAVEfmt ");
+    for field in [16u32.to_le_bytes(), [1, 0, 1, 0], 8000u32.to_le_bytes()] {
+        bytes.extend_from_slice(&field);
+    }
+    bytes.extend_from_slice(&16_000u32.to_le_bytes());
+    bytes.extend_from_slice(&[2, 0, 16, 0]);
+    bytes.extend_from_slice(b"data");
+    bytes.extend_from_slice(&data_len.to_le_bytes());
+    bytes.resize(bytes.len() + data_len as usize, 0);
+    std::fs::write(path, bytes).unwrap();
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use samt_core::UserSoundEntry;
     use std::time::Instant;
 
     #[test]
@@ -394,12 +414,20 @@ mod tests {
             eprintln!("skipped: no audio output on this host");
             return;
         }
+        let track = std::env::temp_dir().join(format!("samt-audio-end-{}.wav", std::process::id()));
+        write_silence(&track, Duration::from_secs(1));
         let audio = AudioController::start();
-        let settings = samt_core::SettingsJson::create_default();
+        let mut settings = samt_core::SettingsJson::create_default();
+        settings.user_sounds.push(UserSoundEntry {
+            id: "user-silence".into(),
+            display_name: "Silence".into(),
+            file_path: track.to_string_lossy().into_owned(),
+            extra: Default::default(),
+        });
         let started = Instant::now();
         let playback = audio
-            .play_sound_id(BuiltInSoundIds::SOFT_TONE, &settings)
-            .expect("tone plays");
+            .play_sound_id("user-silence", &settings)
+            .expect("track plays");
         audio.set_muted(true);
         assert!(audio.is_playing(playback));
 
@@ -407,10 +435,11 @@ mod tests {
             thread::sleep(Duration::from_millis(20));
         }
 
+        let _ = std::fs::remove_file(&track);
         assert!(!audio.is_playing(playback), "end was never reported");
         assert!(
-            started.elapsed() >= Duration::from_millis(400),
-            "muting must not cut the 450 ms tone short"
+            started.elapsed() >= Duration::from_millis(900),
+            "muting must not cut the 1 s track short"
         );
     }
 

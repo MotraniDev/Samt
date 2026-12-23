@@ -17,6 +17,7 @@
   "locations.friday_fixed": "وقت ثابت",
   "locations.fixed_friday_time": "الوقت الثابت (محلي)",
   "locations.suppress_dhuhr": "تعطيل تنبيه الظهر يوم الجمعة (الجمعة بدلًا منه)",
+  "locations.suppress_dhuhr_hint": "إذا كان هذا الخيار معطلاً، يبقى التنبيه في وقت الظهر ولا يصدر أي تنبيه عند وقت الجمعة الثابت.",
   "locations.status_saved": "تم حفظ الموقع.",
   "locations.error_name": "الاسم مطلوب.",
   "locations.error_latitude": "خط العرض غير صالح (\u2066−90\u2069 إلى 90).",

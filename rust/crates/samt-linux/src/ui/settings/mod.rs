@@ -28,6 +28,11 @@ pub(crate) fn settings_view(s: &State, p: Palette) -> El {
     let dir = s.dir();
     let lang = s.lang();
 
+    // Snapshot scene `about`: a default-size window would not reach the card.
+    if s.preview_about {
+        return col().w_full().padding(2.0).child(about_card(s, p));
+    }
+
     let start_card = start_card(s, p);
     let before_card = before_card(s, p);
     let adhkar_card = adhkar_card(s, p);

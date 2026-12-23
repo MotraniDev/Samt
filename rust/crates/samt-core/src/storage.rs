@@ -147,8 +147,11 @@ impl SettingsJson {
 
         let rules = if settings.notification_rules.is_empty() {
             Self::create_default_notification_rules()
-        } else {
+        } else if is_legacy_audio(&settings.default_audio) {
             upgrade_legacy_default_rules(settings.notification_rules)
+        } else {
+            // In a current file toast-only is the user's own choice.
+            settings.notification_rules
         };
 
         let country_override = settings.calendar_country_override.and_then(|s| {
@@ -274,7 +277,8 @@ fn normalize_location(mut loc: LocationProfile) -> LocationProfile {
     loc
 }
 
-fn normalize_audio(audio: AudioProfile) -> AudioProfile {
+/// The audio profile of a file written before the sound library.
+fn is_legacy_audio(audio: &AudioProfile) -> bool {
     let missing_sound = audio
         .sound_id
         .as_deref()
@@ -283,12 +287,15 @@ fn normalize_audio(audio: AudioProfile) -> AudioProfile {
         .file_path
         .as_deref()
         .is_none_or(|s| s.trim().is_empty());
-    if matches!(
+    matches!(
         audio.source,
         AudioSource::WindowsDefault | AudioSource::Bundled
     ) && missing_sound
         && missing_file
-    {
+}
+
+fn normalize_audio(audio: AudioProfile) -> AudioProfile {
+    if is_legacy_audio(&audio) {
         return SettingsJson::create_default_audio();
     }
     audio

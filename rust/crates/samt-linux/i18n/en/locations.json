@@ -17,6 +17,7 @@
   "locations.friday_fixed": "Fixed local time",
   "locations.fixed_friday_time": "Fixed time (local)",
   "locations.suppress_dhuhr": "Suppress Dhuhr alert on Friday (use Jumu'ah instead)",
+  "locations.suppress_dhuhr_hint": "When off, the alert stays at Dhuhr time and nothing sounds at the fixed Friday time.",
   "locations.status_saved": "Location saved.",
   "locations.error_name": "Name is required.",
   "locations.error_latitude": "Invalid latitude (−90 to 90).",

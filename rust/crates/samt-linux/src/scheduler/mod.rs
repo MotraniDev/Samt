@@ -12,7 +12,8 @@ use rune::OverlayHandle;
 use rune::tray::Tray;
 use samt_core::{
     AlertFlow, AppSettings, KnownLocations, LatinDigits, NotificationChannel, NotificationPlanner,
-    PlannedNotification, PlannedNotificationKind, PrayerEngine, PrayerSchedule, SettingsStore,
+    PlannedNotification, PlannedNotificationKind, PrayerEngine, PrayerEvent, PrayerSchedule,
+    SettingsStore,
 };
 use samt_ipc::{ActiveAlertSnapshot, StatusSnapshot, build_status_snapshot, prayer_names};
 
@@ -26,6 +27,16 @@ use crate::overlay::OverlayState;
 use crate::theme::{Palette, ThemePackage, night_mosque_palette};
 use crate::tray;
 use crate::updates::{self, UpdateCheckState};
+
+/// What marks a planned alert as fired today. The Friday time can be moved later
+/// the same day and must then sound again, so Jumu'ah includes the time.
+fn fired_key(item: &PlannedNotification) -> String {
+    if item.prayer == PrayerEvent::Jumuah {
+        format!("{}-{}", item.id, item.fire_at.format("%H%M"))
+    } else {
+        item.id.clone()
+    }
+}
 
 pub struct SharedRuntime {
     pub settings: AppSettings,
@@ -340,7 +351,7 @@ impl RuntimeController {
                 );
                 let mut lines = Vec::new();
                 for item in missed {
-                    if st.fired_ids.insert(item.id.clone())
+                    if st.fired_ids.insert(fired_key(&item))
                         && item.kind == PlannedNotificationKind::PrayerStart
                     {
                         lines.push(format!(
@@ -372,7 +383,7 @@ impl RuntimeController {
                     location.suppress_dhuhr_notifications_on_friday,
                 );
                 for item in due {
-                    if item.fire_at <= now_fixed && st.fired_ids.insert(item.id.clone()) {
+                    if item.fire_at <= now_fixed && st.fired_ids.insert(fired_key(&item)) {
                         to_fire.push((
                             item,
                             st.settings.clone(),
