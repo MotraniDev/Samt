@@ -1,3 +1,22 @@
 {
-  "nav.diagnostics": "Diagnóstico"
+  "nav.diagnostics": "Diagnóstico",
+  "diag.inputs": "Entradas",
+  "diag.saved_hint": "Estas opciones se guardan al momento y valen para toda la aplicación.",
+  "diag.location": "Ubicación",
+  "diag.results": "Horarios calculados",
+  "diag.date": "Fecha",
+  "diag.month": "Mes",
+  "diag.date_today": "Volver a hoy",
+  "diag.date_hint": "La fecha solo cambia esta tabla.",
+  "diag.col_time": "Hora",
+  "diag.col_raw": "Sin ajustar",
+  "diag.process": "Estado del proceso",
+  "diag.memory": "Memoria de trabajo",
+  "diag.memory_value": "{n} MB",
+  "diag.alerts_left": "Alertas restantes hoy",
+  "diag.autostart": "Inicio automático",
+  "diag.autostart_yes": "registrado",
+  "diag.autostart_no": "no registrado",
+  "diag.autostart_unknown": "desconocido",
+  "diag.disclaimer": "Estimaciones astronómicas locales — no es una fuente oficial. Verifique con su mezquita. Los números usan dígitos latinos (0-9)."
 }

@@ -1,3 +1,22 @@
 {
-  "nav.diagnostics": "Diagnostic"
+  "nav.diagnostics": "Diagnostic",
+  "diag.inputs": "Entrées",
+  "diag.saved_hint": "Ces choix sont enregistrés aussitôt et valent pour toute l'application.",
+  "diag.location": "Lieu",
+  "diag.results": "Horaires calculés",
+  "diag.date": "Date",
+  "diag.month": "Mois",
+  "diag.date_today": "Revenir à aujourd'hui",
+  "diag.date_hint": "La date ne change que ce tableau.",
+  "diag.col_time": "Heure",
+  "diag.col_raw": "Brut",
+  "diag.process": "État du processus",
+  "diag.memory": "Mémoire de travail",
+  "diag.memory_value": "{n} Mo",
+  "diag.alerts_left": "Alertes restantes aujourd'hui",
+  "diag.autostart": "Démarrage auto",
+  "diag.autostart_yes": "enregistré",
+  "diag.autostart_no": "non enregistré",
+  "diag.autostart_unknown": "inconnu",
+  "diag.disclaimer": "Estimations astronomiques locales — pas une source officielle. Vérifiez auprès de votre mosquée. Chiffres en chiffres latins (0-9)."
 }

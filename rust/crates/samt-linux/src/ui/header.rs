@@ -93,51 +93,31 @@ pub(crate) fn header_view(s: &State, p: Palette) -> El {
         .items_center()
         .justify_between();
 
-    let nav_tabs = logical_row(
+    let tab = |key: &'static str, label: &str, tab: Tab| {
+        pill_button(
+            key,
+            i18n::t(lang, label),
+            s.tab == tab,
+            p,
+            move |s: &mut State| s.tab = tab,
+        )
+    };
+    let main_tabs = logical_row(
         dir,
         [
-            pill_button(
-                "nav/today",
-                i18n::t(lang, "nav.today"),
-                s.tab == Tab::Today,
-                p,
-                |s: &mut State| s.tab = Tab::Today,
-            ),
-            pill_button(
-                "nav/adhkar",
-                i18n::t(lang, "nav.adhkar"),
-                s.tab == Tab::Adhkar,
-                p,
-                |s: &mut State| s.tab = Tab::Adhkar,
-            ),
-            pill_button(
-                "nav/calendar",
-                i18n::t(lang, "nav.calendar"),
-                s.tab == Tab::Calendar,
-                p,
-                |s: &mut State| s.tab = Tab::Calendar,
-            ),
-            pill_button(
-                "nav/locations",
-                i18n::t(lang, "nav.locations"),
-                s.tab == Tab::Locations,
-                p,
-                |s: &mut State| s.tab = Tab::Locations,
-            ),
-            pill_button(
-                "nav/settings",
-                i18n::t(lang, "nav.settings"),
-                s.tab == Tab::Settings,
-                p,
-                |s: &mut State| s.tab = Tab::Settings,
-            ),
-            pill_button(
-                "nav/diagnostics",
-                i18n::t(lang, "nav.diagnostics"),
-                s.tab == Tab::Diagnostics,
-                p,
-                |s: &mut State| s.tab = Tab::Diagnostics,
-            ),
+            tab("nav/today", "nav.today", Tab::Today),
+            tab("nav/adhkar", "nav.adhkar", Tab::Adhkar),
+            tab("nav/calendar", "nav.calendar", Tab::Calendar),
+            tab("nav/locations", "nav.locations", Tab::Locations),
+        ],
+    )
+    .gap(5.0)
+    .items_center();
+    let more_tabs = logical_row(
+        dir,
+        [
+            tab("nav/settings", "nav.settings", Tab::Settings),
+            tab("nav/diagnostics", "nav.diagnostics", Tab::Diagnostics),
         ],
     )
     .gap(5.0)
@@ -155,10 +135,14 @@ pub(crate) fn header_view(s: &State, p: Palette) -> El {
         },
     );
 
-    let nav = logical_row(dir, [nav_tabs, hide_btn])
+    // Two rows: one does not hold every destination at the minimum width.
+    let first = logical_row(dir, [main_tabs, hide_btn])
         .w_full()
         .items_center()
         .justify_between();
+    let nav = align_start(col().w_full().gap(5.0), dir)
+        .child(first)
+        .child(more_tabs);
 
     col().w_full().gap(10.0).child(top).child(nav)
 }

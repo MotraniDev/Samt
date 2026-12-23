@@ -11,6 +11,7 @@ use crate::scheduler::RuntimeController;
 use crate::theme::{self, Palette, ThemePackage};
 use crate::ui::adhkar_view::AdhkarUiState;
 use crate::ui::calendar_view::CalendarUiState;
+use crate::ui::diagnostics::PickedDate;
 use crate::ui::locations::LocationForm;
 use crate::updates::UpdateCheckState;
 
@@ -41,6 +42,8 @@ pub(crate) struct State {
     pub(crate) preview_delivery: bool,
     pub(crate) adhkar: AdhkarUiState,
     pub(crate) cal: CalendarUiState,
+    /// Diagnostics table date; `None` follows today.
+    pub(crate) diag_date: Option<PickedDate>,
     pub(crate) update_state: UpdateCheckState,
     pub(crate) update_banner_dismissed: bool,
     pub(crate) loc_form: LocationForm,
@@ -100,6 +103,7 @@ impl State {
             preview_delivery: false,
             adhkar: AdhkarUiState::default(),
             cal,
+            diag_date: None,
             update_state: UpdateCheckState::Idle,
             update_banner_dismissed: false,
             loc_form: LocationForm::default(),

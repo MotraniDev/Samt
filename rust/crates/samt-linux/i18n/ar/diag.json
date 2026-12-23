@@ -1,3 +1,22 @@
 {
-  "nav.diagnostics": "التشخيص"
+  "nav.diagnostics": "التشخيص",
+  "diag.inputs": "المدخلات",
+  "diag.saved_hint": "تُحفظ هذه الاختيارات مباشرة وتسري على التطبيق كله.",
+  "diag.location": "الموقع",
+  "diag.results": "المواقيت المحسوبة",
+  "diag.date": "التاريخ",
+  "diag.month": "الشهر",
+  "diag.date_today": "العودة إلى اليوم",
+  "diag.date_hint": "التاريخ يغيّر هذا الجدول فقط.",
+  "diag.col_time": "الوقت",
+  "diag.col_raw": "الخام",
+  "diag.process": "حالة العملية",
+  "diag.memory": "الذاكرة العاملة",
+  "diag.memory_value": "{n} ميغابايت",
+  "diag.alerts_left": "التنبيهات المتبقية اليوم",
+  "diag.autostart": "بدء التشغيل",
+  "diag.autostart_yes": "مسجّل",
+  "diag.autostart_no": "غير مسجّل",
+  "diag.autostart_unknown": "غير معروف",
+  "diag.disclaimer": "هذه تقديرات فلكية محلية وليست مصدراً رسمياً. تحقق من جدول مسجدك. الأرقام تُعرض بالأرقام اللاتينية (0-9)."
 }
