@@ -1,12 +1,74 @@
-use rune::{El, TextStyle, text};
+use rune::{El, TextStyle, col, text};
 
 use crate::i18n;
-use crate::rtl::logical_row;
+use crate::rtl::{align_start, logical_row};
 use crate::state::State;
 use crate::theme::{Palette, ThemePackage, UI_FAMILY};
 use crate::ui::widgets::{pill_button, section_card};
 
 use super::opacity::opacity_row;
+
+/// Key, label, package and the `theme` value each button stores.
+const THEMES: [(&str, &str, ThemePackage, &str); 6] = [
+    (
+        "theme/night",
+        "settings.theme_night",
+        ThemePackage::NightMosque,
+        "night_mosque",
+    ),
+    (
+        "theme/light",
+        "settings.theme_light",
+        ThemePackage::Light,
+        "light",
+    ),
+    (
+        "theme/ramadan",
+        "settings.theme_ramadan",
+        ThemePackage::Ramadan,
+        "ramadan",
+    ),
+    (
+        "theme/algeria",
+        "settings.theme_algeria",
+        ThemePackage::Algeria,
+        "algeria",
+    ),
+    (
+        "theme/morocco",
+        "settings.theme_morocco",
+        ThemePackage::Morocco,
+        "morocco",
+    ),
+    (
+        "theme/omarchy",
+        "settings.theme_omarchy",
+        ThemePackage::SystemOmarchy,
+        "omarchy",
+    ),
+];
+/// Three buttons fit one line at the narrowest window, in every language.
+const THEMES_PER_ROW: usize = 3;
+
+/// The theme buttons, in rows chunked here so that Arabic reads in order.
+fn theme_picker(s: &State, p: Palette) -> El {
+    let dir = s.dir();
+    let lang = s.lang();
+    let mut rows = align_start(col().w_full().gap(6.0), dir);
+    for chunk in THEMES.chunks(THEMES_PER_ROW) {
+        let buttons = chunk.iter().map(|&(key, label, package, value)| {
+            pill_button(
+                key,
+                i18n::t(lang, label),
+                s.package == package,
+                p,
+                move |s: &mut State| s.mutate_settings(|cfg| cfg.theme = value.into()),
+            )
+        });
+        rows = rows.child(logical_row(dir, buttons).gap(6.0));
+    }
+    rows
+}
 
 pub(crate) fn appearance_card(s: &State, p: Palette) -> El {
     let dir = s.dir();
@@ -34,32 +96,7 @@ pub(crate) fn appearance_card(s: &State, p: Palette) -> El {
                 .font(TextStyle::new(12.0, 600.0).family(UI_FAMILY).lh(17.0))
                 .color(p.ivory_muted),
         )
-        .child(
-            logical_row(
-                dir,
-                [
-                    pill_button(
-                        "theme/night",
-                        i18n::t(lang, "settings.theme_night"),
-                        s.package == ThemePackage::NightMosque,
-                        p,
-                        |s: &mut State| {
-                            s.mutate_settings(|cfg| cfg.theme = "night_mosque".into());
-                        },
-                    ),
-                    pill_button(
-                        "theme/omarchy",
-                        i18n::t(lang, "settings.theme_omarchy"),
-                        s.package == ThemePackage::SystemOmarchy,
-                        p,
-                        |s: &mut State| {
-                            s.mutate_settings(|cfg| cfg.theme = "omarchy".into());
-                        },
-                    ),
-                ],
-            )
-            .gap(6.0),
-        )
+        .child(theme_picker(s, p))
         .child(opacity_row(s, p))
         .child(
             text(i18n::t(lang, "settings.updates_note"))
