@@ -6,8 +6,9 @@ use samt_core::{
 
 use crate::i18n;
 use crate::rtl::{align_start, ensure_latin_digits, logical_row};
+use crate::state::State;
 use crate::theme::{DISPLAY_FAMILY, NASKH_FAMILY, NUMERIC_FAMILY, Palette, UI_FAMILY};
-use crate::{State, pill_button};
+use crate::ui::widgets::pill_button;
 
 /// Dots per row in the reader's item path.
 const DOTS_PER_ROW: usize = 15;

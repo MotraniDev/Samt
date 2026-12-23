@@ -10,8 +10,9 @@ use uuid::Uuid;
 
 use crate::i18n;
 use crate::rtl::{align_start, bidi_isolate_ltr, ensure_latin_digits, logical_row};
+use crate::state::State;
 use crate::theme::{NUMERIC_FAMILY, Palette, UI_FAMILY};
-use crate::{State, danger_button, pill_button, section_card, small_stepper};
+use crate::ui::widgets::{danger_button, pill_button, section_card, small_stepper};
 
 pub struct CalendarUiState {
     pub view_hijri_year: i32,
