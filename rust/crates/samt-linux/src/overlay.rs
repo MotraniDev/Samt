@@ -21,12 +21,23 @@ pub struct OverlayState {
     pub palette: Palette,
     pub self_handle: Arc<OnceLock<OverlayHandle<OverlayState>>>,
     pub dismiss_cb: Arc<OnceLock<Arc<dyn Fn() + Send + Sync>>>,
-    /// This alert's sound is muted (the global Mute is separate).
-    #[allow(dead_code)] // drawn by task D
+    /// The alert has a sound playing, so there is something to mute.
+    pub has_sound: bool,
+    /// That sound is silent, by this overlay or by the global Mute.
     pub muted: bool,
+    /// Global Mute is on, which the overlay can't undo.
+    pub mute_locked: bool,
     /// Toggles the current alert's sound and returns the new muted state.
-    #[allow(dead_code)] // pressed by task D
     pub mute_cb: MuteCallback,
+}
+
+/// What the overlay needs to know about the alert's sound.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AlertSound {
+    pub playing: bool,
+    pub muted: bool,
+    /// Global Mute is on.
+    pub locked: bool,
 }
 
 pub type MuteCallback = Arc<OnceLock<Arc<dyn Fn() -> bool + Send + Sync>>>;
@@ -47,9 +58,19 @@ impl OverlayState {
             palette: night_mosque_palette(),
             self_handle,
             dismiss_cb,
+            has_sound: false,
             muted: false,
+            mute_locked: false,
             mute_cb,
         }
+    }
+
+    /// Returns whether anything the view reads changed.
+    pub fn set_sound(&mut self, sound: AlertSound) -> bool {
+        let next = (sound.playing, sound.muted, sound.locked);
+        let changed = (self.has_sound, self.muted, self.mute_locked) != next;
+        (self.has_sound, self.muted, self.mute_locked) = next;
+        changed
     }
 }
 
@@ -74,10 +95,9 @@ pub fn overlay_card(
     prayer_title: &str,
     subtitle: &str,
     time_latin: &str,
-    dismiss_label: &str,
     dir: Direction,
     p: Palette,
-    dismiss_btn: El,
+    actions: Vec<El>,
 ) -> El {
     let time_clean = ensure_latin_digits(time_latin);
     let badge = row()
@@ -92,7 +112,7 @@ pub fn overlay_card(
                 .color(p.badge_fg),
         );
 
-    let title_block = align_start(col().gap(2.0), dir)
+    let title_block = align_start(col().gap(2.0).shrink(), dir)
         .child(badge)
         .child(
             text(prayer_title)
@@ -105,12 +125,14 @@ pub fn overlay_card(
                         })
                         .lh(34.0),
                 )
-                .color(p.ivory),
+                .color(p.ivory)
+                .truncate(),
         )
         .child(
             text(subtitle)
                 .font(TextStyle::new(12.5, 400.0).family(UI_FAMILY).lh(18.0))
-                .color(p.ivory_muted),
+                .color(p.ivory_muted)
+                .truncate(),
         );
 
     let time_block = col()
@@ -126,7 +148,7 @@ pub fn overlay_card(
                 )
                 .color(p.gold_soft),
         )
-        .child(dismiss_btn.label(dismiss_label));
+        .child(logical_row(dir, actions).gap(8.0));
 
     logical_row(dir, [title_block, time_block])
         .w_full()
@@ -136,6 +158,7 @@ pub fn overlay_card(
         .radius(18.0)
         .items_center()
         .justify_between()
+        .gap(12.0)
         .linear_gradient(
             135.0,
             [
@@ -147,6 +170,38 @@ pub fn overlay_card(
         .border(1.5, p.gold.alpha(0.75))
 }
 
+fn action_button(label: &'static str, p: Palette) -> El {
+    row()
+        .px(12.0)
+        .py(6.0)
+        .radius(10.0)
+        .fill(p.surface_active)
+        .border(1.0, p.gold.alpha(0.55))
+        .label(label)
+        .child(
+            text(label)
+                .font(TextStyle::new(13.0, 600.0).family(UI_FAMILY).lh(18.0))
+                .color(p.ivory),
+        )
+}
+
+/// Mute or Unmute for this alert; dimmed and inert while the global Mute is on.
+fn sound_button(lang: &str, muted: bool, locked: bool, p: Palette) -> El {
+    let key = if muted {
+        "action.unmute"
+    } else {
+        "action.mute"
+    };
+    let button = action_button(i18n::t(lang, key), p)
+        .key("overlay/mute")
+        .role("button");
+    if locked {
+        button.disabled(true).opacity(0.45)
+    } else {
+        button.focusable(true)
+    }
+}
+
 fn overlay_view(s: &OverlayState, _cx: &mut Cx<OverlayState>) -> El {
     let p = s.palette;
     let badge_text = if s.is_before {
@@ -154,30 +209,33 @@ fn overlay_view(s: &OverlayState, _cx: &mut Cx<OverlayState>) -> El {
     } else {
         i18n::t(&s.lang, "overlay.badge_start")
     };
-    let dismiss_label = i18n::t(&s.lang, "action.dismiss");
 
-    let dismiss_btn = row()
-        .key("overlay/dismiss")
-        .role("button")
-        .focusable(true)
-        .px(14.0)
-        .py(6.0)
-        .radius(10.0)
-        .fill(p.surface_active)
-        .border(1.0, p.gold.alpha(0.55))
-        .on_press(|s: &mut OverlayState| {
-            if let Some(cb) = s.dismiss_cb.get() {
-                cb();
-            }
-            if let Some(handle) = s.self_handle.get() {
-                handle.hide();
-            }
-        })
-        .child(
-            text(dismiss_label)
-                .font(TextStyle::new(13.0, 600.0).family(UI_FAMILY).lh(18.0))
-                .color(p.ivory),
-        );
+    let mut actions = Vec::new();
+    if s.has_sound {
+        let mut mute_btn = sound_button(&s.lang, s.muted, s.mute_locked, p);
+        if !s.mute_locked {
+            mute_btn = mute_btn.on_press(|s: &mut OverlayState| {
+                if let Some(cb) = s.mute_cb.get() {
+                    s.muted = cb();
+                }
+            });
+        }
+        actions.push(mute_btn);
+    }
+    actions.push(
+        action_button(i18n::t(&s.lang, "action.dismiss"), p)
+            .key("overlay/dismiss")
+            .role("button")
+            .focusable(true)
+            .on_press(|s: &mut OverlayState| {
+                if let Some(cb) = s.dismiss_cb.get() {
+                    cb();
+                }
+                if let Some(handle) = s.self_handle.get() {
+                    handle.hide();
+                }
+            }),
+    );
 
     // Root container has no fill so rounded corners stay transparent on Wayland layer-shell.
     col().w_full().h_full().padding(4.0).child(overlay_card(
@@ -185,10 +243,9 @@ fn overlay_view(s: &OverlayState, _cx: &mut Cx<OverlayState>) -> El {
         &s.prayer_title,
         &s.subtitle,
         &s.time_label,
-        dismiss_label,
         s.dir,
         p,
-        dismiss_btn,
+        actions,
     ))
 }
 
@@ -199,18 +256,10 @@ pub(crate) fn preview_view(s: &State) -> El {
     let dir = s.dir();
     let lang = s.lang();
 
-    let dismiss_label = i18n::t(lang, "action.dismiss");
-    let dismiss_btn = row()
-        .px(14.0)
-        .py(6.0)
-        .radius(10.0)
-        .fill(p.surface_active)
-        .border(1.0, p.gold.alpha(0.55))
-        .child(
-            text(dismiss_label)
-                .font(TextStyle::new(13.0, 600.0).family(UI_FAMILY).lh(18.0))
-                .color(p.ivory),
-        );
+    let actions = vec![
+        sound_button(lang, s.preview_overlay_muted || s.muted, s.muted, p),
+        action_button(i18n::t(lang, "action.dismiss"), p),
+    ];
     col()
         .w_full()
         .h_full()
@@ -228,10 +277,9 @@ pub(crate) fn preview_view(s: &State) -> El {
                         .map(|l| l.display_name.clone())
                         .unwrap_or_default(),
                     "15:42",
-                    dismiss_label,
                     dir,
                     p,
-                    dismiss_btn,
+                    actions,
                 )),
         )
 }
@@ -240,4 +288,29 @@ pub(crate) fn preview_view(s: &State) -> El {
 pub(crate) fn scene_muted(s: &mut State) {
     s.preview_overlay_scene = true;
     s.preview_overlay_muted = true;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_button_state_reports_only_real_changes() {
+        let mut ov = OverlayState::sample(Arc::default(), Arc::default(), Arc::default());
+        let sound = AlertSound {
+            playing: true,
+            muted: false,
+            locked: false,
+        };
+        assert!(ov.set_sound(sound));
+        assert!(!ov.set_sound(sound));
+        assert!(ov.has_sound && !ov.muted && !ov.mute_locked);
+
+        assert!(ov.set_sound(AlertSound {
+            muted: true,
+            locked: true,
+            ..sound
+        }));
+        assert!(ov.muted && ov.mute_locked);
+    }
 }

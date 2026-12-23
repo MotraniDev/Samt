@@ -41,7 +41,6 @@ pub(crate) struct State {
     pub(crate) loc_form: LocationForm,
     #[allow(dead_code)] // shown by the About card (task E)
     pub(crate) autostart: AutostartState,
-    #[allow(dead_code)] // read by the muted overlay preview (task D)
     pub(crate) preview_overlay_muted: bool,
     pub(crate) sound_error: Option<&'static str>,
     // Handles

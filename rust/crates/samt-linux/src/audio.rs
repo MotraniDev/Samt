@@ -23,8 +23,15 @@ enum AudioCmd {
         playback: u64,
         source: ResolvedAudio,
     },
-    SetMuted(bool),
+    /// `playback: None` means whatever is playing.
+    SetMuted {
+        playback: Option<PlaybackId>,
+        muted: bool,
+    },
     Stop,
+    /// The current sink's playback and volume.
+    #[cfg(test)]
+    Volume(Sender<Option<(PlaybackId, f32)>>),
 }
 
 /// Resolve runtime audio asset directories without embedding large MP3s into the binary.
@@ -194,10 +201,20 @@ impl AudioController {
                                 sink.stop();
                             }
                         }
-                        AudioCmd::SetMuted(muted) => {
-                            if let Some((_, sink)) = &playing {
+                        AudioCmd::SetMuted { playback, muted } => {
+                            if let Some((current, sink)) = &playing
+                                && playback.is_none_or(|wanted| wanted == *current)
+                            {
                                 sink.set_volume(if muted { 0.0 } else { 1.0 });
                             }
+                        }
+                        #[cfg(test)]
+                        AudioCmd::Volume(reply) => {
+                            let _ = reply.send(
+                                playing
+                                    .as_ref()
+                                    .map(|(current, sink)| (*current, sink.volume())),
+                            );
                         }
                         AudioCmd::Play { playback, source } => {
                             if let Some((_, sink)) = playing.take() {
@@ -245,9 +262,26 @@ impl AudioController {
 
     /// Silence or restore the current sound without changing how long it lasts.
     pub fn set_muted(&self, muted: bool) {
+        self.send_muted(None, muted);
+    }
+
+    /// `set_muted` for `playback` only; a sound that has replaced it is untouched.
+    pub fn set_playback_muted(&self, playback: PlaybackId, muted: bool) {
+        self.send_muted(Some(playback), muted);
+    }
+
+    fn send_muted(&self, playback: Option<PlaybackId>, muted: bool) {
         if let Some(tx) = &self.tx {
-            let _ = tx.send(AudioCmd::SetMuted(muted));
+            let _ = tx.send(AudioCmd::SetMuted { playback, muted });
         }
+    }
+
+    /// Playback and volume of the current sink, once earlier commands are done.
+    #[cfg(test)]
+    pub(crate) fn sink_volume(&self) -> Option<(PlaybackId, f32)> {
+        let (reply, answer) = mpsc::channel();
+        self.tx.as_ref()?.send(AudioCmd::Volume(reply)).ok()?;
+        answer.recv().ok()?
     }
 
     /// Stop `playback` only; a sound that has since replaced it keeps going.
