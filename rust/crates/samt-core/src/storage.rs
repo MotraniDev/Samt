@@ -1,8 +1,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
-use chrono::{NaiveTime, TimeDelta};
+use chrono::{DateTime, NaiveTime, TimeDelta, Utc};
+use serde::Deserialize;
+use serde_json::Value;
 use thiserror::Error;
 
 use crate::domain::{
@@ -121,6 +125,19 @@ impl SettingsJson {
     pub fn deserialize(json: &str) -> Result<AppSettings, serde_json::Error> {
         let parsed: AppSettings = serde_json::from_str(json)?;
         Ok(Self::normalize(parsed))
+    }
+
+    /// Whether nothing in `json` would be lost by loading it.
+    fn reads_completely(json: &str) -> bool {
+        let reminders_read = serde_json::from_str::<Value>(json).is_ok_and(|file| {
+            file.get("userCalendarReminders")
+                .and_then(Value::as_array)
+                .is_none_or(|all| {
+                    all.iter()
+                        .all(|one| UserCalendarReminder::deserialize(one).is_ok())
+                })
+        });
+        reminders_read && serde_json::from_str::<AppSettings>(json).is_ok()
     }
 
     pub fn normalize(settings: AppSettings) -> AppSettings {
@@ -449,7 +466,10 @@ impl SettingsStore {
         }
     }
 
+    /// Writes the settings. A file that cannot be read in full is copied
+    /// first, and stays as it is when that copy cannot be made.
     pub fn save(&self, settings: &AppSettings) -> Result<(), StorageError> {
+        self.keep_unreadable()?;
         let normalized = SettingsJson::normalize(settings.clone());
         let json = SettingsJson::serialize(&normalized)?;
         if let Some(parent) = self.path.parent() {
@@ -459,5 +479,44 @@ impl SettingsStore {
         fs::write(&tmp, json)?;
         fs::rename(&tmp, &self.path)?;
         Ok(())
+    }
+
+    /// Copies a file that cannot be read in full to a new
+    /// `settings.unreadable-<UTC time>.json` beside it.
+    fn keep_unreadable(&self) -> io::Result<()> {
+        let bytes = match fs::read(&self.path) {
+            Ok(bytes) => bytes,
+            Err(err) if err.kind() == io::ErrorKind::NotFound => return Ok(()),
+            Err(err) => return Err(err),
+        };
+        if std::str::from_utf8(&bytes).is_ok_and(SettingsJson::reads_completely) {
+            return Ok(());
+        }
+        let stamp = DateTime::<Utc>::from(SystemTime::now()).format("%Y%m%d-%H%M%SZ");
+        let mut number = 1;
+        loop {
+            let suffix = if number == 1 {
+                String::new()
+            } else {
+                format!("-{number}")
+            };
+            let copy = self
+                .path
+                .with_file_name(format!("settings.unreadable-{stamp}{suffix}.json"));
+            // `create_new` never replaces an earlier copy.
+            match fs::File::options().write(true).create_new(true).open(&copy) {
+                Ok(mut file) => {
+                    file.write_all(&bytes)?;
+                    file.sync_all()?;
+                    eprintln!(
+                        "samt-core: kept the old settings file as {}",
+                        copy.display()
+                    );
+                    return Ok(());
+                }
+                Err(err) if err.kind() == io::ErrorKind::AlreadyExists => number += 1,
+                Err(err) => return Err(err),
+            }
+        }
     }
 }

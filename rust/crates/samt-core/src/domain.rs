@@ -1082,6 +1082,7 @@ impl<'de> Deserialize<'de> for CalendarReminderDelivery {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UserCalendarReminder {
+    #[serde(default = "Uuid::new_v4")]
     pub id: Uuid,
     pub title: String,
     #[serde(default)]
@@ -1103,6 +1104,22 @@ pub struct UserCalendarReminder {
     pub last_synced_utc: Option<DateTime<FixedOffset>>,
     #[serde(flatten)]
     pub extra: BTreeMap<String, serde_json::Value>,
+}
+
+/// A reminder that cannot be read is left out instead of failing the whole file.
+/// `SettingsStore::save` keeps a copy of such a file before replacing it.
+fn readable_reminders<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Vec<UserCalendarReminder>, D::Error> {
+    let items = Vec::<serde_json::Value>::deserialize(deserializer)?;
+    Ok(items
+        .into_iter()
+        .filter_map(|item| {
+            serde_json::from_value(item)
+                .map_err(|err| eprintln!("samt-core: left out a calendar reminder ({err})"))
+                .ok()
+        })
+        .collect())
 }
 
 /// Persisted `settings.json` sharing wire schema with Windows `Samt.Core`.
@@ -1171,7 +1188,7 @@ pub struct AppSettings {
     pub calendar_primary_mode: CalendarPrimaryMode,
     #[serde(default)]
     pub calendar_reminder_delivery: CalendarReminderDelivery,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "readable_reminders")]
     pub user_calendar_reminders: Vec<UserCalendarReminder>,
     #[serde(default)]
     pub locations: Vec<LocationProfile>,
