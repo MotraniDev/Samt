@@ -500,7 +500,7 @@ fn result_row(index: usize, place: &PlaceResult, dir: Direction, p: Palette) -> 
 }
 
 /// City search: a name, the results, and what is sent where.
-fn search_card(s: &State, p: Palette) -> El {
+pub(crate) fn search_card(s: &State, p: Palette) -> El {
     let dir = s.dir();
     let lang = s.lang();
     let search = &s.loc_form.search;
@@ -553,7 +553,7 @@ fn search_card(s: &State, p: Palette) -> El {
 }
 
 /// The chosen calculation method, and the full list when it is open.
-fn method_card(s: &State, p: Palette) -> El {
+pub(crate) fn method_card(s: &State, p: Palette) -> El {
     let dir = s.dir();
     let lang = s.lang();
     let open = s.loc_form.methods_open;

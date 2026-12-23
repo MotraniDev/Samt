@@ -10,6 +10,7 @@ use crate::rtl::{align_start, ensure_latin_digits, logical_row};
 use crate::state::{State, Tab};
 use crate::theme::{DISPLAY_FAMILY, Palette, UI_FAMILY};
 use crate::ui::widgets::{pill_button, section_card};
+use crate::ui::wizard;
 use crate::updates;
 
 const GITHUB_URL: &str = "https://github.com/MotraniDev/Samt";
@@ -94,6 +95,17 @@ pub(crate) fn about_card(s: &State, p: Palette) -> El {
         };
         card = card.child(line(i18n::t(lang, key).to_string(), 12.0, color).wrap());
     }
+
+    card = card.child(logical_row(
+        dir,
+        [pill_button(
+            "about/setup",
+            i18n::t(lang, "wizard.run_again"),
+            false,
+            p,
+            wizard::start,
+        )],
+    ));
 
     let github = pill_button(
         "about/github",

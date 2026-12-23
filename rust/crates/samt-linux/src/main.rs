@@ -198,6 +198,8 @@ fn main() {
     }
 
     let store = SettingsStore::new(SettingsStore::default_path());
+    // Asked before anything can write the file.
+    let first_run = !is_headless && ui::wizard::shows_by_itself(store.path(), start_background);
     let initial_settings = if is_headless {
         let mut defaults = SettingsJson::create_default();
         // Snapshots can ask for any theme.
@@ -259,8 +261,10 @@ fn main() {
         .args(rune_args)
         .keep_running()
         .release_gpu_when_closed()
-        .on_close(|_s, _tx| {
+        .on_close(|s, _tx| {
             // Closing hides to SNI tray; full quit via tray Quit or Settings Exit button.
+            // Closing the setup wizard also completes it, as on Windows.
+            ui::wizard::finish(s);
         });
 
     if start_background && !is_headless {
@@ -458,13 +462,17 @@ fn main() {
     let ah_init = app_handle.clone();
     let oh_init = overlay_handle.clone();
     app.init(move || {
-        State::new(
+        let mut state = State::new(
             initial_settings,
             false,
             Some(ctrl_init),
             Some(oh_init),
             Some(ah_init),
-        )
+        );
+        if first_run {
+            ui::wizard::start(&mut state);
+        }
+        state
     })
     .run();
 }
