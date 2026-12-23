@@ -41,7 +41,11 @@ fn matches_kennadsa_baseline_csv() {
     let path = repo_root().join("testdata/kennadsa/kennadsa-baseline-2025-01.csv");
     let raw = fs::read_to_string(&path).expect("read csv");
     let loc = KnownLocations::kennadsa();
-    let profile = samt_core::CalculationMethods::algeria();
+    // The baseline was generated from the bare astronomy (the Windows preset),
+    // without the Ministry precautions the Linux Algeria preset now adds.
+    let mut profile = samt_core::CalculationMethods::algeria();
+    profile.minute_adjustments.clear();
+    profile.round_mode = samt_core::RoundMode::NearestMinute;
     let mut rows = 0usize;
 
     for line in raw.lines() {

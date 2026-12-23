@@ -3,17 +3,22 @@ use rune::{Align, El, TextEdit, TextStyle, col, edit_access, text, text_input};
 use samt_core::location_form::{
     LocationDraft, LocationFormError, delete_location, upsert_location,
 };
-use samt_core::{AsrMadhab, CalculationMethods, FridayTimeMode, LocationProfile, PrayerEvent};
+use samt_core::{
+    AsrMadhab, CalculationMethods, CalculationProfile, FridayTimeMode, LocationProfile,
+    PrayerEvent, TwilightKind,
+};
 use uuid::Uuid;
 
 use crate::i18n;
-use crate::rtl::{Direction, align_start, ensure_latin_digits, logical_row};
+use crate::rtl::{Direction, align_start, bidi_isolate_ltr, ensure_latin_digits, logical_row};
 use crate::state::{State, Tab};
 use crate::theme::{NUMERIC_FAMILY, Palette, UI_FAMILY};
 use crate::ui::widgets::{danger_button, pill_button, section_card, small_stepper};
 
 /// The add / edit location form.
 pub(crate) struct LocationForm {
+    /// Whether the calculation method list is open.
+    pub(crate) methods_open: bool,
     /// The saved location being edited; `None` while adding.
     editing: Option<Uuid>,
     name: TextEdit,
@@ -37,6 +42,7 @@ impl Default for LocationForm {
 impl LocationForm {
     fn new(editing: Option<Uuid>, draft: LocationDraft) -> Self {
         Self {
+            methods_open: false,
             editing,
             name: TextEdit::new(draft.name),
             lat: TextEdit::new(draft.latitude),
@@ -347,6 +353,79 @@ fn form_card(s: &State, p: Palette) -> El {
     )
 }
 
+/// The chosen calculation method, and the full list when it is open.
+fn method_card(s: &State, p: Palette) -> El {
+    let dir = s.dir();
+    let lang = s.lang();
+    let open = s.loc_form.methods_open;
+    let presets = CalculationMethods::all_presets();
+    let active = CalculationMethods::get_by_id(&s.settings.active_calculation_profile_id).id;
+
+    let row_for = |preset: &CalculationProfile| {
+        let pid = preset.id.clone();
+        let isha = match preset.isha.kind {
+            TwilightKind::MinutesAfter => i18n::t(lang, "method.after_maghrib")
+                .replace("{n}", &preset.isha.minutes_after.to_string()),
+            _ => format!("{}°", preset.isha.angle_degrees),
+        };
+        let angles = i18n::t(lang, "method.angles")
+            .replace("{fajr}", &preset.fajr_angle_degrees.to_string())
+            .replace("{isha}", &bidi_isolate_ltr(&isha));
+        let selected = preset.id == active;
+        let name = text(i18n::t(lang, &format!("method.name.{}", preset.id)))
+            .font(TextStyle::new(12.5, 600.0).family(UI_FAMILY).lh(18.0))
+            .color(p.ivory)
+            .wrap()
+            .w_full();
+        let detail = text(angles)
+            .font(TextStyle::new(11.0, 400.0).family(UI_FAMILY).lh(15.0))
+            .color(p.ivory_muted);
+        align_start(col().w_full().gap(1.0).child(name).child(detail), dir)
+            .key(format!("method/{pid}"))
+            .px(10.0)
+            .py(6.0)
+            .radius(9.0)
+            .border(1.0, if selected { p.gold } else { p.hairline })
+            .role("button")
+            .label(i18n::t(lang, &format!("method.name.{}", preset.id)))
+            .focusable(true)
+            .fill(if selected { p.badge_bg } else { p.surface })
+            .on_press(move |s: &mut State| {
+                let id = pid.clone();
+                s.loc_form.methods_open = false;
+                s.mutate_settings(|cfg| cfg.active_calculation_profile_id = id);
+            })
+    };
+
+    let mut card = section_card(i18n::t(lang, "method.title"), dir, p);
+    for preset in presets.iter().filter(|x| open || x.id == active) {
+        card = card.child(row_for(preset));
+    }
+    card.child(logical_row(
+        dir,
+        [pill_button(
+            "method/toggle",
+            i18n::t(
+                lang,
+                if open {
+                    "method.close"
+                } else {
+                    "method.change"
+                },
+            ),
+            open,
+            p,
+            |s: &mut State| s.loc_form.methods_open = !s.loc_form.methods_open,
+        )],
+    ))
+}
+
+/// Snapshot scene `methods`: the open method list.
+pub(crate) fn scene_methods(s: &mut State) {
+    s.tab = Tab::Locations;
+    s.loc_form.methods_open = true;
+}
+
 pub(crate) fn locations_view(s: &State, p: Palette) -> El {
     let dir = s.dir();
     let lang = s.lang();
@@ -449,34 +528,7 @@ pub(crate) fn locations_view(s: &State, p: Palette) -> El {
         saved_card = saved_card.child(item_row);
     }
 
-    let method_pills = CalculationMethods::all_presets().into_iter().map(|preset| {
-        let pid = preset.id.clone();
-        let active = s
-            .settings
-            .active_calculation_profile_id
-            .eq_ignore_ascii_case(&pid);
-        pill_button(
-            format!("method/{pid}"),
-            &preset.display_name,
-            active,
-            p,
-            move |s: &mut State| {
-                let id = pid.clone();
-                s.mutate_settings(|cfg| cfg.active_calculation_profile_id = id);
-            },
-        )
-    });
-
-    // The preset names are not translated and differ a lot in length: rows of
-    // three, two, then one fit the 460 px minimum width.
-    let mut method_card = section_card(i18n::t(lang, "method.title"), dir, p);
-    let mut method_pills = method_pills.peekable();
-    for len in [3, 2].into_iter().chain(std::iter::repeat(1)) {
-        if method_pills.peek().is_none() {
-            break;
-        }
-        method_card = method_card.child(logical_row(dir, method_pills.by_ref().take(len)).gap(6.0));
-    }
+    let method_card = method_card(s, p);
     let method_card = method_card
         .child(
             text(i18n::t(lang, "method.asr"))

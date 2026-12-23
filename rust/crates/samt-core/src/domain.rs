@@ -749,6 +749,14 @@ impl CalculationProfile {
         self.minute_adjustments = adjustments;
         self
     }
+
+    /// Adds minutes on top of the method's own adjustments.
+    pub fn adjusted(mut self, extra: impl IntoIterator<Item = (PrayerEvent, i32)>) -> Self {
+        for (event, minutes) in extra {
+            *self.minute_adjustments.entry(event).or_insert(0) += minutes;
+        }
+        self
+    }
 }
 
 pub struct CalculationMethods;
@@ -762,103 +770,61 @@ impl CalculationMethods {
     pub const KARACHI_ID: &'static str = "karachi";
     pub const CUSTOM_ID: &'static str = "custom";
 
+    /// The Ministry of Religious Affairs timetable: 18°/17°, rounded up to the
+    /// next minute, with Maghrib 4 minutes after sunset so it is never early.
     pub fn algeria() -> CalculationProfile {
-        CalculationProfile {
-            id: Self::ALGERIA_ID.into(),
-            display_name: "Algeria (18°/17°)".into(),
-            fajr_angle_degrees: 18.0,
-            maghrib: TwilightRule::sunset(),
-            isha: TwilightRule::angle(17.0),
-            asr_madhab: AsrMadhab::Standard,
-            high_latitude_rule: HighLatitudeRule::AngleBased,
-            round_mode: RoundMode::NearestMinute,
-            altitude_meters: None,
-            imsak_offset_minutes: 10,
-            minute_adjustments: BTreeMap::new(),
-        }
+        let mut p = Self::preset(
+            Self::ALGERIA_ID,
+            "Algeria (18°/17°)",
+            18.0,
+            TwilightRule::sunset(),
+            TwilightRule::angle(17.0),
+        );
+        p.round_mode = RoundMode::CeilMinute;
+        p.minute_adjustments.insert(PrayerEvent::Maghrib, 4);
+        p
     }
 
     pub fn muslim_world_league() -> CalculationProfile {
-        CalculationProfile {
-            id: Self::MWL_ID.into(),
-            display_name: "Muslim World League".into(),
-            fajr_angle_degrees: 18.0,
-            maghrib: TwilightRule::sunset(),
-            isha: TwilightRule::angle(17.0),
-            asr_madhab: AsrMadhab::Standard,
-            high_latitude_rule: HighLatitudeRule::AngleBased,
-            round_mode: RoundMode::NearestMinute,
-            altitude_meters: None,
-            imsak_offset_minutes: 10,
-            minute_adjustments: BTreeMap::new(),
-        }
+        Self::angles(Self::MWL_ID, "Muslim World League", 18.0, 17.0)
     }
 
     pub fn isna() -> CalculationProfile {
-        CalculationProfile {
-            id: Self::ISNA_ID.into(),
-            display_name: "ISNA".into(),
-            fajr_angle_degrees: 15.0,
-            maghrib: TwilightRule::sunset(),
-            isha: TwilightRule::angle(15.0),
-            asr_madhab: AsrMadhab::Standard,
-            high_latitude_rule: HighLatitudeRule::AngleBased,
-            round_mode: RoundMode::NearestMinute,
-            altitude_meters: None,
-            imsak_offset_minutes: 10,
-            minute_adjustments: BTreeMap::new(),
-        }
+        Self::angles(Self::ISNA_ID, "ISNA", 15.0, 15.0)
     }
 
     pub fn egypt() -> CalculationProfile {
-        CalculationProfile {
-            id: Self::EGYPT_ID.into(),
-            display_name: "Egyptian General Authority".into(),
-            fajr_angle_degrees: 19.5,
-            maghrib: TwilightRule::sunset(),
-            isha: TwilightRule::angle(17.5),
-            asr_madhab: AsrMadhab::Standard,
-            high_latitude_rule: HighLatitudeRule::AngleBased,
-            round_mode: RoundMode::NearestMinute,
-            altitude_meters: None,
-            imsak_offset_minutes: 10,
-            minute_adjustments: BTreeMap::new(),
-        }
+        Self::angles(Self::EGYPT_ID, "Egyptian General Authority", 19.5, 17.5)
     }
 
+    /// Isha is 90 minutes after Maghrib, 120 in Ramadan (see the prayer engine).
     pub fn umm_al_qura() -> CalculationProfile {
-        CalculationProfile {
-            id: Self::UMM_AL_QURA_ID.into(),
-            display_name: "Umm al-Qura".into(),
-            fajr_angle_degrees: 18.5,
-            maghrib: TwilightRule::sunset(),
-            isha: TwilightRule::minutes_after(90),
-            asr_madhab: AsrMadhab::Standard,
-            high_latitude_rule: HighLatitudeRule::AngleBased,
-            round_mode: RoundMode::NearestMinute,
-            altitude_meters: None,
-            imsak_offset_minutes: 10,
-            minute_adjustments: BTreeMap::new(),
-        }
+        Self::preset(
+            Self::UMM_AL_QURA_ID,
+            "Umm al-Qura",
+            18.5,
+            TwilightRule::sunset(),
+            TwilightRule::minutes_after(90),
+        )
     }
 
     pub fn karachi() -> CalculationProfile {
-        CalculationProfile {
-            id: Self::KARACHI_ID.into(),
-            display_name: "University of Islamic Sciences, Karachi".into(),
-            fajr_angle_degrees: 18.0,
-            maghrib: TwilightRule::sunset(),
-            isha: TwilightRule::angle(18.0),
-            asr_madhab: AsrMadhab::Standard,
-            high_latitude_rule: HighLatitudeRule::AngleBased,
-            round_mode: RoundMode::NearestMinute,
-            altitude_meters: None,
-            imsak_offset_minutes: 10,
-            minute_adjustments: BTreeMap::new(),
-        }
+        Self::angles(
+            Self::KARACHI_ID,
+            "University of Islamic Sciences, Karachi",
+            18.0,
+            18.0,
+        )
     }
 
+    /// Every preset, Algeria first. Parameters follow the published method list
+    /// at api.aladhan.com/v1/methods (read 2026-12-23). The Moonsighting
+    /// Committee method needs seasonal formulas and is not offered.
     pub fn all_presets() -> Vec<CalculationProfile> {
+        use PrayerEvent::{Asr, Dhuhr, Maghrib, Sunrise};
+        let sunset = TwilightRule::sunset;
+        let angle = TwilightRule::angle;
+        let after = TwilightRule::minutes_after;
         vec![
             Self::algeria(),
             Self::muslim_world_league(),
@@ -866,7 +832,62 @@ impl CalculationMethods {
             Self::egypt(),
             Self::umm_al_qura(),
             Self::karachi(),
+            Self::angles("tunisia", "Tunisia", 18.0, 18.0),
+            Self::angles("morocco", "Morocco", 19.0, 17.0).adjusted([(Dhuhr, 5), (Maghrib, 5)]),
+            Self::preset("jordan", "Jordan", 18.0, after(5), angle(18.0)),
+            Self::angles("kuwait", "Kuwait", 18.0, 17.5),
+            Self::preset("qatar", "Qatar", 18.0, sunset(), after(90)),
+            Self::angles("dubai", "Dubai", 18.2, 18.2).adjusted([(Dhuhr, 3), (Maghrib, 3)]),
+            Self::preset("gulf", "Gulf Region", 19.5, sunset(), after(90)),
+            Self::angles("turkey", "Turkey (Diyanet)", 18.0, 17.0).adjusted([
+                (Sunrise, -7),
+                (Dhuhr, 5),
+                (Asr, 4),
+                (Maghrib, 7),
+            ]),
+            Self::angles("france", "France (UOIF 12°)", 12.0, 12.0),
+            Self::angles("russia", "Russia", 16.0, 15.0),
+            // Isha is 77 minutes after a Maghrib that is 3 after sunset.
+            Self::preset("portugal", "Portugal (Lisbon)", 18.0, after(3), after(80))
+                .adjusted([(Dhuhr, 5)]),
+            Self::angles("singapore", "Singapore (MUIS)", 20.0, 18.0),
+            Self::angles("jakim", "Malaysia (JAKIM)", 20.0, 18.0),
+            Self::angles("kemenag", "Indonesia (Kemenag)", 20.0, 18.0),
+            Self::preset("tehran", "Tehran", 17.7, angle(4.5), angle(14.0)),
+            Self::preset("jafari", "Jafari (Qum)", 16.0, angle(4.0), angle(14.0)),
         ]
+    }
+
+    fn angles(id: &str, name: &str, fajr: f64, isha: f64) -> CalculationProfile {
+        Self::preset(
+            id,
+            name,
+            fajr,
+            TwilightRule::sunset(),
+            TwilightRule::angle(isha),
+        )
+    }
+
+    fn preset(
+        id: &str,
+        name: &str,
+        fajr_angle_degrees: f64,
+        maghrib: TwilightRule,
+        isha: TwilightRule,
+    ) -> CalculationProfile {
+        CalculationProfile {
+            id: id.into(),
+            display_name: name.into(),
+            fajr_angle_degrees,
+            maghrib,
+            isha,
+            asr_madhab: AsrMadhab::Standard,
+            high_latitude_rule: HighLatitudeRule::AngleBased,
+            round_mode: RoundMode::NearestMinute,
+            altitude_meters: None,
+            imsak_offset_minutes: 10,
+            minute_adjustments: BTreeMap::new(),
+        }
     }
 
     pub fn get_by_id(id: &str) -> CalculationProfile {
@@ -1192,12 +1213,7 @@ impl AppSettings {
     pub fn get_active_calculation_profile(&self) -> CalculationProfile {
         let base = CalculationMethods::get_by_id(&self.active_calculation_profile_id)
             .with_asr(self.asr_madhab);
-        let adjustments = Self::to_prayer_adjustments(&self.minute_adjustments);
-        if adjustments.is_empty() {
-            base
-        } else {
-            base.with_adjustments(adjustments)
-        }
+        base.adjusted(Self::to_prayer_adjustments(&self.minute_adjustments))
     }
 
     pub fn get_minute_adjustment(&self, prayer: PrayerEvent) -> i32 {

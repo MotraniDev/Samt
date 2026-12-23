@@ -7,10 +7,11 @@ use chrono::{
 use chrono_tz::Tz;
 
 use crate::domain::{
-    AsrMadhab, CalculationProfile, FridayTimeMode, HighLatitudeRule, LocationProfile, PrayerEvent,
-    PrayerSchedule, RoundMode, TwilightKind,
+    AsrMadhab, CalculationMethods, CalculationProfile, FridayTimeMode, HighLatitudeRule,
+    LocationProfile, PrayerEvent, PrayerSchedule, RoundMode, TwilightKind,
 };
 use crate::locations::KnownLocations;
+use crate::time::HijriConverter;
 
 /// Solar position helpers matching `Samt.Core.Calculation.AstronomicalMath` verbatim.
 pub struct AstronomicalMath;
@@ -214,6 +215,12 @@ impl PrayerEngine {
             declination,
             profile,
         );
+        // The Umm al-Qura calendar gives Isha 120 minutes, not 90, in Ramadan.
+        if profile.id == CalculationMethods::UMM_AL_QURA_ID
+            && HijriConverter::from_gregorian(date, 0).month == 9
+        {
+            isha_hours = isha_hours.map(|h| h + 0.5);
+        }
         let mut maghrib_hours = compute_maghrib_hours(
             dhuhr_hours,
             sunset_hours,

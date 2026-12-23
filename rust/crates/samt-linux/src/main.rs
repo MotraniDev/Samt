@@ -205,6 +205,7 @@ fn main() {
         ("user_sound", scene_user_sound),
         ("alerts", ui::settings::alerts::scene),
         ("location_edit", ui::locations::scene_edit),
+        ("methods", ui::locations::scene_methods),
         ("ramadan", ui::today::scene_ramadan),
         ("overlay_muted", overlay::scene_muted),
         ("about", ui::settings::about::scene),
