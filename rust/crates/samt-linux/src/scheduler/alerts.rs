@@ -4,8 +4,9 @@ use chrono::{TimeDelta, Utc};
 use samt_core::{AdhkarCollectionKind, AppSettings, KnownLocations, LatinDigits, PrayerEvent};
 use samt_ipc::{ActiveAlertSnapshot, prayer_names};
 
-use super::RuntimeController;
+use super::{RuntimeController, SharedRuntime};
 use crate::i18n;
+use crate::overlay::AlertSound;
 use crate::theme::Palette;
 
 /// An alert about to take over: what to announce, play and draw.
@@ -27,15 +28,49 @@ pub(super) struct OverlayContent {
 }
 
 impl RuntimeController {
-    /// Mutes or restores only the alert that is playing (task D).
+    /// Mutes or restores only the alert that is playing and returns whether it
+    /// is now silent. Does nothing while the global Mute is on.
     pub fn toggle_alert_mute(&self) -> bool {
-        false
+        let mut st = self.inner.lock().unwrap();
+        if !st.muted
+            && let Some(id) = st.alert_playback.filter(|id| self.audio.is_playing(*id))
+        {
+            st.alert_muted = !st.alert_muted;
+            self.audio.set_playback_muted(id, st.alert_muted);
+        }
+        self.sync_overlay_sound(&st).muted
+    }
+
+    fn alert_sound(&self, st: &SharedRuntime) -> AlertSound {
+        AlertSound {
+            playing: st
+                .alert_playback
+                .is_some_and(|id| self.audio.is_playing(id)),
+            muted: st.muted || st.alert_muted,
+            locked: st.muted,
+        }
+    }
+
+    /// Bring the overlay's sound button up to date. Called with the lock held so
+    /// updates queue in the order the state changed; `update_if` only queues.
+    pub(super) fn sync_overlay_sound(&self, st: &SharedRuntime) -> AlertSound {
+        let sound = self.alert_sound(st);
+        self.overlay.update_if(move |ov, _tx| ov.set_sound(sound));
+        sound
     }
 
     pub fn set_muted(&self, muted: bool) -> bool {
-        self.inner.lock().unwrap().muted = muted;
-        // Silences the sound; the alert and its Adhkar keep the track's timing.
-        self.audio.set_muted(muted);
+        {
+            let mut st = self.inner.lock().unwrap();
+            st.muted = muted;
+            // Silences the sound; the alert and its Adhkar keep the track's
+            // timing. A mute made on the overlay outlives the global one.
+            match st.alert_playback.filter(|id| self.audio.is_playing(*id)) {
+                Some(id) => self.audio.set_playback_muted(id, muted || st.alert_muted),
+                None => self.audio.set_muted(muted),
+            }
+            self.sync_overlay_sound(&st);
+        }
         self.refresh_tray();
         muted
     }
@@ -49,8 +84,7 @@ impl RuntimeController {
         self.audio.stop();
         let step = {
             let mut st = self.inner.lock().unwrap();
-            st.active_alert = None;
-            st.alert_playback = None;
+            st.clear_alert();
             st.flow.dismiss(Utc::now())
         };
         self.overlay.hide();
@@ -95,8 +129,11 @@ impl RuntimeController {
                 st.flow
                     .start_silent_alert(now, TimeDelta::seconds(request.silent_hold_secs as i64));
             }
+            // Every alert starts with its sound on.
+            st.alert_muted = false;
             st.alert_playback = playback;
             st.active_alert = Some(request.snapshot);
+            self.sync_overlay_sound(&st);
         }
 
         match request.overlay {
@@ -188,6 +225,7 @@ mod tests {
 
     use super::super::RuntimeController;
     use crate::audio::AudioController;
+    use crate::overlay::AlertSound;
 
     const TRACK: Duration = Duration::from_secs(3);
 
@@ -279,6 +317,17 @@ mod tests {
         fn opened(&self) -> Vec<AdhkarCollectionKind> {
             self.opened.lock().unwrap().clone()
         }
+
+        /// What the overlay's sound button is told.
+        fn sound(&self) -> AlertSound {
+            let st = self.ctrl.inner.lock().unwrap();
+            self.ctrl.alert_sound(&st)
+        }
+
+        /// Volume of whatever the audio thread is playing.
+        fn volume(&self) -> Option<f32> {
+            self.ctrl.audio.sink_volume().map(|(_, volume)| volume)
+        }
     }
 
     impl Drop for Rig {
@@ -322,5 +371,156 @@ mod tests {
 
         assert!(!rig.alert_on_screen());
         assert_eq!(rig.opened(), vec![AdhkarCollectionKind::AfterPrayer]);
+    }
+
+    const AUDIBLE: AlertSound = AlertSound {
+        playing: true,
+        muted: false,
+        locked: false,
+    };
+    const MUTED_HERE: AlertSound = AlertSound {
+        playing: true,
+        muted: true,
+        locked: false,
+    };
+    const MUTED_GLOBALLY: AlertSound = AlertSound {
+        playing: true,
+        muted: true,
+        locked: true,
+    };
+
+    #[test]
+    fn overlay_mute_silences_this_alert_only_and_keeps_its_timing() {
+        let Some(rig) = Rig::new("overlay-mute") else {
+            return;
+        };
+        let started = Instant::now();
+        rig.ctrl.trigger_test_overlay();
+        assert_eq!(rig.sound(), AUDIBLE);
+
+        assert!(rig.ctrl.toggle_alert_mute());
+        assert_eq!(rig.sound(), MUTED_HERE);
+        assert_eq!(rig.volume(), Some(0.0));
+        let status = rig.ctrl.status_snapshot(Utc::now(), true);
+        assert!(!status.muted, "the global Mute is unchanged");
+
+        assert!(!rig.ctrl.toggle_alert_mute());
+        assert_eq!(rig.volume(), Some(1.0));
+        assert!(rig.ctrl.toggle_alert_mute());
+
+        while rig.opened().is_empty() && started.elapsed() < Duration::from_secs(15) {
+            rig.tick();
+            if started.elapsed() < TRACK {
+                assert!(rig.alert_on_screen(), "alert closed during the track");
+                assert!(rig.opened().is_empty(), "Adhkar opened during the track");
+            }
+            thread::sleep(Duration::from_millis(100));
+        }
+        assert_eq!(rig.opened(), vec![AdhkarCollectionKind::AfterPrayer]);
+        assert!(started.elapsed() >= TRACK + Duration::from_secs(1));
+
+        rig.ctrl.trigger_test_overlay();
+        assert_eq!(rig.sound(), AUDIBLE, "the next alert has its sound");
+        assert_eq!(rig.volume(), Some(1.0));
+    }
+
+    #[test]
+    fn a_new_alert_is_audible_after_a_muted_one_was_replaced_or_dismissed() {
+        let Some(rig) = Rig::new("reset") else {
+            return;
+        };
+        rig.ctrl.trigger_test_overlay();
+        rig.ctrl.toggle_alert_mute();
+        rig.ctrl.trigger_test_overlay();
+        assert_eq!(rig.sound(), AUDIBLE);
+        assert_eq!(rig.volume(), Some(1.0));
+
+        rig.ctrl.toggle_alert_mute();
+        rig.ctrl.dismiss_alert();
+        assert!(!rig.alert_on_screen());
+        assert_eq!(rig.volume(), None, "Dismiss stops a muted track");
+        assert!(!rig.ctrl.toggle_alert_mute(), "nothing left to mute");
+
+        rig.ctrl.trigger_test_overlay();
+        assert_eq!(rig.sound(), AUDIBLE);
+        assert_eq!(rig.volume(), Some(1.0));
+    }
+
+    #[test]
+    fn the_overlay_cannot_undo_the_global_mute() {
+        let Some(rig) = Rig::new("global") else {
+            return;
+        };
+        rig.ctrl.set_muted(true);
+        rig.ctrl.trigger_test_overlay();
+        assert_eq!(rig.sound(), MUTED_GLOBALLY);
+
+        assert!(rig.ctrl.toggle_alert_mute(), "still muted");
+        assert_eq!(rig.sound(), MUTED_GLOBALLY);
+        assert_eq!(rig.volume(), Some(0.0));
+
+        rig.ctrl.set_muted(false);
+        assert_eq!(rig.sound(), AUDIBLE, "the press left no mute behind");
+        assert_eq!(rig.volume(), Some(1.0));
+    }
+
+    #[test]
+    fn an_overlay_mute_outlives_the_global_mute_turning_on_and_off() {
+        let Some(rig) = Rig::new("both") else { return };
+        rig.ctrl.trigger_test_overlay();
+        rig.ctrl.toggle_alert_mute();
+
+        rig.ctrl.set_muted(true);
+        assert_eq!(rig.sound(), MUTED_GLOBALLY);
+        rig.ctrl.set_muted(false);
+        assert_eq!(rig.sound(), MUTED_HERE);
+        assert_eq!(rig.volume(), Some(0.0));
+
+        assert!(!rig.ctrl.toggle_alert_mute());
+        assert_eq!(rig.volume(), Some(1.0));
+    }
+
+    #[test]
+    fn a_preview_replacing_a_muted_alert_is_not_touched() {
+        let Some(rig) = Rig::new("preview") else {
+            return;
+        };
+        rig.ctrl.trigger_test_overlay();
+        rig.ctrl.toggle_alert_mute();
+
+        rig.ctrl.preview_sound("user-silence");
+        assert_eq!(rig.volume(), Some(1.0), "a preview starts audible");
+        assert!(!rig.sound().playing, "no button for a replaced Adhan");
+        rig.ctrl.toggle_alert_mute();
+        assert_eq!(rig.volume(), Some(1.0));
+    }
+
+    #[test]
+    fn there_is_nothing_to_mute_once_the_track_has_ended() {
+        let Some(rig) = Rig::new("ended") else { return };
+        let started = Instant::now();
+        rig.ctrl.trigger_test_overlay();
+        while rig.sound().playing && started.elapsed() < Duration::from_secs(15) {
+            thread::sleep(Duration::from_millis(50));
+        }
+        rig.tick();
+
+        assert!(rig.alert_on_screen(), "still in the hold after the track");
+        assert!(!rig.sound().playing);
+        assert!(!rig.ctrl.toggle_alert_mute());
+    }
+
+    #[test]
+    fn an_alert_without_sound_has_nothing_to_mute() {
+        let Some(rig) = Rig::new("silent") else {
+            return;
+        };
+        rig.ctrl
+            .update_settings(|s| s.adhan_sound_id = samt_core::BuiltInSoundIds::SILENT.into());
+        rig.ctrl.trigger_test_overlay();
+
+        assert!(rig.alert_on_screen());
+        assert!(!rig.sound().playing);
+        assert!(!rig.ctrl.toggle_alert_mute());
     }
 }

@@ -31,6 +31,8 @@ pub struct SharedRuntime {
     pub settings: AppSettings,
     pub settings_rev: u64,
     pub muted: bool,
+    /// The active alert's sound was muted on the overlay (this playback only).
+    pub alert_muted: bool,
     pub active_alert: Option<ActiveAlertSnapshot>,
     pub flow: AlertFlow,
     /// The sound belonging to the active alert.
@@ -48,6 +50,15 @@ pub struct SharedRuntime {
     pub palette: Palette,
     pub update_state: UpdateCheckState,
     pub update_check_in_flight: bool,
+}
+
+impl SharedRuntime {
+    /// Forget the active alert, and the overlay mute that belonged to it.
+    fn clear_alert(&mut self) {
+        self.active_alert = None;
+        self.alert_playback = None;
+        self.alert_muted = false;
+    }
 }
 
 #[derive(Clone)]
@@ -73,6 +84,7 @@ impl RuntimeController {
                 settings,
                 settings_rev: 0,
                 muted: false,
+                alert_muted: false,
                 active_alert: None,
                 flow: AlertFlow::default(),
                 alert_playback: None,
@@ -315,8 +327,7 @@ impl RuntimeController {
             let jumped = jump_secs > 30 || wall_delta.num_seconds() > 120;
             if jumped {
                 if st.flow.abandon(now_utc) {
-                    st.active_alert = None;
-                    st.alert_playback = None;
+                    st.clear_alert();
                     abandoned = true;
                 }
                 let missed = NotificationPlanner::plan_missed(
@@ -481,8 +492,10 @@ impl RuntimeController {
             let playing = playback.is_some_and(|id| self.audio.is_playing(id));
             let step = st.flow.tick(Utc::now(), playing);
             if step.close_alert {
-                st.active_alert = None;
-                st.alert_playback = None;
+                st.clear_alert();
+            } else if playback.is_some() && !playing {
+                // Ended or replaced by a preview: there is nothing left to mute.
+                self.sync_overlay_sound(&st);
             }
             (
                 step,
