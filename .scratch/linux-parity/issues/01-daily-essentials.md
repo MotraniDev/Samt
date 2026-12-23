@@ -1,6 +1,6 @@
 # 01 — Daily essentials
 
-Status: ready-for-agent
+Status: ready-for-human
 Depends on: 00. Merge order: A, B, C, D, E.
 
 ## Prepare (before builders)
@@ -72,3 +72,9 @@ Depends on: 00. Merge order: A, B, C, D, E.
 2. Set a fixed Friday time and check Today on a Friday (or in the list).
 3. Test Adhan → Mute, then Unmute on the overlay.
 4. About → GitHub opens the browser; switch autostart off and on.
+
+## Comments
+
+2026-12-23: Built by five agents, integrated, reviewed and tested on `linux-parity-p1` (ba1d1ac). Waiting for the live checklist before merging into `linux-parity`.
+
+Kept as Windows does, not fixed: with "no Dhuhr alert on Friday" off, nothing sounds at a fixed Friday time (hint added). Per-prayer pre-alert minutes are 1 or a multiple of 5 (Windows allows any value 1-180).
