@@ -1,5 +1,5 @@
 use std::collections::HashSet;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -7,14 +7,14 @@ use chrono::{DateTime, NaiveDate, NaiveTime, TimeDelta, Utc};
 use rune::OverlayHandle;
 use rune::tray::Tray;
 use samt_core::{
-    AdhkarCatalog, AdhkarCollectionKind, AppSettings, CalendarReminderDelivery, KnownLocations,
-    LatinDigits, NotificationChannel, NotificationPlanner, PlannedNotification,
+    AdhkarCatalog, AdhkarCollectionKind, AlertFlow, AppSettings, CalendarReminderDelivery,
+    KnownLocations, LatinDigits, NotificationChannel, NotificationPlanner, PlannedNotification,
     PlannedNotificationKind, PrayerEngine, PrayerEvent, PrayerSchedule, SettingsStore,
     SpecialDayReminderPlanner, UserCalendarReminderPlanner,
 };
 use samt_ipc::{ActiveAlertSnapshot, StatusSnapshot, build_status_snapshot, prayer_names};
 
-use crate::audio::AudioController;
+use crate::audio::{AudioController, PlaybackId};
 use crate::i18n;
 use crate::notify;
 use crate::overlay::OverlayState;
@@ -27,11 +27,11 @@ pub struct SharedRuntime {
     pub settings_rev: u64,
     pub muted: bool,
     pub active_alert: Option<ActiveAlertSnapshot>,
-    pub alert_expires_at: Option<Instant>,
+    pub flow: AlertFlow,
+    /// The sound belonging to the active alert.
+    pub alert_playback: Option<PlaybackId>,
     pub fired_ids: HashSet<String>,
     pub fired_after_prayer: HashSet<String>,
-    pub queued_after_prayer: bool,
-    pub scheduled_after_prayer_utc: Option<DateTime<Utc>>,
     pub last_adhkar_morning: Option<NaiveDate>,
     pub last_adhkar_evening: Option<NaiveDate>,
     pub last_adhkar_sleep: Option<NaiveDate>,
@@ -45,6 +45,26 @@ pub struct SharedRuntime {
     pub update_check_in_flight: bool,
 }
 
+type AdhkarOpener = Arc<dyn Fn(AdhkarCollectionKind) + Send + Sync>;
+
+/// An alert about to take over: what to announce, play and draw.
+struct AlertRequest {
+    snapshot: ActiveAlertSnapshot,
+    sound_id: Option<String>,
+    overlay: Option<OverlayContent>,
+    /// How long the alert stays when nothing plays.
+    silent_hold_secs: u64,
+}
+
+struct OverlayContent {
+    title: String,
+    subtitle: String,
+    time_label: String,
+    is_before: bool,
+    lang: String,
+    palette: Palette,
+}
+
 #[derive(Clone)]
 pub struct RuntimeController {
     inner: Arc<Mutex<SharedRuntime>>,
@@ -52,6 +72,7 @@ pub struct RuntimeController {
     overlay: OverlayHandle<OverlayState>,
     tray_slot: Arc<Mutex<Option<Arc<Tray>>>>,
     store: Arc<SettingsStore>,
+    adhkar_opener: Arc<OnceLock<AdhkarOpener>>,
 }
 
 impl RuntimeController {
@@ -68,11 +89,10 @@ impl RuntimeController {
                 settings_rev: 0,
                 muted: false,
                 active_alert: None,
-                alert_expires_at: None,
+                flow: AlertFlow::default(),
+                alert_playback: None,
                 fired_ids: HashSet::new(),
                 fired_after_prayer: HashSet::new(),
-                queued_after_prayer: false,
-                scheduled_after_prayer_utc: None,
                 last_adhkar_morning: None,
                 last_adhkar_evening: None,
                 last_adhkar_sleep: None,
@@ -89,7 +109,13 @@ impl RuntimeController {
             overlay,
             tray_slot: Arc::new(Mutex::new(None)),
             store: Arc::new(store),
+            adhkar_opener: Arc::default(),
         }
+    }
+
+    /// How to bring up the reader window; without one a notification is sent.
+    pub fn set_adhkar_opener(&self, opener: AdhkarOpener) {
+        let _ = self.adhkar_opener.set(opener);
     }
 
     pub fn attach_tray(&self, tray_handle: Option<Arc<Tray>>) {
@@ -124,48 +150,106 @@ impl RuntimeController {
     }
 
     pub fn set_muted(&self, muted: bool) -> bool {
-        {
-            let mut st = self.inner.lock().unwrap();
-            st.muted = muted;
-        }
-        if muted {
-            self.audio.stop();
-        }
+        self.inner.lock().unwrap().muted = muted;
+        // Silences the sound; the alert and its Adhkar keep the track's timing.
+        self.audio.set_muted(muted);
         self.refresh_tray();
         muted
     }
 
     pub fn toggle_mute(&self) -> bool {
-        let next = {
-            let mut st = self.inner.lock().unwrap();
-            st.muted = !st.muted;
-            st.muted
-        };
-        if next {
-            self.audio.stop();
-        }
-        self.refresh_tray();
-        next
+        let next = !self.inner.lock().unwrap().muted;
+        self.set_muted(next)
     }
 
     pub fn dismiss_alert(&self) {
         self.audio.stop();
-        let queued_adhkar = {
+        let step = {
             let mut st = self.inner.lock().unwrap();
             st.active_alert = None;
-            st.alert_expires_at = None;
-            if st.queued_after_prayer && st.settings.adhkar_reminders_enabled && !st.muted {
-                st.queued_after_prayer = false;
-                Some(st.settings.language.clone())
-            } else {
-                None
-            }
+            st.alert_playback = None;
+            st.flow.dismiss(Utc::now())
         };
         self.overlay.hide();
-        if let Some(lang) = queued_adhkar {
-            send_adhkar_notification(&lang, AdhkarCollectionKind::AfterPrayer);
-        }
+        self.open_adhkar(step.open_adhkar);
         self.refresh_tray();
+    }
+
+    /// Replace any active alert. Alerts with neither sound nor overlay are
+    /// toast-only and leave a running one alone.
+    fn begin_alert(&self, request: AlertRequest, settings: &AppSettings) {
+        let sound_id = request
+            .sound_id
+            .filter(|id| id != samt_core::BuiltInSoundIds::SILENT);
+        if sound_id.is_none() && request.overlay.is_none() {
+            return;
+        }
+
+        let playback = sound_id.and_then(|id| self.audio.play_sound_id(&id, settings));
+        if playback.is_none() {
+            self.audio.stop();
+        }
+
+        {
+            let mut st = self.inner.lock().unwrap();
+            let now = Utc::now();
+            if playback.is_some() {
+                let hold = if request.overlay.is_some() {
+                    let configured = settings.default_overlay.post_audio_hold;
+                    if configured < TimeDelta::seconds(1) {
+                        TimeDelta::seconds(5)
+                    } else {
+                        configured
+                    }
+                } else {
+                    TimeDelta::zero()
+                };
+                st.flow.start_audio_alert(now, hold);
+                if st.muted {
+                    self.audio.set_muted(true);
+                }
+            } else {
+                st.flow
+                    .start_silent_alert(now, TimeDelta::seconds(request.silent_hold_secs as i64));
+            }
+            st.alert_playback = playback;
+            st.active_alert = Some(request.snapshot);
+        }
+
+        match request.overlay {
+            Some(content) => {
+                let dir = i18n::direction_for(&content.lang);
+                self.overlay.update(move |ov, _tx| {
+                    ov.prayer_title = content.title;
+                    ov.subtitle = content.subtitle;
+                    ov.time_label = content.time_label;
+                    ov.is_before = content.is_before;
+                    ov.lang = content.lang;
+                    ov.dir = dir;
+                    ov.palette = content.palette;
+                });
+                self.overlay.show();
+            }
+            None => self.overlay.hide(),
+        }
+    }
+
+    /// Bring up the due readers; the after-prayer one goes last so it stays in front.
+    fn open_adhkar(&self, mut kinds: Vec<AdhkarCollectionKind>) {
+        if kinds.is_empty() {
+            return;
+        }
+        let settings = self.settings();
+        if !settings.adhkar_reminders_enabled {
+            return;
+        }
+        kinds.sort_by_key(|kind| *kind == AdhkarCollectionKind::AfterPrayer);
+        for kind in kinds {
+            match self.adhkar_opener.get() {
+                Some(open) => open(kind),
+                None => send_adhkar_notification(&settings.language, kind),
+            }
+        }
     }
 
     pub fn trigger_update_check<F>(&self, on_done: F)
@@ -224,36 +308,38 @@ impl RuntimeController {
         let now_fixed = now_utc.with_timezone(&tz).fixed_offset();
         let time_hm = LatinDigits::time_hm(now_fixed);
         let lang = settings.language.clone();
-        let dir = i18n::direction_for(&lang);
-        let title = i18n::prayer_name(&lang, PrayerEvent::Asr).to_string();
         let (name_ar, name_en) = prayer_names(PrayerEvent::Asr);
 
-        {
-            let mut st = self.inner.lock().unwrap();
-            st.active_alert = Some(ActiveAlertSnapshot {
-                kind: "PrayerStart".into(),
-                prayer_id: "Asr".into(),
-                prayer_name_ar: name_ar.into(),
-                prayer_name_en: name_en.into(),
-                time_hm: time_hm.clone(),
-            });
-            st.alert_expires_at = Some(Instant::now() + Duration::from_secs(30));
-        }
-
-        self.overlay.update(move |ov, _tx| {
-            ov.prayer_title = title;
-            ov.subtitle = LatinDigits::ensure_latin(&loc_name);
-            ov.time_label = time_hm;
-            ov.is_before = false;
-            ov.lang = lang;
-            ov.dir = dir;
-            ov.palette = palette;
-        });
-        self.overlay.show();
-        if settings.adhan_sound_id != samt_core::BuiltInSoundIds::SILENT {
-            self.audio.play_sound_id(&settings.adhan_sound_id, &settings);
-        } else {
-            eprintln!("samt-linux: test adhan overlay triggered with silent sound selected");
+        // Behaves like a real Adhan, including the Adhkar afterwards (without
+        // the delay), so the whole flow can be tried at any time.
+        self.begin_alert(
+            AlertRequest {
+                snapshot: ActiveAlertSnapshot {
+                    kind: "PrayerStart".into(),
+                    prayer_id: "Asr".into(),
+                    prayer_name_ar: name_ar.into(),
+                    prayer_name_en: name_en.into(),
+                    time_hm: time_hm.clone(),
+                },
+                sound_id: Some(settings.adhan_sound_id.clone()),
+                overlay: Some(OverlayContent {
+                    title: i18n::prayer_name(&lang, PrayerEvent::Asr).to_string(),
+                    subtitle: LatinDigits::ensure_latin(&loc_name),
+                    time_label: time_hm,
+                    is_before: false,
+                    lang,
+                    palette,
+                }),
+                silent_hold_secs: 30,
+            },
+            &settings,
+        );
+        if settings.adhkar_after_prayer_enabled {
+            self.inner
+                .lock()
+                .unwrap()
+                .flow
+                .queue_adhkar(AdhkarCollectionKind::AfterPrayer, now_utc);
         }
         self.refresh_tray();
     }
@@ -338,13 +424,12 @@ impl RuntimeController {
     {
         let mut to_fire: Vec<(PlannedNotification, AppSettings, String, Palette)> = Vec::new();
         let mut missed_to_notify: Option<(String, Vec<String>)> = None;
-        let mut adhkar_to_notify: Vec<(String, AdhkarCollectionKind)> = Vec::new();
         let mut special_to_notify: Vec<(String, String)> = Vec::new();
         let mut user_rem_to_notify: Vec<(String, String, bool, AppSettings)> = Vec::new();
-        let mut should_hide_overlay = false;
+        let mut abandoned = false;
         let mut should_refresh_tray = false;
 
-        let (muted_now, alert_now, update_now) = {
+        {
             let mut st = self.inner.lock().unwrap();
             let now_mono = Instant::now();
             let wall_delta = now_utc - st.last_wall_utc;
@@ -392,6 +477,11 @@ impl RuntimeController {
             let jump_secs = wall_delta.num_seconds() - mono_delta.as_secs() as i64;
             let jumped = jump_secs > 30 || wall_delta.num_seconds() > 120;
             if jumped {
+                if st.flow.abandon(now_utc) {
+                    st.active_alert = None;
+                    st.alert_playback = None;
+                    abandoned = true;
+                }
                 let missed = NotificationPlanner::plan_missed(
                     &today_sched,
                     &st.settings.notification_rules,
@@ -510,54 +600,31 @@ impl RuntimeController {
                     }
                 }
 
-                // Scheduled Adhkar clock reminders + delayed after-prayer.
+                // Scheduled Adhkar clock reminders.
                 if st.settings.adhkar_reminders_enabled {
-                    let lang = st.settings.language.clone();
-                    if let Some(sched_utc) = st.scheduled_after_prayer_utc
-                        && st.settings.adhkar_after_prayer_enabled
-                        && now_utc >= sched_utc
-                    {
-                        st.scheduled_after_prayer_utc = None;
-                        adhkar_to_notify.push((lang.clone(), AdhkarCollectionKind::AfterPrayer));
-                    }
                     if st.settings.adhkar_morning_enabled
                         && st.last_adhkar_morning != Some(today)
                         && in_clock_window(now_time, &st.settings.adhkar_morning_time)
                     {
                         st.last_adhkar_morning = Some(today);
-                        adhkar_to_notify.push((lang.clone(), AdhkarCollectionKind::Morning));
+                        st.flow
+                            .queue_adhkar(AdhkarCollectionKind::Morning, now_utc);
                     }
                     if st.settings.adhkar_evening_enabled
                         && st.last_adhkar_evening != Some(today)
                         && in_clock_window(now_time, &st.settings.adhkar_evening_time)
                     {
                         st.last_adhkar_evening = Some(today);
-                        adhkar_to_notify.push((lang.clone(), AdhkarCollectionKind::Evening));
+                        st.flow
+                            .queue_adhkar(AdhkarCollectionKind::Evening, now_utc);
                     }
                     if st.settings.adhkar_sleep_enabled
                         && st.last_adhkar_sleep != Some(today)
                         && in_clock_window(now_time, &st.settings.adhkar_sleep_time)
                     {
                         st.last_adhkar_sleep = Some(today);
-                        adhkar_to_notify.push((lang, AdhkarCollectionKind::Sleep));
+                        st.flow.queue_adhkar(AdhkarCollectionKind::Sleep, now_utc);
                     }
-                }
-            }
-
-            // Auto-hide overlay after expiry (and flush queued After-prayer Adhkar).
-            if let Some(expires) = st.alert_expires_at
-                && Instant::now() >= expires
-            {
-                st.alert_expires_at = None;
-                st.active_alert = None;
-                should_hide_overlay = true;
-                should_refresh_tray = true;
-                if st.queued_after_prayer && st.settings.adhkar_reminders_enabled && !st.muted {
-                    st.queued_after_prayer = false;
-                    adhkar_to_notify.push((
-                        st.settings.language.clone(),
-                        AdhkarCollectionKind::AfterPrayer,
-                    ));
                 }
             }
 
@@ -567,9 +634,13 @@ impl RuntimeController {
                 st.last_tooltip_key = minute_key;
                 should_refresh_tray = true;
             }
+        }
 
-            (st.muted, st.active_alert.clone(), st.update_state.clone())
-        };
+        if abandoned {
+            self.audio.stop();
+            self.overlay.hide();
+            should_refresh_tray = true;
+        }
 
         if let Some((title, lines)) = missed_to_notify {
             notify::send_missed_summary(&title, &lines);
@@ -578,7 +649,6 @@ impl RuntimeController {
         for (item, settings, loc_name, palette) in to_fire {
             let is_start = item.kind == PlannedNotificationKind::PrayerStart;
             let lang = settings.language.clone();
-            let dir = i18n::direction_for(&lang);
             let prayer_localized = i18n::prayer_name(&lang, item.prayer).to_string();
             let time_hm = item.fire_at_display_time();
 
@@ -605,20 +675,30 @@ impl RuntimeController {
                 notify::send_prayer_alert(&title, &body, is_start);
             }
 
-            let mut overlay_shown = false;
-            if item.channels.contains(NotificationChannel::OVERLAY)
-                && settings.default_overlay.enabled
-            {
-                overlay_shown = true;
-                let (name_ar, name_en) = prayer_names(item.prayer);
-                let hold_secs = if is_start {
-                    60u64.max(settings.default_overlay.post_audio_hold.num_seconds().max(5) as u64)
-                } else {
-                    12u64
-                };
-                {
-                    let mut st = self.inner.lock().unwrap();
-                    st.active_alert = Some(ActiveAlertSnapshot {
+            let overlay = (item.channels.contains(NotificationChannel::OVERLAY)
+                && settings.default_overlay.enabled)
+                .then(|| OverlayContent {
+                    title: prayer_localized.clone(),
+                    subtitle: LatinDigits::ensure_latin(&loc_name),
+                    time_label: time_hm.clone(),
+                    is_before: !is_start,
+                    lang: lang.clone(),
+                    palette,
+                });
+            let sound_id = item
+                .channels
+                .contains(NotificationChannel::AUDIO)
+                .then(|| {
+                    if is_start {
+                        settings.adhan_sound_id.clone()
+                    } else {
+                        settings.pre_alert_sound_id.clone()
+                    }
+                });
+            let (name_ar, name_en) = prayer_names(item.prayer);
+            self.begin_alert(
+                AlertRequest {
+                    snapshot: ActiveAlertSnapshot {
                         kind: if is_start {
                             "PrayerStart".into()
                         } else {
@@ -627,60 +707,31 @@ impl RuntimeController {
                         prayer_id: item.prayer.as_str().into(),
                         prayer_name_ar: name_ar.into(),
                         prayer_name_en: name_en.into(),
-                        time_hm: time_hm.clone(),
-                    });
-                    st.alert_expires_at = Some(Instant::now() + Duration::from_secs(hold_secs));
-                }
-                let loc_clone = LatinDigits::ensure_latin(&loc_name);
-                let p_title = prayer_localized.clone();
-                let t_label = time_hm.clone();
-                let ov_lang = lang.clone();
-                self.overlay.update(move |ov, _tx| {
-                    ov.prayer_title = p_title;
-                    ov.subtitle = loc_clone;
-                    ov.time_label = t_label;
-                    ov.is_before = !is_start;
-                    ov.lang = ov_lang;
-                    ov.dir = dir;
-                    ov.palette = palette;
-                });
-                self.overlay.show();
-                should_refresh_tray = true;
-            }
+                        time_hm,
+                    },
+                    sound_id,
+                    overlay,
+                    silent_hold_secs: if is_start { 60 } else { 12 },
+                },
+                &settings,
+            );
+            should_refresh_tray = true;
 
-            if item.channels.contains(NotificationChannel::AUDIO) {
-                let sound_id = if is_start {
-                    &settings.adhan_sound_id
-                } else {
-                    &settings.pre_alert_sound_id
-                };
-                self.audio.play_sound_id(sound_id, &settings);
-            }
-
-            // Schedule After-prayer Adhkar reminder when PrayerStart fires.
+            // Queue After-prayer Adhkar; they wait for the Adhan to finish.
             if is_start && settings.adhkar_reminders_enabled && settings.adhkar_after_prayer_enabled
             {
                 let key = format!("{}:{}", item.fire_at.date_naive(), item.prayer.as_str());
                 let mut st = self.inner.lock().unwrap();
                 if st.fired_after_prayer.insert(key) {
                     let delay = settings.adhkar_after_prayer_delay_minutes.clamp(0, 180);
-                    if delay > 0 {
-                        st.queued_after_prayer = false;
-                        st.scheduled_after_prayer_utc =
-                            Some(now_utc + TimeDelta::minutes(delay as i64));
-                    } else if overlay_shown {
-                        st.scheduled_after_prayer_utc = None;
-                        st.queued_after_prayer = true;
-                    } else {
-                        adhkar_to_notify.push((lang, AdhkarCollectionKind::AfterPrayer));
-                    }
+                    st.flow.queue_adhkar(
+                        AdhkarCollectionKind::AfterPrayer,
+                        now_utc + TimeDelta::minutes(delay as i64),
+                    );
                 }
             }
         }
 
-        for (lang, kind) in adhkar_to_notify {
-            send_adhkar_notification(&lang, kind);
-        }
         for (title, body) in special_to_notify {
             notify::send_notification(&title, &body, 1, 15_000);
         }
@@ -691,14 +742,39 @@ impl RuntimeController {
                 note
             };
             notify::send_notification(&title, &body, 1, 15_000);
-            if play_sound {
-                self.audio.play_sound_id(&settings.pre_alert_sound_id, &settings);
+            // A reminder chime never talks over an Adhan.
+            if play_sound && self.inner.lock().unwrap().alert_playback.is_none() {
+                self.audio
+                    .play_sound_id(&settings.pre_alert_sound_id, &settings);
             }
         }
 
-        if should_hide_overlay {
+        let (step, playback, muted_now, alert_now, update_now) = {
+            let mut st = self.inner.lock().unwrap();
+            let playback = st.alert_playback;
+            let playing = playback.is_some_and(|id| self.audio.is_playing(id));
+            let step = st.flow.tick(Utc::now(), playing);
+            if step.close_alert {
+                st.active_alert = None;
+                st.alert_playback = None;
+            }
+            (
+                step,
+                playback,
+                st.muted,
+                st.active_alert.clone(),
+                st.update_state.clone(),
+            )
+        };
+        if step.close_alert {
+            if let Some(id) = playback {
+                self.audio.stop_playback(id);
+            }
             self.overlay.hide();
+            should_refresh_tray = true;
         }
+        self.open_adhkar(step.open_adhkar);
+
         if should_refresh_tray {
             self.refresh_tray();
         }
@@ -725,4 +801,140 @@ fn send_adhkar_notification(lang: &str, kind: AdhkarCollectionKind) {
     let title = i18n::t(lang, "adhkar.notify_title");
     let body = i18n::t(lang, &AdhkarCatalog::get(kind).title_key);
     notify::send_notification(title, body, 1, 15_000);
+}
+
+#[cfg(test)]
+mod tests {
+    //! The real scheduler and audio thread, driven with a silent file. No window
+    //! is opened: the overlay handle belongs to an app that never runs.
+
+    use super::*;
+    use rodio::OutputStream;
+    use samt_core::{SettingsJson, UserSoundEntry};
+    use std::path::{Path, PathBuf};
+
+    const TRACK: Duration = Duration::from_secs(3);
+
+    fn write_silence(path: &Path, length: Duration) {
+        let data_len = (16_000 * length.as_secs()) as u32;
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(b"RIFF");
+        bytes.extend_from_slice(&(36 + data_len).to_le_bytes());
+        bytes.extend_from_slice(b"WAVEfmt ");
+        for field in [16u32.to_le_bytes(), [1, 0, 1, 0], 8000u32.to_le_bytes()] {
+            bytes.extend_from_slice(&field);
+        }
+        bytes.extend_from_slice(&16_000u32.to_le_bytes());
+        bytes.extend_from_slice(&[2, 0, 16, 0]);
+        bytes.extend_from_slice(b"data");
+        bytes.extend_from_slice(&data_len.to_le_bytes());
+        bytes.resize(bytes.len() + data_len as usize, 0);
+        std::fs::write(path, bytes).unwrap();
+    }
+
+    struct Rig {
+        ctrl: RuntimeController,
+        opened: Arc<Mutex<Vec<AdhkarCollectionKind>>>,
+        dir: PathBuf,
+    }
+
+    impl Rig {
+        /// `None` on hosts without audio output (CI).
+        fn new(name: &str) -> Option<Self> {
+            if OutputStream::try_default().is_err() {
+                eprintln!("skipped: no audio output on this host");
+                return None;
+            }
+            let dir = std::env::temp_dir().join(format!("samt-sched-{name}-{}", std::process::id()));
+            std::fs::create_dir_all(&dir).unwrap();
+            let track = dir.join("silence.wav");
+            write_silence(&track, TRACK);
+
+            let mut settings = SettingsJson::create_default();
+            settings.notification_rules.clear();
+            settings.adhkar_reminders_enabled = true;
+            settings.adhkar_after_prayer_enabled = true;
+            settings.adhkar_morning_enabled = false;
+            settings.adhkar_evening_enabled = false;
+            settings.adhkar_sleep_enabled = false;
+            settings.default_overlay.post_audio_hold = TimeDelta::seconds(1);
+            settings.adhan_sound_id = "user-silence".into();
+            settings.user_sounds.push(UserSoundEntry {
+                id: "user-silence".into(),
+                display_name: "Silence".into(),
+                file_path: track.to_string_lossy().into_owned(),
+                extra: Default::default(),
+            });
+
+            let spec = rune::AppSpec::new("samt-test", (100.0, 100.0), || (), |_, _| rune::col());
+            let mut app = rune::App::new(spec);
+            let overlay = app.overlay(
+                crate::overlay::spec(),
+                crate::overlay::OverlayState::sample(Arc::default(), Arc::default()),
+            );
+            let ctrl = RuntimeController::new(
+                settings,
+                AudioController::start(),
+                overlay,
+                SettingsStore::new(dir.join("settings.json")),
+            );
+            let opened = Arc::new(Mutex::new(Vec::new()));
+            let record = opened.clone();
+            ctrl.set_adhkar_opener(Arc::new(move |kind| record.lock().unwrap().push(kind)));
+            Some(Self { ctrl, opened, dir })
+        }
+
+        fn tick(&self) {
+            self.ctrl.tick(Utc::now(), &|_, _, _| {});
+        }
+
+        fn alert_on_screen(&self) -> bool {
+            self.ctrl.status_snapshot(Utc::now(), true).active_alert.is_some()
+        }
+
+        fn opened(&self) -> Vec<AdhkarCollectionKind> {
+            self.opened.lock().unwrap().clone()
+        }
+    }
+
+    impl Drop for Rig {
+        fn drop(&mut self) {
+            self.ctrl.stop_audio();
+            let _ = std::fs::remove_dir_all(&self.dir);
+        }
+    }
+
+    #[test]
+    fn adhkar_open_only_after_the_muted_track_has_finished() {
+        let Some(rig) = Rig::new("finish") else { return };
+        let started = Instant::now();
+        rig.ctrl.trigger_test_overlay();
+        rig.ctrl.set_muted(true);
+
+        while rig.opened().is_empty() && started.elapsed() < Duration::from_secs(15) {
+            rig.tick();
+            if started.elapsed() < TRACK {
+                assert!(rig.alert_on_screen(), "alert closed during the track");
+                assert!(rig.opened().is_empty(), "Adhkar opened during the track");
+            }
+            thread::sleep(Duration::from_millis(100));
+        }
+
+        assert_eq!(rig.opened(), vec![AdhkarCollectionKind::AfterPrayer]);
+        assert!(started.elapsed() >= TRACK + Duration::from_secs(1));
+        assert!(!rig.alert_on_screen());
+    }
+
+    #[test]
+    fn stop_closes_the_alert_and_opens_the_adhkar() {
+        let Some(rig) = Rig::new("stop") else { return };
+        rig.ctrl.trigger_test_overlay();
+        rig.tick();
+        assert!(rig.alert_on_screen());
+
+        rig.ctrl.dismiss_alert();
+
+        assert!(!rig.alert_on_screen());
+        assert_eq!(rig.opened(), vec![AdhkarCollectionKind::AfterPrayer]);
+    }
 }

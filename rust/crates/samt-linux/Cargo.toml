@@ -12,7 +12,7 @@ omarchy = ["dep:omarchy-rune"]
 chrono = "0.4"
 chrono-tz = "0.10"
 rodio = { version = "0.20", default-features = false, features = ["symphonia-mp3", "symphonia-wav", "wav"] }
-rune = { git = "https://github.com/anomalyco/rune", rev = "59e7c017b968fdcfe289b6bdfc6eaffc09388b11" }
+rune = { git = "https://github.com/anomalyco/rune", rev = "59e7c017b968fdcfe289b6bdfc6eaffc09388b11", features = ["native-file-dialog"] }
 omarchy-rune = { git = "https://github.com/omacom/omarchy-ui", rev = "9d853abd78c1f34fb9fa6de6b03cc3ca550266cf", optional = true }
 samt-core = { path = "../samt-core" }
 samt-ipc = { path = "../samt-ipc" }

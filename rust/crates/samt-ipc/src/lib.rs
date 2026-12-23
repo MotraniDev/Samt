@@ -103,6 +103,15 @@ pub struct StatusSnapshot {
     pub next_prayer_name_en: Option<String>,
     pub next_prayer_time_hm: Option<String>,
     pub next_prayer_epoch_ms: Option<i64>,
+    /// The prayer the countdown started from, for the progress line.
+    #[serde(default)]
+    pub prev_prayer_name_ar: Option<String>,
+    #[serde(default)]
+    pub prev_prayer_name_en: Option<String>,
+    #[serde(default)]
+    pub prev_prayer_time_hm: Option<String>,
+    #[serde(default)]
+    pub prev_prayer_epoch_ms: Option<i64>,
     pub countdown_hms: String,
     pub countdown_seconds: i64,
     pub muted: bool,
@@ -197,6 +206,15 @@ pub fn build_status_snapshot(
     let tomorrow_sched = PrayerEngine::calculate(tomorrow, &location, &profile, Some(tz));
     let next = PrayerTimeline::get_next_with_tomorrow(&today_sched, &tomorrow_sched, now_fixed);
 
+    let yesterday_sched = PrayerEngine::calculate(
+        today - TimeDelta::days(1),
+        &location,
+        &profile,
+        Some(tz),
+    );
+    let previous =
+        PrayerTimeline::get_previous_with_yesterday(&yesterday_sched, &today_sched, now_fixed);
+
     let hijri = HijriConverter::from_gregorian(today, settings.hijri_day_offset);
     let qibla = QiblaCalculator::calculate(location.latitude, location.longitude);
     let octant = QiblaCalculator::compass_octant_key(qibla.bearing_degrees).to_string();
@@ -282,6 +300,10 @@ pub fn build_status_snapshot(
         next_prayer_name_en,
         next_prayer_time_hm,
         next_prayer_epoch_ms,
+        prev_prayer_name_ar: previous.map(|(event, _)| prayer_names(event).0.to_string()),
+        prev_prayer_name_en: previous.map(|(event, _)| prayer_names(event).1.to_string()),
+        prev_prayer_time_hm: previous.map(|(_, time)| LatinDigits::time_hm(time)),
+        prev_prayer_epoch_ms: previous.map(|(_, time)| time.timestamp_millis()),
         countdown_hms,
         countdown_seconds,
         muted,
@@ -459,6 +481,8 @@ mod tests {
         assert!(snap.daemon_running);
         assert!(snap.muted);
         assert_eq!(snap.prayers.len(), 6);
+        assert!(snap.prev_prayer_epoch_ms < snap.next_prayer_epoch_ms);
+        assert!(snap.prev_prayer_name_en.is_some());
         assert!(!LatinDigits::contains_indic_digits(&snap.countdown_hms));
         assert!(!LatinDigits::contains_indic_digits(&snap.gregorian_date));
         for p in &snap.prayers {

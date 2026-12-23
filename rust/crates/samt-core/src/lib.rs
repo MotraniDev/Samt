@@ -1,4 +1,5 @@
 pub mod adhkar;
+pub mod alerts;
 pub mod calculation;
 pub mod calendar;
 pub mod domain;
@@ -13,6 +14,7 @@ pub use adhkar::{
     AdhkarAutoAdvance, AdhkarBasmala, AdhkarCatalog, AdhkarCollection, AdhkarCollectionKind,
     AdhkarItem, AdhkarLibraryGroup, AdhkarReadingSession,
 };
+pub use alerts::{ALERT_SAFETY_TIMEOUT, AlertFlow, FlowStep};
 pub use calculation::{PrayerEngine, PrayerTimeRounder, QiblaCalculator, QiblaInfo};
 pub use calendar::{
     CalendarCountryResolver, CountryCalendarCatalog, CountryCalendarPackage, HijriMonthCell,

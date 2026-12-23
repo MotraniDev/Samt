@@ -6,6 +6,7 @@ mod notify;
 mod overlay;
 mod rtl;
 mod scheduler;
+mod sounds;
 mod theme;
 mod tray;
 mod updates;
@@ -13,10 +14,10 @@ mod updates;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, OnceLock};
 
-use chrono::{DateTime, Datelike, TimeZone, Utc};
+use chrono::{DateTime, Datelike, FixedOffset, TimeZone, Utc};
 use rune::{
-    Align, App as RuneApp, AppHandle, AppSpec, Cx, El, OverlayHandle, ScrollSpec, TextEdit,
-    TextStyle, col, row, text, text_input,
+    Align, App as RuneApp, AppHandle, AppSpec, Curve, Cx, El, FileDialogOptions, OverlayHandle,
+    ScrollSpec, TextEdit, TextStyle, col, row, text, text_input,
 };
 use samt_core::{
     AdhkarCollectionKind, AppSettings, AsrMadhab, CalculationMethods, FridayTimeMode,
@@ -72,6 +73,7 @@ struct State {
     loc_lon: TextEdit,
     loc_tz: TextEdit,
     loc_error: Option<String>,
+    sound_error: Option<&'static str>,
     // Handles
     controller: Option<RuntimeController>,
     overlay_handle: Option<OverlayHandle<OverlayState>>,
@@ -128,6 +130,7 @@ impl State {
             loc_lon: TextEdit::new(""),
             loc_tz: TextEdit::new("Africa/Algiers"),
             loc_error: None,
+            sound_error: None,
             controller,
             overlay_handle,
             app_handle,
@@ -555,15 +558,13 @@ fn today_view(s: &State, p: Palette) -> El {
     let qibla = QiblaCalculator::calculate(loc.latitude, loc.longitude);
     let octant = QiblaCalculator::compass_octant_key(qibla.bearing_degrees);
 
-    let (next_title, next_time_hm, countdown_hms) = if let Some(n) = next {
-        (
-            i18n::prayer_name(lang, n.event),
-            LatinDigits::time_hm(n.time),
-            PrayerTimeline::format_countdown_hms(n.remaining),
-        )
-    } else {
-        (i18n::prayer_name(lang, PrayerEvent::Fajr), "--:--".into(), "00:00:00".into())
-    };
+    let sched_prev = PrayerEngine::calculate(
+        today - chrono::TimeDelta::days(1),
+        &loc,
+        &profile,
+        Some(tz),
+    );
+    let previous = PrayerTimeline::get_previous_with_yesterday(&sched_prev, &sched, now_fixed);
 
     let qibla_line = format!(
         "{}: {} ({})",
@@ -572,58 +573,43 @@ fn today_view(s: &State, p: Palette) -> El {
         bidi_isolate_ltr(&format!("{:.0} km", qibla.distance_km))
     );
 
-    let hero = col()
+    let hero_frame = col()
         .w_full()
         .px(22.0)
-        .py(20.0)
+        .py(18.0)
         .radius(18.0)
         .items_center()
-        .gap(4.0)
+        .gap(6.0)
         .linear_gradient(
             135.0,
             [(0.0, p.hero_top), (0.55, p.hero_mid), (1.0, p.hero_bottom)],
         )
-        .border(1.0, p.gold.alpha(0.38))
-        .child(
-            text(i18n::t(lang, "hero.next_prayer"))
-                .font(TextStyle::new(12.5, 600.0).family(UI_FAMILY).lh(18.0))
-                .color(p.ivory_muted),
-        )
-        .child(
-            text(next_title)
-                .font(
-                    TextStyle::new(if is_rtl { 30.0 } else { 25.0 }, 700.0)
-                        .family(if is_rtl { DISPLAY_FAMILY } else { UI_FAMILY })
-                        .lh(38.0),
-                )
-                .color(p.ivory),
-        )
-        .child(
-            text(ensure_latin_digits(&countdown_hms))
-                .font(
-                    TextStyle::new(50.0, 600.0)
-                        .family(NUMERIC_FAMILY)
-                        .lh(58.0)
-                        .tracking(-0.5)
-                        .features("'tnum' 1"),
-                )
-                .color(p.gold_soft),
-        )
-        .child(
-            text(ensure_latin_digits(&format!(
-                "{} {} · {}",
-                i18n::t(lang, "hero.adhan_at"),
-                next_time_hm,
-                loc.display_name
-            )))
-            .font(TextStyle::new(13.0, 400.0).family(UI_FAMILY).lh(19.0))
-            .color(p.ivory_muted),
-        )
-        .child(
-            text(ensure_latin_digits(&qibla_line))
-                .font(TextStyle::new(11.5, 400.0).family(UI_FAMILY).lh(17.0))
-                .color(p.ivory_muted.alpha(0.85)),
-        );
+        .border(1.0, p.gold.alpha(0.38));
+
+    let adhan_now = s
+        .active_alert
+        .as_ref()
+        .filter(|alert| alert.kind == "PrayerStart");
+    let hero = match (adhan_now, next) {
+        (Some(alert), _) => adhan_now_hero(hero_frame, alert, lang, is_rtl, p),
+        (None, next) => {
+            let hero = match next {
+                Some(n) => countdown_hero(hero_frame, previous, (n.event, n.time), now_fixed, dir, lang, p),
+                None => hero_frame,
+            };
+            hero.child(
+                text(ensure_latin_digits(&loc.display_name))
+                    .font(TextStyle::new(13.0, 400.0).family(UI_FAMILY).lh(19.0))
+                    .color(p.ivory_muted),
+            )
+            .child(
+                text(ensure_latin_digits(&qibla_line))
+                    .font(TextStyle::new(11.5, 400.0).family(UI_FAMILY).lh(17.0))
+                    .color(p.ivory_muted.alpha(0.85)),
+            )
+        }
+    };
+    let adhan_on_screen = adhan_now.is_some();
 
     let is_friday = today.weekday() == chrono::Weekday::Fri;
     let display_events = [
@@ -707,7 +693,7 @@ fn today_view(s: &State, p: Palette) -> El {
             },
         ),
     ];
-    if s.active_alert.is_some() {
+    if s.active_alert.is_some() && !adhan_on_screen {
         actions.push(danger_button(
             "today/dismiss",
             i18n::t(lang, "action.dismiss_alert"),
@@ -1030,10 +1016,212 @@ fn update_rules(s: &mut State, f: impl FnOnce(&mut samt_core::NotificationRulesU
     });
 }
 
-fn settings_view(s: &State, p: Palette) -> El {
+/// Longest sound name shown on a pill.
+const SOUND_LABEL_CHARS: usize = 24;
+
+fn short_label(name: &str) -> String {
+    let name = ensure_latin_digits(name);
+    if name.chars().count() <= SOUND_LABEL_CHARS {
+        return name;
+    }
+    let head: String = name.chars().take(SOUND_LABEL_CHARS - 1).collect();
+    format!("{head}…")
+}
+
+fn sound_card(s: &State, p: Palette) -> El {
     let dir = s.dir();
     let lang = s.lang();
     let is_ar = lang == "ar";
+    let caption = |key: &'static str| {
+        text(i18n::t(lang, key))
+            .font(TextStyle::new(12.0, 600.0).family(UI_FAMILY).lh(17.0))
+            .color(p.ivory_muted)
+    };
+
+    // Built-ins filtered by role, then the user's files, which fit either slot.
+    let choices = |role: SoundCatalogRole| -> Vec<(String, String)> {
+        SoundCatalogItem::built_in_catalog()
+            .iter()
+            .filter(|item| item.role == role || item.role == SoundCatalogRole::Any)
+            .map(|item| {
+                let label = if is_ar { item.display_name_ar } else { item.display_name_en };
+                (item.id.to_string(), label.to_string())
+            })
+            .chain(
+                s.settings
+                    .user_sounds
+                    .iter()
+                    .map(|u| (u.id.clone(), short_label(&u.display_name))),
+            )
+            .collect()
+    };
+    let pill_rows = |prefix: &str,
+                     selected: &str,
+                     options: Vec<(String, String)>,
+                     select: fn(&mut AppSettings, String)| {
+        let mut rows = align_start(col().w_full().gap(6.0), dir);
+        for chunk in options.chunks(3) {
+            let pills: Vec<El> = chunk
+                .iter()
+                .map(|(id, label)| {
+                    let id = id.clone();
+                    pill_button(
+                        format!("{prefix}/{id}"),
+                        label,
+                        selected == id,
+                        p,
+                        move |s: &mut State| {
+                            let id = id.clone();
+                            s.mutate_settings(|cfg| select(cfg, id));
+                        },
+                    )
+                })
+                .collect();
+            rows = rows.child(logical_row(dir, pills).gap(6.0));
+        }
+        rows
+    };
+
+    let adhan_rows = pill_rows(
+        "snd/adhan",
+        &s.settings.adhan_sound_id,
+        choices(SoundCatalogRole::Adhan),
+        |cfg, id| cfg.adhan_sound_id = id,
+    );
+    let pre_rows = pill_rows(
+        "snd/pre",
+        &s.settings.pre_alert_sound_id,
+        choices(SoundCatalogRole::PreAlert),
+        |cfg, id| cfg.pre_alert_sound_id = id,
+    );
+
+    let mut card = section_card(i18n::t(lang, "settings.sound_adhan"), dir, p)
+        .child(adhan_rows)
+        .child(caption("settings.sound_pre"))
+        .child(pre_rows)
+        .child(caption("settings.sound_yours"));
+
+    for sound in &s.settings.user_sounds {
+        let id = sound.id.clone();
+        card = card.child(
+            logical_row(
+                dir,
+                [
+                    text(short_label(&sound.display_name))
+                        .font(TextStyle::new(13.0, 600.0).family(UI_FAMILY).lh(18.0))
+                        .color(p.ivory),
+                    pill_button(
+                        format!("snd/remove/{id}"),
+                        i18n::t(lang, "action.delete"),
+                        false,
+                        p,
+                        move |s: &mut State| {
+                            if let Some(ctrl) = &s.controller {
+                                ctrl.stop_audio();
+                            }
+                            let id = id.clone();
+                            s.mutate_settings(|cfg| {
+                                sounds::remove(cfg, &id, &sounds::user_sounds_dir())
+                            });
+                        },
+                    ),
+                ],
+            )
+            .w_full()
+            .items_center()
+            .justify_between(),
+        );
+    }
+
+    let add_button = pill_button(
+        "snd/add",
+        i18n::t(lang, "settings.sound_add"),
+        false,
+        p,
+        |_: &mut State| {},
+    )
+    .on_press_tx(|_: &mut State, tx| {
+        let extensions: Vec<String> = sounds::EXTENSIONS
+            .iter()
+            .flat_map(|e| [e.to_string(), e.to_ascii_uppercase()])
+            .collect();
+        let extensions: Vec<&str> = extensions.iter().map(String::as_str).collect();
+        let options = FileDialogOptions::default().filter("MP3 / WAV", &extensions);
+        tx.open_file(options, |s: &mut State, answer, _| match answer {
+            Ok(Some(path)) => match sounds::import(&path, &sounds::user_sounds_dir()) {
+                Ok(entry) => {
+                    s.sound_error = None;
+                    s.mutate_settings(|cfg| sounds::add(cfg, entry));
+                }
+                Err(sounds::ImportError::Unsupported) => {
+                    s.sound_error = Some("settings.sound_unsupported");
+                }
+                Err(sounds::ImportError::Io(err)) => {
+                    eprintln!("samt-linux: could not add sound ({err})");
+                    s.sound_error = Some("settings.sound_failed");
+                }
+            },
+            Ok(None) => {}
+            Err(err) => {
+                eprintln!("samt-linux: file dialog failed ({err})");
+                s.sound_error = Some("settings.sound_failed");
+            }
+        });
+    });
+
+    card = card
+        .child(logical_row(dir, [add_button]))
+        .child(caption("settings.sound_formats"));
+    if let Some(key) = s.sound_error {
+        card = card.child(
+            text(i18n::t(lang, key))
+                .font(TextStyle::new(12.0, 600.0).family(UI_FAMILY).lh(17.0))
+                .color(p.danger)
+                .wrap()
+                .w_full(),
+        );
+    }
+
+    let preview = |key: &str, label: String, sound_id: fn(&AppSettings) -> String| {
+        pill_button(key.to_string(), &label, false, p, move |s: &mut State| {
+            if let Some(ctrl) = &s.controller {
+                ctrl.preview_sound(&sound_id(&s.settings));
+            }
+        })
+    };
+    card.child(
+        logical_row(
+            dir,
+            [
+                preview(
+                    "snd/preview_adhan",
+                    format!(
+                        "{} ({})",
+                        i18n::t(lang, "action.preview"),
+                        i18n::t(lang, "settings.sound_adhan")
+                    ),
+                    |cfg| cfg.adhan_sound_id.clone(),
+                ),
+                pill_button(
+                    "snd/stop",
+                    i18n::t(lang, "action.stop"),
+                    false,
+                    p,
+                    |s: &mut State| {
+                        if let Some(ctrl) = &s.controller {
+                            ctrl.stop_audio();
+                        }
+                    },
+                ),
+            ],
+        )
+        .gap(6.0),
+    )
+}
+
+fn settings_view(s: &State, p: Palette) -> El {
+    let dir = s.dir();
+    let lang = s.lang();
     let model = NotificationRulesComposer::parse(&s.settings.notification_rules);
     let fajr_ex = model
         .before_exceptions
@@ -1212,94 +1400,7 @@ fn settings_view(s: &State, p: Palette) -> El {
             },
         ));
 
-    // Sound library picker
-    let mut adhan_btns = Vec::new();
-    let mut pre_btns = Vec::new();
-    for item in SoundCatalogItem::built_in_catalog() {
-        let label = if is_ar {
-            item.display_name_ar
-        } else {
-            item.display_name_en
-        };
-        let sid = item.id.to_string();
-        if matches!(item.role, SoundCatalogRole::Adhan | SoundCatalogRole::Any) {
-            let active = s.settings.adhan_sound_id == sid;
-            adhan_btns.push(pill_button(
-                format!("snd/adhan/{sid}"),
-                label,
-                active,
-                p,
-                move |s: &mut State| {
-                    let id = sid.clone();
-                    s.mutate_settings(|cfg| cfg.adhan_sound_id = id);
-                },
-            ));
-        }
-        let sid2 = item.id.to_string();
-        if matches!(item.role, SoundCatalogRole::PreAlert | SoundCatalogRole::Any) {
-            let active = s.settings.pre_alert_sound_id == sid2;
-            pre_btns.push(pill_button(
-                format!("snd/pre/{sid2}"),
-                label,
-                active,
-                p,
-                move |s: &mut State| {
-                    let id = sid2.clone();
-                    s.mutate_settings(|cfg| cfg.pre_alert_sound_id = id);
-                },
-            ));
-        }
-    }
-
-    let preview_controls = logical_row(
-        dir,
-        [
-            pill_button(
-                "snd/preview_adhan",
-                &format!("{} ({})", i18n::t(lang, "action.preview"), i18n::t(lang, "settings.sound_adhan")),
-                false,
-                p,
-                |s: &mut State| {
-                    if let Some(ctrl) = &s.controller {
-                        let id = s.settings.adhan_sound_id.clone();
-                        ctrl.preview_sound(&id);
-                    }
-                },
-            ),
-            pill_button(
-                "snd/stop",
-                i18n::t(lang, "action.stop"),
-                false,
-                p,
-                |s: &mut State| {
-                    if let Some(ctrl) = &s.controller {
-                        ctrl.stop_audio();
-                    }
-                },
-            ),
-        ],
-    )
-    .gap(6.0);
-
-    let mut adhan_row1 = Vec::new();
-    let mut adhan_row2 = Vec::new();
-    for (idx, btn) in adhan_btns.into_iter().enumerate() {
-        if idx < 3 {
-            adhan_row1.push(btn);
-        } else {
-            adhan_row2.push(btn);
-        }
-    }
-    let sound_card = section_card(i18n::t(lang, "settings.sound_adhan"), dir, p)
-        .child(logical_row(dir, adhan_row1).gap(6.0))
-        .child(logical_row(dir, adhan_row2).gap(6.0))
-        .child(
-            text(i18n::t(lang, "settings.sound_pre"))
-                .font(TextStyle::new(12.0, 600.0).family(UI_FAMILY).lh(17.0))
-                .color(p.ivory_muted),
-        )
-        .child(logical_row(dir, pre_btns.into_iter().take(4).collect::<Vec<_>>()).gap(6.0))
-        .child(preview_controls);
+    let sound_card = sound_card(s, p);
 
     let lang_buttons: Vec<El> = i18n::SUPPORTED_LANGUAGES
         .into_iter()
@@ -1774,6 +1875,135 @@ fn settings_view(s: &State, p: Palette) -> El {
         .child(exit_row)
 }
 
+/// Quiet gold becomes a warmer amber for the last ten minutes.
+const FINAL_STRETCH_COLOR: &str = "#F29E4C";
+
+/// The signature element: how long until the next Adhan.
+fn countdown_hero(
+    frame: El,
+    previous: Option<(PrayerEvent, DateTime<FixedOffset>)>,
+    next: (PrayerEvent, DateTime<FixedOffset>),
+    now: DateTime<FixedOffset>,
+    dir: Direction,
+    lang: &str,
+    p: Palette,
+) -> El {
+    let (next_event, next_time) = next;
+    let remaining = next_time - now;
+    let urgent = PrayerTimeline::is_final_stretch(remaining);
+    let accent = if urgent {
+        rune::color::hex(FINAL_STRETCH_COLOR).unwrap_or(p.gold_soft)
+    } else {
+        p.gold_soft
+    };
+    // Breathe once a second; the UI ticks at that rate while visible.
+    let dimmed = urgent && !env_reduce_motion() && remaining.num_seconds() % 2 == 0;
+    let title = i18n::t(lang, "hero.time_until")
+        .replace("{prayer}", i18n::prayer_name(lang, next_event));
+
+    let endpoint = |event: PrayerEvent, time: DateTime<FixedOffset>| {
+        text(ensure_latin_digits(&format!(
+            "{} {}",
+            i18n::prayer_name(lang, event),
+            LatinDigits::time_hm(time)
+        )))
+        .font(TextStyle::new(12.5, 600.0).family(UI_FAMILY).lh(18.0))
+        .color(p.ivory_muted)
+    };
+
+    let mut hero = frame
+        .child(
+            text(title)
+                .font(TextStyle::new(17.0, 700.0).family(UI_FAMILY).lh(26.0))
+                .color(p.ivory),
+        )
+        .child(
+            text(ensure_latin_digits(&PrayerTimeline::format_countdown_hms(remaining)))
+                .font(
+                    TextStyle::new(72.0, 700.0)
+                        .family(NUMERIC_FAMILY)
+                        .lh(84.0)
+                        .tracking(-1.0)
+                        .features("'tnum' 1"),
+                )
+                .color(accent)
+                .opacity(if dimmed { 0.6 } else { 1.0 })
+                .opacity_motion(Curve::ease_in_out(0.9)),
+        );
+
+    if let Some((previous_event, previous_time)) = previous {
+        let elapsed = PrayerTimeline::elapsed_fraction(previous_time, next_time, now);
+        // The bar fills from the reading start: right in Arabic, left otherwise.
+        let track = align_start(col().w_full().radius(999.0).fill(p.hairline), dir)
+            .child(row().w_frac(elapsed).h(8.0).radius(999.0).fill(accent));
+        hero = hero.child(track).child(
+            logical_row(
+                dir,
+                [endpoint(previous_event, previous_time), endpoint(next_event, next_time)],
+            )
+            .w_full()
+            .justify_between(),
+        );
+    }
+    hero
+}
+
+/// Replaces the countdown while the Adhan is on.
+fn adhan_now_hero(
+    frame: El,
+    alert: &ActiveAlertSnapshot,
+    lang: &str,
+    is_rtl: bool,
+    p: Palette,
+) -> El {
+    let name = PrayerEvent::parse_ignore_case(&alert.prayer_id)
+        .map_or(alert.prayer_name_en.as_str(), |e| i18n::prayer_name(lang, e));
+    frame
+        .py(26.0)
+        .border(2.0, p.gold)
+        .child(
+            text(i18n::t(lang, "hero.adhan_now"))
+                .font(TextStyle::new(17.0, 700.0).family(UI_FAMILY).lh(26.0))
+                .color(p.ivory),
+        )
+        .child(
+            text(name)
+                .font(
+                    TextStyle::new(if is_rtl { 56.0 } else { 44.0 }, 700.0)
+                        .family(if is_rtl { DISPLAY_FAMILY } else { UI_FAMILY })
+                        .lh(72.0),
+                )
+                .color(p.gold_soft),
+        )
+        .child(
+            text(ensure_latin_digits(&alert.time_hm))
+                .font(TextStyle::new(22.0, 600.0).family(NUMERIC_FAMILY).lh(30.0))
+                .color(p.ivory_muted),
+        )
+        .child(
+            row()
+                .key("today/stop_adhan")
+                .role("button")
+                .label(i18n::t(lang, "action.stop_adhan"))
+                .focusable(true)
+                .px(56.0)
+                .py(14.0)
+                .radius(14.0)
+                .fill(p.danger)
+                .on_press(|s: &mut State| {
+                    if let Some(ctrl) = &s.controller {
+                        ctrl.dismiss_alert();
+                    }
+                    s.active_alert = None;
+                })
+                .child(
+                    text(i18n::t(lang, "action.stop_adhan"))
+                        .font(TextStyle::new(18.0, 700.0).family(UI_FAMILY).lh(26.0))
+                        .color(p.ivory),
+                ),
+        )
+}
+
 fn view(s: &State, cx: &mut Cx<State>) -> El {
     if env_reduce_motion() {
         cx.reduced_motion(true);
@@ -1859,7 +2089,12 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
                     .border(1.0, p.gold.alpha(0.5)),
                 );
             }
-            today_col.child(today_view(s, p))
+            col()
+                .w_full()
+                .grow(1.0)
+                .min_h(0.0)
+                .scroll(ScrollSpec { stick_bottom: false })
+                .child(today_col.child(today_view(s, p)))
         }
         Tab::Adhkar => col()
             .w_full()
@@ -1915,6 +2150,30 @@ fn scene_omarchy(s: &mut State) {
 }
 fn scene_english(s: &mut State) {
     s.settings.language = "en".into();
+}
+fn scene_final_minutes(s: &mut State) {
+    s.now_utc = Utc.with_ymd_and_hms(2026, 12, 19, 14, 44, 15).unwrap();
+}
+fn scene_adhan_now(s: &mut State) {
+    s.active_alert = Some(ActiveAlertSnapshot {
+        kind: "PrayerStart".into(),
+        prayer_id: "Asr".into(),
+        prayer_name_ar: "العصر".into(),
+        prayer_name_en: "Asr".into(),
+        time_hm: "15:51".into(),
+    });
+}
+fn scene_user_sound(s: &mut State) {
+    s.tab = Tab::Settings;
+    sounds::add(
+        &mut s.settings,
+        samt_core::UserSoundEntry {
+            id: "user-scene".into(),
+            display_name: "أذان المسجد الحرام".into(),
+            file_path: "/nonexistent".into(),
+            extra: Default::default(),
+        },
+    );
 }
 fn scene_adhkar(s: &mut State) {
     s.tab = Tab::Adhkar;
@@ -2084,6 +2343,9 @@ fn main() {
         ("settings", scene_settings),
         ("overlay", scene_overlay),
         ("overlay_omarchy", scene_overlay_omarchy),
+        ("final_minutes", scene_final_minutes),
+        ("adhan_now", scene_adhan_now),
+        ("user_sound", scene_user_sound),
     ];
 
     #[cfg(feature = "omarchy")]
@@ -2166,6 +2428,18 @@ fn main() {
         )
     };
     controller.attach_tray(tray_handle);
+
+    {
+        let app_open = app_handle.clone();
+        controller.set_adhkar_opener(Arc::new(move |kind| {
+            app_open.open();
+            app_open.update(move |s, _tx| {
+                s.tab = Tab::Adhkar;
+                s.adhkar.open_collection(kind);
+            });
+            app_open.focus();
+        }));
+    }
 
     // Local Unix IPC server for single-instance activation and Omarchy bar widget.
     let _ipc_server = {

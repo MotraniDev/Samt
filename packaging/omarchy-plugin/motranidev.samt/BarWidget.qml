@@ -25,6 +25,19 @@ BarWidget {
   property string nextPrayerTime: ""
   property double nextPrayerEpochMs: 0
   property string countdownText: ""
+  property string prevPrayerName: ""
+  property string prevPrayerTime: ""
+  property double prevPrayerEpochMs: 0
+  property double nowMs: Date.now()
+  property string alertKind: ""
+  property string alertPrayerName: ""
+  property string alertTime: ""
+  readonly property bool adhanNow: alertActive && alertKind === "PrayerStart"
+  // 0..1 from the previous prayer to the next, or -1 when unknown.
+  readonly property real progress: (prevPrayerEpochMs > 0 && nextPrayerEpochMs > prevPrayerEpochMs)
+    ? Math.max(0, Math.min(1, (nowMs - prevPrayerEpochMs) / (nextPrayerEpochMs - prevPrayerEpochMs)))
+    : -1
+  readonly property bool finalStretch: nextPrayerEpochMs - nowMs > 0 && nextPrayerEpochMs - nowMs <= 600000
   property string qiblaBearing: ""
   property string qiblaOctant: ""
   property var prayers: []
@@ -152,6 +165,16 @@ BarWidget {
     )
     nextPrayerTime = ensureLatinDigits(data.next_prayer_time_hm || "")
     nextPrayerEpochMs = Number(data.next_prayer_epoch_ms || 0)
+    prevPrayerName = ensureLatinDigits(
+      isAr ? (data.prev_prayer_name_ar || "") : (data.prev_prayer_name_en || "")
+    )
+    prevPrayerTime = ensureLatinDigits(data.prev_prayer_time_hm || "")
+    prevPrayerEpochMs = Number(data.prev_prayer_epoch_ms || 0)
+    var alert = alertActive ? data.active_alert : null
+    alertKind = alert ? String(alert.kind || "") : ""
+    alertPrayerName = alert ? ensureLatinDigits(isAr ? alert.prayer_name_ar : alert.prayer_name_en) : ""
+    alertTime = alert ? ensureLatinDigits(alert.time_hm || "") : ""
+    nowMs = Date.now()
     countdownText = ensureLatinDigits(data.countdown_hms || "")
     qiblaBearing = ensureLatinDigits(data.qibla_bearing_deg !== undefined ? String(data.qibla_bearing_deg) : "")
     qiblaOctant = ensureLatinDigits(data.qibla_octant || "")
@@ -178,7 +201,8 @@ BarWidget {
 
   Timer {
     id: pollTimer
-    interval: 15000
+    // Quicker while someone is looking or an alert may end at any moment.
+    interval: (root.popupOpen || root.alertActive) ? 2000 : 15000
     repeat: true
     running: true
     onTriggered: root.refresh()
@@ -190,7 +214,8 @@ BarWidget {
     repeat: true
     running: root.nextPrayerEpochMs > 0
     onTriggered: {
-      var diff = root.nextPrayerEpochMs - Date.now()
+      root.nowMs = Date.now()
+      var diff = root.nextPrayerEpochMs - root.nowMs
       if (diff <= 0) {
         root.countdownText = "00:00:00"
         root.refresh()
@@ -254,72 +279,37 @@ BarWidget {
       width: parent.width
       spacing: Style.space(8)
 
-      // Top-center dominant countdown hero (signature: next prayer + clear Latin digits first).
-      Rectangle {
-        visible: root.countdownText.length > 0 && root.nextPrayerName.length > 0
+      // Signature element: the countdown to the next Adhan, or "Adhan now".
+      CountdownHero {
+        visible: root.adhanNow || (root.countdownText.length > 0 && root.nextPrayerName.length > 0)
         width: parent.width
-        implicitHeight: heroCol.implicitHeight + Style.space(16)
-        radius: Style.cornerRadius
-        color: Style.normalFill
-        border.width: 1
-        border.color: Commons.Color.popups.border
-
-        Column {
-          id: heroCol
-          anchors.centerIn: parent
-          width: parent.width - Style.space(16)
-          spacing: Style.space(2)
-
-          Text {
-            textFormat: Text.PlainText
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            elide: Text.ElideRight
-            text: root.nextPrayerName +
-              (root.nextPrayerTime.length > 0 ? ("  ·  \u2066" + root.nextPrayerTime + "\u2069") : "") +
-              (root.muted ? ("  ·  " + strings.t("status.muted")) : "")
-            color: Commons.Color.popups.text
-            font.family: Style.font.family
-            font.pixelSize: Style.font.subtitle
-            font.bold: true
-          }
-
-          Text {
-            textFormat: Text.PlainText
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            text: "\u2066" + root.countdownText + "\u2069"
-            color: Commons.Color.accent
-            font.family: Style.font.family
-            font.pixelSize: Style.font.displayLarge
-            font.bold: true
-            font.letterSpacing: 1.5
-          }
-
-          Text {
-            textFormat: Text.PlainText
-            visible: root.locationName.length > 0 || root.gregorianDate.length > 0
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            elide: Text.ElideRight
-            text: {
-              var parts = []
-              if (root.locationName.length > 0) parts.push(root.locationName)
-              if (root.hijriLabel.length > 0) parts.push(root.hijriLabel)
-              if (root.gregorianDate.length > 0) parts.push(root.gregorianDate)
-              return parts.join("  ·  ")
-            }
-            color: Commons.Color.popups.text
-            opacity: 0.72
-            font.family: Style.font.family
-            font.pixelSize: Style.font.caption
-          }
+        language: root.uiLanguage
+        prayerName: root.nextPrayerName
+        prayerTime: root.nextPrayerTime
+        previousName: root.prevPrayerName
+        previousTime: root.prevPrayerTime
+        countdownText: root.countdownText
+        progress: root.progress
+        urgent: root.finalStretch
+        animate: root.popupOpen
+        adhanNow: root.adhanNow
+        alertName: root.alertPrayerName
+        alertTime: root.alertTime
+        muted: root.muted
+        mutedLabel: strings.t("status.muted")
+        detail: {
+          var parts = []
+          if (root.locationName.length > 0) parts.push(root.locationName)
+          if (root.hijriLabel.length > 0) parts.push(root.hijriLabel)
+          if (root.gregorianDate.length > 0) parts.push(root.gregorianDate)
+          return parts.join("  ·  ")
         }
+        onStopRequested: root.runAction(["dismiss-alert"])
       }
 
       // Compact fallback header when offline / before first status snapshot arrives.
       Column {
-        visible: !(root.countdownText.length > 0 && root.nextPrayerName.length > 0)
+        visible: !(root.adhanNow || (root.countdownText.length > 0 && root.nextPrayerName.length > 0))
         width: parent.width
         spacing: Style.space(2)
 
@@ -442,7 +432,7 @@ BarWidget {
         }
 
         Button {
-          visible: root.alertActive
+          visible: root.alertActive && !root.adhanNow
           text: strings.t("action.dismiss")
           onClicked: root.runAction(["dismiss-alert"])
         }

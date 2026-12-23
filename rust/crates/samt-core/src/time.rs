@@ -55,6 +55,48 @@ impl PrayerTimeline {
         Self::get_next(today, now).or_else(|| Self::get_next(tomorrow, now))
     }
 
+    /// The last notifiable prayer at or before `now`, reaching back to yesterday
+    /// between midnight and Fajr.
+    pub fn get_previous_with_yesterday(
+        yesterday: &PrayerSchedule,
+        today: &PrayerSchedule,
+        now: DateTime<FixedOffset>,
+    ) -> Option<(PrayerEvent, DateTime<FixedOffset>)> {
+        let latest = |schedule: &PrayerSchedule| {
+            let is_friday = schedule.date.weekday() == Weekday::Fri;
+            let has_jumuah = schedule.times.contains_key(&PrayerEvent::Jumuah);
+            PrayerEvent::NOTIFIABLE_PRAYERS
+                .into_iter()
+                .filter(|&key| match key {
+                    PrayerEvent::Jumuah => is_friday,
+                    PrayerEvent::Dhuhr => !(is_friday && has_jumuah),
+                    _ => true,
+                })
+                .filter_map(|key| schedule.times.get(&key).map(|&time| (key, time)))
+                .filter(|&(_, time)| time <= now)
+                .max_by_key(|&(_, time)| time)
+        };
+        latest(today).or_else(|| latest(yesterday))
+    }
+
+    /// How far `now` is from `from` to `to`, between 0 and 1.
+    pub fn elapsed_fraction(
+        from: DateTime<FixedOffset>,
+        to: DateTime<FixedOffset>,
+        now: DateTime<FixedOffset>,
+    ) -> f32 {
+        let total = (to - from).num_milliseconds();
+        if total <= 0 {
+            return 1.0;
+        }
+        ((now - from).num_milliseconds() as f32 / total as f32).clamp(0.0, 1.0)
+    }
+
+    /// The last ten minutes before the next Adhan.
+    pub fn is_final_stretch(remaining: TimeDelta) -> bool {
+        remaining > TimeDelta::zero() && remaining <= TimeDelta::minutes(10)
+    }
+
     pub fn format_countdown(remaining: TimeDelta) -> String {
         LatinDigits::duration(remaining)
     }

@@ -39,6 +39,7 @@ package() {
   install -m644 "${root}/packaging/omarchy-plugin/motranidev.samt/manifest.json" \
     "${pkgdir}/usr/share/samt/omarchy-plugin/motranidev.samt/"
   install -m644 "${root}/packaging/omarchy-plugin/motranidev.samt/BarWidget.qml" \
+    "${root}/packaging/omarchy-plugin/motranidev.samt/CountdownHero.qml" \
     "${pkgdir}/usr/share/samt/omarchy-plugin/motranidev.samt/"
   install -m644 "${root}/packaging/omarchy-plugin/motranidev.samt/i18n/"*.json \
     "${pkgdir}/usr/share/samt/omarchy-plugin/motranidev.samt/i18n/"

@@ -1,8 +1,9 @@
 use std::fs::File;
 use std::io::BufReader;
 use std::path::PathBuf;
-use std::sync::mpsc::{self, Sender};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::mpsc::{self, RecvTimeoutError, Sender};
 use std::thread;
 use std::time::Duration;
 
@@ -18,8 +19,8 @@ pub enum ToneKind {
 }
 
 enum AudioCmd {
-    PlayFile { path: PathBuf, done: Option<Arc<dyn Fn() + Send + Sync>> },
-    PlayTone { kind: ToneKind, done: Option<Arc<dyn Fn() + Send + Sync>> },
+    Play { playback: u64, source: ResolvedAudio },
+    SetMuted(bool),
     Stop,
 }
 
@@ -119,112 +120,89 @@ pub fn resolve_sound_id(sound_id: &str, settings: &AppSettings) -> ResolvedAudio
     ResolvedAudio::Tone(ToneKind::Soft)
 }
 
+/// Identifies one playback, so callers can ask whether *their* sound is still on.
+pub type PlaybackId = u64;
+
+/// How often the audio thread checks whether the current track has finished.
+const END_POLL: Duration = Duration::from_millis(200);
+
 /// Dedicated audio thread owning `rodio::OutputStream` so playback can be stopped instantly.
 #[derive(Clone)]
 pub struct AudioController {
     tx: Option<Sender<AudioCmd>>,
+    /// Id of the playback in progress, 0 when silent.
+    current: Arc<AtomicU64>,
+    last_id: Arc<AtomicU64>,
 }
 
 impl AudioController {
     pub fn disabled() -> Self {
-        Self { tx: None }
+        Self {
+            tx: None,
+            current: Arc::default(),
+            last_id: Arc::default(),
+        }
     }
 
     pub fn start() -> Self {
         let (tx, rx) = mpsc::channel::<AudioCmd>();
+        let current = Arc::new(AtomicU64::new(0));
+        let current_thread = current.clone();
 
         let spawned = thread::Builder::new()
             .name("samt-audio".into())
             .spawn(move || {
                 // Lazily open OutputStream so startup stays instant and headless hosts don't fail.
-                let mut stream_opt: Option<(OutputStream, rodio::OutputStreamHandle)> = None;
-                let mut current_sink: Option<Sink> = None;
+                let mut stream: Option<(OutputStream, rodio::OutputStreamHandle)> = None;
+                let mut playing: Option<(PlaybackId, Sink)> = None;
+                let finished = |playback: PlaybackId| {
+                    let _ = current_thread.compare_exchange(
+                        playback,
+                        0,
+                        Ordering::SeqCst,
+                        Ordering::SeqCst,
+                    );
+                };
 
-                while let Ok(cmd) = rx.recv() {
+                loop {
+                    let cmd = if playing.is_some() {
+                        match rx.recv_timeout(END_POLL) {
+                            Ok(cmd) => cmd,
+                            Err(RecvTimeoutError::Timeout) => {
+                                if playing.as_ref().is_some_and(|(_, sink)| sink.empty())
+                                    && let Some((playback, _)) = playing.take()
+                                {
+                                    finished(playback);
+                                }
+                                continue;
+                            }
+                            Err(RecvTimeoutError::Disconnected) => break,
+                        }
+                    } else {
+                        match rx.recv() {
+                            Ok(cmd) => cmd,
+                            Err(_) => break,
+                        }
+                    };
+
                     match cmd {
                         AudioCmd::Stop => {
-                            if let Some(sink) = current_sink.take() {
+                            if let Some((_, sink)) = playing.take() {
                                 sink.stop();
                             }
                         }
-                        AudioCmd::PlayFile { path, done } => {
-                            if let Some(sink) = current_sink.take() {
-                                sink.stop();
-                            }
-                            if stream_opt.is_none() {
-                                match OutputStream::try_default() {
-                                    Ok(pair) => stream_opt = Some(pair),
-                                    Err(err) => {
-                                        eprintln!("samt-linux: audio output unavailable ({err})");
-                                        if let Some(cb) = done {
-                                            cb();
-                                        }
-                                        continue;
-                                    }
-                                }
-                            }
-                            let Some((_, handle)) = stream_opt.as_ref() else {
-                                continue;
-                            };
-                            let file = match File::open(&path) {
-                                Ok(f) => f,
-                                Err(err) => {
-                                    eprintln!("samt-linux: failed to open audio {} ({err})", path.display());
-                                    if let Some(cb) = done {
-                                        cb();
-                                    }
-                                    continue;
-                                }
-                            };
-                            let source = match Decoder::new(BufReader::new(file)) {
-                                Ok(s) => s,
-                                Err(err) => {
-                                    eprintln!("samt-linux: failed to decode audio {} ({err})", path.display());
-                                    if let Some(cb) = done {
-                                        cb();
-                                    }
-                                    continue;
-                                }
-                            };
-                            match Sink::try_new(handle) {
-                                Ok(sink) => {
-                                    eprintln!("samt-linux: playing audio {}", path.display());
-                                    sink.append(source);
-                                    current_sink = Some(sink);
-                                }
-                                Err(err) => {
-                                    eprintln!("samt-linux: sink error ({err})");
-                                }
-                            }
-                            if let Some(cb) = done {
-                                cb();
+                        AudioCmd::SetMuted(muted) => {
+                            if let Some((_, sink)) = &playing {
+                                sink.set_volume(if muted { 0.0 } else { 1.0 });
                             }
                         }
-                        AudioCmd::PlayTone { kind, done } => {
-                            if let Some(sink) = current_sink.take() {
+                        AudioCmd::Play { playback, source } => {
+                            if let Some((_, sink)) = playing.take() {
                                 sink.stop();
                             }
-                            if stream_opt.is_none() {
-                                match OutputStream::try_default() {
-                                    Ok(pair) => stream_opt = Some(pair),
-                                    Err(err) => {
-                                        eprintln!("samt-linux: audio output unavailable ({err})");
-                                        if let Some(cb) = done {
-                                            cb();
-                                        }
-                                        continue;
-                                    }
-                                }
-                            }
-                            let Some((_, handle)) = stream_opt.as_ref() else {
-                                continue;
-                            };
-                            if let Ok(sink) = Sink::try_new(handle) {
-                                append_tone(&sink, kind);
-                                current_sink = Some(sink);
-                            }
-                            if let Some(cb) = done {
-                                cb();
+                            match open_sink(&mut stream, source) {
+                                Some(sink) => playing = Some((playback, sink)),
+                                None => finished(playback),
                             }
                         }
                     }
@@ -234,29 +212,96 @@ impl AudioController {
         if spawned.is_err() {
             return Self::disabled();
         }
-        Self { tx: Some(tx) }
+        Self {
+            tx: Some(tx),
+            current,
+            last_id: Arc::default(),
+        }
     }
 
-    pub fn play_sound_id(&self, sound_id: &str, settings: &AppSettings) {
-        let Some(tx) = &self.tx else { return };
+    /// Start a sound, replacing any other. `None` when nothing will play.
+    pub fn play_sound_id(&self, sound_id: &str, settings: &AppSettings) -> Option<PlaybackId> {
+        let tx = self.tx.as_ref()?;
         match resolve_sound_id(sound_id, settings) {
             ResolvedAudio::Silent => {
-                let _ = tx.send(AudioCmd::Stop);
+                self.stop();
+                None
             }
-            ResolvedAudio::File(path) => {
-                let _ = tx.send(AudioCmd::PlayFile { path, done: None });
+            source => {
+                let playback = self.last_id.fetch_add(1, Ordering::SeqCst) + 1;
+                self.current.store(playback, Ordering::SeqCst);
+                tx.send(AudioCmd::Play { playback, source }).ok()?;
+                Some(playback)
             }
-            ResolvedAudio::Tone(kind) => {
-                let _ = tx.send(AudioCmd::PlayTone { kind, done: None });
-            }
+        }
+    }
+
+    pub fn is_playing(&self, playback: PlaybackId) -> bool {
+        self.current.load(Ordering::SeqCst) == playback
+    }
+
+    /// Silence or restore the current sound without changing how long it lasts.
+    pub fn set_muted(&self, muted: bool) {
+        if let Some(tx) = &self.tx {
+            let _ = tx.send(AudioCmd::SetMuted(muted));
+        }
+    }
+
+    /// Stop `playback` only; a sound that has since replaced it keeps going.
+    pub fn stop_playback(&self, playback: PlaybackId) {
+        if self.is_playing(playback) {
+            self.stop();
         }
     }
 
     pub fn stop(&self) {
+        self.current.store(0, Ordering::SeqCst);
         if let Some(tx) = &self.tx {
             let _ = tx.send(AudioCmd::Stop);
         }
     }
+}
+
+fn open_sink(
+    stream: &mut Option<(OutputStream, rodio::OutputStreamHandle)>,
+    source: ResolvedAudio,
+) -> Option<Sink> {
+    if stream.is_none() {
+        match OutputStream::try_default() {
+            Ok(pair) => *stream = Some(pair),
+            Err(err) => {
+                eprintln!("samt-linux: audio output unavailable ({err})");
+                return None;
+            }
+        }
+    }
+    let (_, handle) = stream.as_ref()?;
+    let sink = match Sink::try_new(handle) {
+        Ok(sink) => sink,
+        Err(err) => {
+            eprintln!("samt-linux: sink error ({err})");
+            return None;
+        }
+    };
+    match source {
+        ResolvedAudio::Silent => return None,
+        ResolvedAudio::Tone(kind) => append_tone(&sink, kind),
+        ResolvedAudio::File(path) => {
+            let file = File::open(&path)
+                .inspect_err(|err| {
+                    eprintln!("samt-linux: failed to open audio {} ({err})", path.display());
+                })
+                .ok()?;
+            let decoder = Decoder::new(BufReader::new(file))
+                .inspect_err(|err| {
+                    eprintln!("samt-linux: failed to decode audio {} ({err})", path.display());
+                })
+                .ok()?;
+            eprintln!("samt-linux: playing audio {}", path.display());
+            sink.append(decoder);
+        }
+    }
+    Some(sink)
 }
 
 fn append_tone(sink: &Sink, kind: ToneKind) {
@@ -298,6 +343,33 @@ fn append_tone(sink: &Sink, kind: ToneKind) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::time::Instant;
+
+    #[test]
+    fn playback_reports_its_real_end() {
+        if OutputStream::try_default().is_err() {
+            eprintln!("skipped: no audio output on this host");
+            return;
+        }
+        let audio = AudioController::start();
+        let settings = samt_core::SettingsJson::create_default();
+        let started = Instant::now();
+        let playback = audio
+            .play_sound_id(BuiltInSoundIds::SOFT_TONE, &settings)
+            .expect("tone plays");
+        audio.set_muted(true);
+        assert!(audio.is_playing(playback));
+
+        while audio.is_playing(playback) && started.elapsed() < Duration::from_secs(10) {
+            thread::sleep(Duration::from_millis(20));
+        }
+
+        assert!(!audio.is_playing(playback), "end was never reported");
+        assert!(
+            started.elapsed() >= Duration::from_millis(400),
+            "muting must not cut the 450 ms tone short"
+        );
+    }
 
     #[test]
     fn decodes_all_builtin_mp3_files() {

@@ -104,5 +104,14 @@
   "updates.available": "Actualización disponible",
   "updates.failed": "Error al comprobar",
   "updates.package_hint": "En Linux, actualiza mediante pacman / PKGBUILD.",
-  "updates.dismiss": "Cerrar"
+  "updates.dismiss": "Cerrar",
+  "hero.time_until": "Falta para el adhan de {prayer}",
+  "hero.adhan_now": "Adhan ahora",
+  "action.stop_adhan": "Detener Adhan",
+  "settings.sound_yours": "Tus archivos",
+  "settings.sound_add": "Añadir archivo…",
+  "settings.sound_formats": "MP3 o WAV. SAMT guarda su propia copia.",
+  "settings.sound_unsupported": "No se pudo reproducir el archivo. Elige un MP3 o WAV.",
+  "settings.sound_failed": "No se pudo añadir el archivo.",
+  "adhkar.mark_done": "Marcar hecho"
 }

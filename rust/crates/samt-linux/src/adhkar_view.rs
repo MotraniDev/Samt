@@ -1,13 +1,18 @@
 use rune::{Align, El, TextStyle, col, row, text};
 use samt_core::{
-    AdhkarAutoAdvance, AdhkarBasmala, AdhkarCatalog, AdhkarCollectionKind, AdhkarLibraryGroup,
-    AdhkarReadingSession,
+    AdhkarAutoAdvance, AdhkarBasmala, AdhkarCatalog, AdhkarCollectionKind, AdhkarItem,
+    AdhkarLibraryGroup, AdhkarReadingSession,
 };
 
 use crate::i18n;
 use crate::rtl::{align_start, ensure_latin_digits, logical_row};
 use crate::theme::{DISPLAY_FAMILY, NASKH_FAMILY, NUMERIC_FAMILY, Palette, UI_FAMILY};
 use crate::{State, pill_button};
+
+/// Dots per row in the reader's item path.
+const DOTS_PER_ROW: usize = 15;
+/// Brief hold so the completed count is visible before moving on.
+const AUTO_ADVANCE_DELAY: std::time::Duration = std::time::Duration::from_millis(400);
 
 #[derive(Clone, Debug, Default)]
 pub struct AdhkarUiState {
@@ -241,7 +246,67 @@ fn reader_view(s: &State, kind: AdhkarCollectionKind, p: Palette) -> El {
     // while Amiri-Regular.ttf gives proper adv=1279 and crisp Quranic pause marks.
     let use_quran_font = AdhkarBasmala::shows_basmala(item) || body_text.contains('\u{06DD}');
 
+    // Numbered path: jump to any item, ticks mark the finished ones.
+    let dots: Vec<El> = coll
+        .items
+        .iter()
+        .enumerate()
+        .map(|(i, entry)| {
+            let done = s.adhkar.session.is_item_complete(entry);
+            let current = i == idx;
+            let (fill, ink) = if current {
+                (p.gold, p.bg_top)
+            } else if done {
+                (p.gold.alpha(0.4), p.ivory)
+            } else {
+                (p.surface_active, p.ivory_muted)
+            };
+            row()
+                .key(format!("adhkar/dot/{i}"))
+                .role("button")
+                .label((i + 1).to_string())
+                .focusable(true)
+                .size(22.0, 22.0)
+                .radius(11.0)
+                .center()
+                .fill(fill)
+                .on_press(move |st: &mut State| st.adhkar.active_index = i)
+                .child(
+                    text(if done { "✓".to_string() } else { (i + 1).to_string() })
+                        .font(TextStyle::new(11.0, 600.0).family(NUMERIC_FAMILY).lh(14.0))
+                        .color(ink),
+                )
+        })
+        .collect();
+    let mut path = col().w_full().items_center().gap(4.0);
+    for chunk in dots.chunks(DOTS_PER_ROW) {
+        path = path.child(logical_row(dir, chunk.to_vec()).gap(4.0));
+    }
+
+    let completed = s.adhkar.session.completed_item_count();
+    let progress = logical_row(
+        dir,
+        [
+            align_start(col().grow(1.0).radius(999.0).fill(p.hairline), dir).child(
+                row()
+                    .w_frac(s.adhkar.session.item_progress() as f32)
+                    .h(6.0)
+                    .radius(999.0)
+                    .fill(p.gold),
+            ),
+            text(format!("{completed}/{total}"))
+                .font(TextStyle::new(12.0, 600.0).family(NUMERIC_FAMILY).lh(16.0))
+                .color(p.ivory_muted),
+        ],
+    )
+    .w_full()
+    .items_center()
+    .gap(10.0);
+
+    let item_for_card = item.clone();
     let mut body_card = col()
+        .key("adhkar/card")
+        .on_press(move |st: &mut State| count_once(st, &item_for_card, idx, total))
         .w_full()
         .min_w(0.0)
         .items_center()
@@ -360,18 +425,24 @@ fn reader_view(s: &State, kind: AdhkarCollectionKind, p: Palette) -> El {
         p.surface_active
     })
     .border(1.5, p.gold.alpha(if is_complete { 0.85 } else { 0.5 }))
-    .on_press(move |st: &mut State| {
-        let new_count = st.adhkar.session.increment(&item_for_tap);
-        let done = new_count >= AdhkarReadingSession::get_target(&item_for_tap);
-        if AdhkarAutoAdvance::should_advance(
-            st.settings.adhkar_auto_advance_enabled,
-            done,
-            idx,
-            total,
-        ) {
-            st.adhkar.active_index = idx + 1;
-        }
-    });
+    .on_press(move |st: &mut State| count_once(st, &item_for_tap, idx, total));
+
+    let item_for_done = item.clone();
+    let mark_done = logical_row(
+        dir,
+        [pill_button(
+            "adhkar/mark_done",
+            i18n::t(lang, "adhkar.mark_done"),
+            false,
+            p,
+            move |st: &mut State| {
+                st.adhkar.session.mark_complete(&item_for_done);
+                advance_if_done(st, &item_for_done, idx, total);
+            },
+        )],
+    )
+    .w_full()
+    .justify_center();
 
     let nav_row = logical_row(
         dir,
@@ -430,8 +501,11 @@ fn reader_view(s: &State, kind: AdhkarCollectionKind, p: Palette) -> El {
         .gap(10.0)
         .child(top_bar)
         .child(title_row)
+        .child(path)
+        .child(progress)
         .child(body_card)
         .child(count_btn)
+        .child(mark_done)
         .child(nav_row)
         .child(
             text(i18n::t(lang, "adhkar.disclaimer"))
@@ -443,4 +517,43 @@ fn reader_view(s: &State, kind: AdhkarCollectionKind, p: Palette) -> El {
         );
 
     col().w_full().items_center().padding(2.0).child(inner)
+}
+
+/// One tap on the card or the counter.
+fn count_once(st: &mut State, item: &AdhkarItem, idx: usize, total: usize) {
+    if st.adhkar.session.is_item_complete(item) {
+        return;
+    }
+    st.adhkar.session.increment(item);
+    advance_if_done(st, item, idx, total);
+}
+
+fn advance_if_done(st: &mut State, item: &AdhkarItem, idx: usize, total: usize) {
+    let done = st.adhkar.session.is_item_complete(item);
+    if !AdhkarAutoAdvance::should_advance(
+        st.settings.adhkar_auto_advance_enabled,
+        done,
+        idx,
+        total,
+    ) {
+        return;
+    }
+    let Some(app) = st.app_handle.clone() else {
+        st.adhkar.active_index = idx + 1;
+        return;
+    };
+    let collection = st.adhkar.active_collection;
+    let item = item.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(AUTO_ADVANCE_DELAY);
+        app.update(move |st, _tx| {
+            // Skip if the reader moved or was reset in the meantime.
+            if st.adhkar.active_collection == collection
+                && st.adhkar.active_index == idx
+                && st.adhkar.session.is_item_complete(&item)
+            {
+                st.adhkar.active_index = idx + 1;
+            }
+        });
+    });
 }

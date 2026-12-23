@@ -104,5 +104,14 @@
   "updates.available": "Mise à jour disponible",
   "updates.failed": "Échec de la vérification",
   "updates.package_hint": "Sur Linux, mettez à jour via pacman / PKGBUILD.",
-  "updates.dismiss": "Fermer"
+  "updates.dismiss": "Fermer",
+  "hero.time_until": "Adhan de {prayer} dans",
+  "hero.adhan_now": "C'est l'heure de l'adhan",
+  "action.stop_adhan": "Arrêter l'Adhan",
+  "settings.sound_yours": "Vos fichiers",
+  "settings.sound_add": "Ajouter un fichier…",
+  "settings.sound_formats": "MP3 ou WAV. SAMT en garde une copie.",
+  "settings.sound_unsupported": "Impossible de lire ce fichier. Choisissez un MP3 ou un WAV.",
+  "settings.sound_failed": "Impossible d'ajouter le fichier.",
+  "adhkar.mark_done": "Terminer"
 }

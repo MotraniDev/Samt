@@ -177,5 +177,14 @@
   "updates.available": "Update available",
   "updates.failed": "Update check failed",
   "updates.package_hint": "On Linux, update via your package manager (pacman / PKGBUILD).",
-  "updates.dismiss": "Dismiss"
+  "updates.dismiss": "Dismiss",
+  "hero.time_until": "Time until {prayer} Adhan",
+  "hero.adhan_now": "Adhan now",
+  "action.stop_adhan": "Stop Adhan",
+  "settings.sound_yours": "Your files",
+  "settings.sound_add": "Add file…",
+  "settings.sound_formats": "MP3 or WAV. SAMT keeps its own copy.",
+  "settings.sound_unsupported": "That file could not be played. Choose an MP3 or WAV.",
+  "settings.sound_failed": "Could not add the file.",
+  "adhkar.mark_done": "Mark done"
 }

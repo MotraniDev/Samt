@@ -177,5 +177,14 @@
   "updates.available": "يتوفر إصدار جديد",
   "updates.failed": "تعذر التحقق من التحديثات",
   "updates.package_hint": "على Linux حدّث عبر مدير الحزم (pacman / PKGBUILD).",
-  "updates.dismiss": "إخفاء"
+  "updates.dismiss": "إخفاء",
+  "hero.time_until": "متبقي على أذان {prayer}",
+  "hero.adhan_now": "الأذان الآن",
+  "action.stop_adhan": "إيقاف الأذان",
+  "settings.sound_yours": "ملفاتك",
+  "settings.sound_add": "إضافة ملف…",
+  "settings.sound_formats": "‏MP3 أو WAV. يحتفظ سَمت بنسخة خاصة به.",
+  "settings.sound_unsupported": "تعذر تشغيل هذا الملف. اختر ملف MP3 أو WAV.",
+  "settings.sound_failed": "تعذرت إضافة الملف.",
+  "adhkar.mark_done": "تم"
 }
