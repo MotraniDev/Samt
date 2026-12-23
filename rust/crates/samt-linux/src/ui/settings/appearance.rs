@@ -8,44 +8,14 @@ use crate::ui::widgets::{pill_button, section_card};
 
 use super::opacity::opacity_row;
 
-/// Key, label, package and the `theme` value each button stores.
-const THEMES: [(&str, &str, ThemePackage, &str); 6] = [
-    (
-        "theme/night",
-        "settings.theme_night",
-        ThemePackage::NightMosque,
-        "night_mosque",
-    ),
-    (
-        "theme/light",
-        "settings.theme_light",
-        ThemePackage::Light,
-        "light",
-    ),
-    (
-        "theme/ramadan",
-        "settings.theme_ramadan",
-        ThemePackage::Ramadan,
-        "ramadan",
-    ),
-    (
-        "theme/algeria",
-        "settings.theme_algeria",
-        ThemePackage::Algeria,
-        "algeria",
-    ),
-    (
-        "theme/morocco",
-        "settings.theme_morocco",
-        ThemePackage::Morocco,
-        "morocco",
-    ),
-    (
-        "theme/omarchy",
-        "settings.theme_omarchy",
-        ThemePackage::SystemOmarchy,
-        "omarchy",
-    ),
+/// Key, package and the `theme` value each button stores.
+const THEMES: [(&str, ThemePackage, &str); 6] = [
+    ("theme/night", ThemePackage::NightMosque, "night_mosque"),
+    ("theme/light", ThemePackage::Light, "light"),
+    ("theme/ramadan", ThemePackage::Ramadan, "ramadan"),
+    ("theme/algeria", ThemePackage::Algeria, "algeria"),
+    ("theme/morocco", ThemePackage::Morocco, "morocco"),
+    ("theme/omarchy", ThemePackage::SystemOmarchy, "omarchy"),
 ];
 /// Three buttons fit one line at the narrowest window, in every language.
 const THEMES_PER_ROW: usize = 3;
@@ -56,10 +26,10 @@ fn theme_picker(s: &State, p: Palette) -> El {
     let lang = s.lang();
     let mut rows = align_start(col().w_full().gap(6.0), dir);
     for chunk in THEMES.chunks(THEMES_PER_ROW) {
-        let buttons = chunk.iter().map(|&(key, label, package, value)| {
+        let buttons = chunk.iter().map(|&(key, package, value)| {
             pill_button(
                 key,
-                i18n::t(lang, label),
+                i18n::t(lang, package.label_key()),
                 s.package == package,
                 p,
                 move |s: &mut State| s.mutate_settings(|cfg| cfg.theme = value.into()),

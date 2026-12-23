@@ -1,6 +1,8 @@
 use std::path::PathBuf;
 
 use rune::color::hex;
+#[cfg(any(test, feature = "omarchy"))]
+use rune::color::{srgb_decode, srgb_encode};
 use rune::{Color, Family};
 
 // Bundled OFL Arabic fonts (reused from src/Samt.App/Assets/Fonts — zero duplication).
@@ -75,6 +77,18 @@ impl ThemePackage {
         }
     }
 
+    /// The i18n key of the package's name.
+    pub fn label_key(self) -> &'static str {
+        match self {
+            Self::NightMosque => "settings.theme_night",
+            Self::Light => "settings.theme_light",
+            Self::Ramadan => "settings.theme_ramadan",
+            Self::Algeria => "settings.theme_algeria",
+            Self::Morocco => "settings.theme_morocco",
+            Self::SystemOmarchy => "settings.theme_omarchy",
+        }
+    }
+
     /// The package's own colours. The desktop theme has none of its own, so
     /// Night Mosque stands in for it.
     fn fixed_palette(self) -> Palette {
@@ -117,7 +131,6 @@ pub struct Palette {
     pub passed_time: Color,
     /// The quietest line of the hero.
     pub faint: Color,
-    pub label: &'static str,
 }
 
 fn c(s: &str) -> Color {
@@ -160,7 +173,6 @@ pub fn night_mosque_palette() -> Palette {
         passed_name: c("#F4EFE4").alpha(0.62),
         passed_time: c("#C4A35A").alpha(0.55),
         faint: c("#C9C2B3").alpha(0.85),
-        label: "Night Mosque",
     }
 }
 
@@ -198,13 +210,11 @@ pub fn light_palette() -> Palette {
         passed_name: muted,
         passed_time: muted,
         faint: muted,
-        label: "Light",
     }
 }
 
 /// What differs between the dark regional packages.
 struct DarkTones {
-    label: &'static str,
     bg_top: &'static str,
     background: &'static str,
     hero_mid: &'static str,
@@ -253,13 +263,11 @@ fn dark_palette(t: DarkTones) -> Palette {
         passed_name: ivory.alpha(t.passed_name_alpha),
         passed_time: gold.alpha(t.passed_time_alpha),
         faint: muted.alpha(t.faint_alpha),
-        label: t.label,
     }
 }
 
 pub fn ramadan_palette() -> Palette {
     dark_palette(DarkTones {
-        label: "Ramadan",
         bg_top: "#150C1D",
         background: "#1A0F24",
         hero_mid: "#32223A",
@@ -282,7 +290,6 @@ pub fn ramadan_palette() -> Palette {
 
 pub fn algeria_palette() -> Palette {
     dark_palette(DarkTones {
-        label: "Algeria",
         bg_top: "#071810",
         background: "#0A1F14",
         hero_mid: "#0A4427",
@@ -306,7 +313,6 @@ pub fn algeria_palette() -> Palette {
 
 pub fn morocco_palette() -> Palette {
     dark_palette(DarkTones {
-        label: "Morocco",
         bg_top: "#140707",
         background: "#1A0A0A",
         hero_mid: "#591C09",
@@ -329,10 +335,13 @@ pub fn morocco_palette() -> Palette {
 
 #[cfg(feature = "omarchy")]
 pub fn omarchy_palette(t: &omarchy_rune::Theme) -> Palette {
-    let bg = t.bg();
-    let fg = t.fg();
-    let accent = t.accent();
-    Palette {
+    desktop_palette(t.bg(), t.fg(), t.accent(), t.dim(), t.urgent())
+}
+
+/// The desktop theme's own colours as a palette.
+#[cfg(feature = "omarchy")]
+fn desktop_palette(bg: Color, fg: Color, accent: Color, dim: Color, danger: Color) -> Palette {
+    let mut palette = Palette {
         bg_top: bg,
         bg_bottom: bg,
         hero_top: bg.mix(accent, 0.18).alpha(1.0),
@@ -343,20 +352,91 @@ pub fn omarchy_palette(t: &omarchy_rune::Theme) -> Palette {
         gold: accent,
         gold_soft: accent,
         ivory: fg,
-        ivory_muted: t.dim(),
+        ivory_muted: dim,
         hairline: fg.alpha(0.14),
         active_border: accent,
         badge_bg: accent.alpha(0.18),
         badge_fg: accent,
-        danger: t.urgent(),
+        danger,
         on_danger: fg,
         urgent: c("#F29E4C"),
         urgent_dim: 0.6,
         passed_name: fg.alpha(0.62),
         passed_time: accent.alpha(0.55),
-        faint: t.dim().alpha(0.85),
-        label: "System (Omarchy)",
+        faint: dim.alpha(0.85),
+    };
+    // Dark desktops are drawn with their colours as they are.
+    if bg.luminance() > fg.luminance() {
+        readable_on_light(&mut palette);
     }
+    palette
+}
+
+/// Light desktop themes often have a very pale dim colour, and the orange of the
+/// final ten minutes was chosen for dark ones. Darkens the muted texts and that
+/// countdown where they are under 4.5:1 and leaves the rest alone.
+#[cfg(feature = "omarchy")]
+fn readable_on_light(p: &mut Palette) {
+    let hero = [p.hero_top, p.hero_mid, p.hero_bottom];
+    let inner = over(p.bg_top.alpha(0.45), p.surface);
+    let field = over(p.bg_top.alpha(0.65), p.surface);
+    // The overlay and pop-up cards over the worst desktop behind them.
+    let cards = hero.map(|h| over(h.alpha(0.95), Color::BLACK));
+    let mut panels = vec![p.bg_top, p.surface, p.surface_active, inner, field];
+    panels.extend(hero);
+    panels.extend(cards);
+    panels.push(over(p.badge_bg, p.surface));
+    // Calendar cells also carry the other date at 75%.
+    let cells = [p.surface, p.surface_active, inner];
+    let all =
+        |text: Color, on: &[Color], floor: f32| on.iter().all(|&b| contrast(text, b) >= floor);
+
+    p.ivory_muted = darken_until(p.ivory_muted, |t| {
+        all(t, &panels, 4.5) && all(t.alpha(0.75), &cells, 4.5)
+    });
+    p.faint = darken_until(p.faint, |t| all(t, &hero, 4.5));
+    p.passed_name = darken_until(p.passed_name, |t| all(t, &[p.surface], 4.5));
+    p.passed_time = darken_until(p.passed_time, |t| all(t, &[p.surface], 4.5));
+    // As on the Light theme, the dim beat stays strong enough to read.
+    p.urgent_dim = 0.8;
+    p.urgent = darken_until(p.urgent, |t| {
+        all(t, &hero, 4.5) && all(t.alpha(0.8), &hero, 3.0)
+    });
+}
+
+/// `text` as it is when it passes, else made solid and darkened until it does.
+#[cfg(feature = "omarchy")]
+fn darken_until(text: Color, passes: impl Fn(Color) -> bool) -> Color {
+    if passes(text) {
+        return text;
+    }
+    (0..=20u8)
+        .map(|step| {
+            text.alpha(1.0)
+                .mix(Color::BLACK, f32::from(step) / 20.0)
+                .alpha(1.0)
+        })
+        .find(|&t| passes(t))
+        .unwrap_or(Color::BLACK)
+}
+
+/// `top` over an opaque `bottom`, blended in sRGB as the window draws it.
+#[cfg(any(test, feature = "omarchy"))]
+fn over(top: Color, bottom: Color) -> Color {
+    let mix = |t: f32, b: f32| srgb_decode(srgb_encode(t) * top.a + srgb_encode(b) * (1.0 - top.a));
+    Color {
+        r: mix(top.r, bottom.r),
+        g: mix(top.g, bottom.g),
+        b: mix(top.b, bottom.b),
+        a: 1.0,
+    }
+}
+
+/// WCAG contrast of `text` on an opaque `background`.
+#[cfg(any(test, feature = "omarchy"))]
+fn contrast(text: Color, background: Color) -> f32 {
+    let (a, b) = (over(text, background).luminance(), background.luminance());
+    (a.max(b) + 0.05) / (a.min(b) + 0.05)
 }
 
 #[cfg(feature = "omarchy")]
@@ -395,7 +475,6 @@ pub fn env_reduce_motion() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rune::color::{srgb_decode, srgb_encode};
 
     const FIXED: [ThemePackage; 5] = [
         ThemePackage::NightMosque,
@@ -461,30 +540,13 @@ mod tests {
             ),
         ] {
             let p = package.fixed_palette();
-            assert_eq!(p.gold, c(gold), "{}", p.label);
-            assert_eq!(p.bg_bottom, c(background), "{}", p.label);
-            assert_eq!(p.surface, c(surface), "{}", p.label);
+            assert_eq!(p.gold, c(gold), "{package:?}");
+            assert_eq!(p.bg_bottom, c(background), "{package:?}");
+            assert_eq!(p.surface, c(surface), "{package:?}");
             if let Some(green) = green {
-                assert_eq!(p.hero_bottom, c(green), "{}", p.label);
+                assert_eq!(p.hero_bottom, c(green), "{package:?}");
             }
         }
-    }
-
-    /// `top` over an opaque `bottom`, blended in sRGB as the window draws it.
-    fn over(top: Color, bottom: Color) -> Color {
-        let mix =
-            |t: f32, b: f32| srgb_decode(srgb_encode(t) * top.a + srgb_encode(b) * (1.0 - top.a));
-        Color {
-            r: mix(top.r, bottom.r),
-            g: mix(top.g, bottom.g),
-            b: mix(top.b, bottom.b),
-            a: 1.0,
-        }
-    }
-
-    fn contrast(text: Color, background: Color) -> f32 {
-        let (a, b) = (over(text, background).luminance(), background.luminance());
-        (a.max(b) + 0.05) / (a.min(b) + 0.05)
     }
 
     struct Drawn {
@@ -609,6 +671,85 @@ mod tests {
         ("final ten minutes, dim beat", 2.5),
     ];
 
+    /// (background, foreground, accent, dim, urgent) of installed Omarchy themes.
+    #[cfg(feature = "omarchy")]
+    type Desktop = (
+        &'static str,
+        &'static str,
+        &'static str,
+        &'static str,
+        &'static str,
+    );
+    #[cfg(feature = "omarchy")]
+    const LIGHT_DESKTOPS: [Desktop; 5] = [
+        // catppuccin-latte, flexoki-light, lupine, rose-pine, white
+        ("#eff1f5", "#4c4f69", "#1e66f5", "#9ca0b0", "#d20f39"),
+        ("#fffcf0", "#100f0f", "#205ea6", "#878580", "#d14d41"),
+        ("#fafafa", "#212121", "#3264eb", "#757575", "#c900c4"),
+        ("#faf4ed", "#575279", "#56949f", "#9893a5", "#b4637a"),
+        ("#ffffff", "#000000", "#6e6e6e", "#c0c0c0", "#2a2a2a"),
+    ];
+    #[cfg(feature = "omarchy")]
+    const DARK_DESKTOPS: [Desktop; 2] = [
+        // tokyo-night, gruvbox
+        ("#1a1b26", "#a9b1d6", "#7aa2f7", "#565f89", "#f7768e"),
+        ("#282828", "#d4be98", "#7daea3", "#7c6f64", "#ea6962"),
+    ];
+
+    #[cfg(feature = "omarchy")]
+    #[test]
+    fn a_light_desktop_gets_readable_muted_and_countdown_colours() {
+        let asked = [
+            "muted",
+            "muted on a tint",
+            "other date",
+            "passed name",
+            "passed time",
+            "qibla line",
+            "placeholder",
+            "final ten minutes",
+            "final ten minutes, dim beat",
+        ];
+        let mut low = Vec::new();
+        for (bg, fg, accent, dim, danger) in LIGHT_DESKTOPS {
+            let p = desktop_palette(c(bg), c(fg), c(accent), c(dim), c(danger));
+            for d in drawn(p).iter().filter(|d| asked.contains(&d.what)) {
+                let worst =
+                    d.on.iter()
+                        .map(|b| contrast(d.text, *b))
+                        .fold(f32::MAX, f32::min);
+                if worst < d.floor {
+                    low.push(format!("{bg}: {} {worst:.2} < {}", d.what, d.floor));
+                }
+            }
+        }
+        assert!(low.is_empty(), "\n{}", low.join("\n"));
+    }
+
+    #[cfg(feature = "omarchy")]
+    #[test]
+    fn a_dark_desktop_keeps_its_colours() {
+        for (bg, fg, accent, dim, danger) in DARK_DESKTOPS {
+            let (fg, accent, dim) = (c(fg), c(accent), c(dim));
+            let p = desktop_palette(c(bg), fg, accent, dim, c(danger));
+            assert_eq!(p.ivory_muted, dim);
+            assert_eq!(p.faint, dim.alpha(0.85));
+            assert_eq!(p.passed_name, fg.alpha(0.62));
+            assert_eq!(p.passed_time, accent.alpha(0.55));
+            assert_eq!((p.urgent, p.urgent_dim), (c("#F29E4C"), 0.6));
+        }
+    }
+
+    #[test]
+    fn every_theme_name_is_translated_in_arabic() {
+        for package in FIXED.into_iter().chain([ThemePackage::SystemOmarchy]) {
+            let key = package.label_key();
+            let arabic = crate::i18n::t("ar", key);
+            assert_ne!(arabic, key, "{package:?}");
+            assert_ne!(arabic, crate::i18n::t("en", key), "{package:?}");
+        }
+    }
+
     #[test]
     fn night_mosque_looks_as_it_did() {
         let p = night_mosque_palette();
@@ -635,7 +776,7 @@ mod tests {
                         .map(|b| contrast(d.text, *b))
                         .fold(f32::MAX, f32::min);
                 if worst < floor {
-                    low.push(format!("{}: {} {worst:.2} < {floor}", p.label, d.what));
+                    low.push(format!("{package:?}: {} {worst:.2} < {floor}", d.what));
                 }
             }
         }

@@ -167,6 +167,15 @@ impl State {
         self.sync_palette();
     }
 
+    /// Every change of page goes through here, also when the tray, an Adhkar
+    /// reminder or the bar widget asks: an open setup wizard ends and keeps its
+    /// choices, and the method list closes.
+    pub(crate) fn go_to(&mut self, tab: Tab) {
+        crate::ui::wizard::finish(self);
+        self.loc_form.methods_open = false;
+        self.tab = tab;
+    }
+
     pub(crate) fn snapshot(&self) -> StatusSnapshot {
         build_status_snapshot(
             &self.settings,

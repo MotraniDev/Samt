@@ -89,7 +89,7 @@ pub(crate) fn header_view(s: &State, p: Palette, cx: &Cx<State>) -> El {
     let coords = format!("{:.2}°N, {:.2}°E", loc.latitude, loc.longitude);
     let meta = align_end(col().gap(2.0), dir)
         .child(
-            text(p.label)
+            text(i18n::t(lang, s.package.label_key()))
                 .font(TextStyle::new(11.5, 600.0).family(UI_FAMILY).lh(16.0))
                 .color(p.ivory_muted),
         )
@@ -119,7 +119,7 @@ pub(crate) fn header_view(s: &State, p: Palette, cx: &Cx<State>) -> El {
             i18n::t(lang, label),
             s.tab == tab,
             p,
-            move |s: &mut State| s.tab = tab,
+            move |s: &mut State| s.go_to(tab),
         )
     };
     let mut main_tabs = vec![

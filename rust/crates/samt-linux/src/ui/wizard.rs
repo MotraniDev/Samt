@@ -41,6 +41,7 @@ pub(crate) fn start(s: &mut State) {
 /// choices stay. Does nothing while the wizard is not open.
 pub(crate) fn finish(s: &mut State) {
     if s.wizard_step.take().is_some() {
+        s.loc_form.methods_open = false;
         s.mutate_settings(|cfg| cfg.setup_wizard_completed = true);
     }
 }
@@ -53,8 +54,7 @@ fn go(s: &mut State, step: u8) {
 
 /// Manual entry lives on the Locations page, so the wizard ends there.
 fn enter_manually(s: &mut State) {
-    finish(s);
-    s.tab = Tab::Locations;
+    s.go_to(Tab::Locations);
 }
 
 /// Makes a default city active, adding it back if it was deleted.
@@ -542,6 +542,43 @@ mod tests {
         assert!(!s.loc_form.methods_open);
         finish(&mut s);
         assert_eq!(s.tab, Tab::Settings);
+    }
+
+    #[test]
+    fn going_to_a_page_ends_the_wizard_and_keeps_the_choices() {
+        // The tray, the Adhkar reminder and the bar widget ask for a page.
+        for tab in [Tab::Adhkar, Tab::Calendar] {
+            let mut s = headless();
+            start(&mut s);
+            s.settings.adhkar_reminders_enabled = true;
+
+            s.go_to(tab);
+
+            assert_eq!((s.wizard_step, s.tab), (None, tab));
+            assert!(s.settings.setup_wizard_completed);
+            assert!(s.settings.adhkar_reminders_enabled);
+        }
+    }
+
+    #[test]
+    fn going_to_a_page_without_the_wizard_completes_nothing() {
+        let mut s = headless();
+        s.go_to(Tab::Calendar);
+        assert_eq!(s.tab, Tab::Calendar);
+        assert!(!s.settings.setup_wizard_completed);
+    }
+
+    #[test]
+    fn the_method_list_closes_on_a_page_change_and_when_the_wizard_ends() {
+        let mut s = headless();
+        s.loc_form.methods_open = true;
+        s.go_to(Tab::Diagnostics);
+        assert!(!s.loc_form.methods_open);
+
+        start(&mut s);
+        s.loc_form.methods_open = true;
+        finish(&mut s);
+        assert!(!s.loc_form.methods_open);
     }
 
     #[test]

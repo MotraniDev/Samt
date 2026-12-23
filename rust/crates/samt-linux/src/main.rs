@@ -355,7 +355,7 @@ fn main() {
             &initial_settings.language,
             Arc::new(move || {
                 app_adhkar.open();
-                app_adhkar.update(|s, _tx| s.tab = Tab::Adhkar);
+                app_adhkar.update(|s, _tx| s.go_to(Tab::Adhkar));
             }),
             Arc::new(move || {
                 let m = ctrl_mute.toggle_mute();
@@ -379,7 +379,7 @@ fn main() {
         controller.set_adhkar_opener(Arc::new(move |kind| {
             app_open.open();
             app_open.update(move |s, _tx| {
-                s.tab = Tab::Adhkar;
+                s.go_to(Tab::Adhkar);
                 s.adhkar.open_collection(kind);
             });
             app_open.focus();
@@ -421,7 +421,7 @@ fn main() {
                 app_ipc.open();
                 let parsed = kind.as_deref().and_then(AdhkarCollectionKind::parse_slug);
                 app_ipc.update(move |s, _tx| {
-                    s.tab = Tab::Adhkar;
+                    s.go_to(Tab::Adhkar);
                     if let Some(k) = parsed {
                         s.adhkar.open_collection(k);
                     }
@@ -430,7 +430,7 @@ fn main() {
             }
             IpcRequest::OpenCalendar => {
                 app_ipc.open();
-                app_ipc.update(|s, _tx| s.tab = Tab::Calendar);
+                app_ipc.update(|s, _tx| s.go_to(Tab::Calendar));
                 IpcResponse::ok()
             }
             IpcRequest::Quit => {
