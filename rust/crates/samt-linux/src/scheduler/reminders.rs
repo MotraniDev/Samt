@@ -96,9 +96,7 @@ pub(super) fn collect_missed(
             latest.push(item);
         }
     }
-    if st.muted {
-        return;
-    }
+    // Under Mute these are still told: `deliver` only keeps them quiet.
     due.user.extend(
         latest
             .into_iter()
@@ -109,6 +107,10 @@ pub(super) fn collect_missed(
 }
 
 /// The reminders due now. The caller holds the lock.
+///
+/// The planners list the civil day of the time they are given, so a window that opens before
+/// midnight would never reach a 00:00 reminder: the day of `now_fixed` is listed too, and
+/// `fired_ids` drops what both lists name.
 pub(super) fn collect_due(
     st: &mut SharedRuntime,
     window_start: DateTime<FixedOffset>,
@@ -116,23 +118,43 @@ pub(super) fn collect_due(
     tz: Tz,
     due: &mut DueReminders,
 ) {
-    // Special-day reminders (sibling planner, toast-only).
-    for item in SpecialDayReminderPlanner::plan(window_start, &st.settings, tz, None) {
-        if item.fire_at <= now_fixed && st.fired_ids.insert(item.id) {
-            let names: Vec<&str> = item
-                .display_keys
-                .iter()
-                .map(|k| i18n::t(&st.settings.language, k))
-                .collect();
-            due.special.push((
-                i18n::t(&st.settings.language, "notify.special_title").to_string(),
-                names.join(" · "),
-            ));
+    let no_grace = Some(TimeDelta::zero());
+    // Special-day reminders (sibling planner, toast-only). Mute holds them back.
+    if !st.muted {
+        let mut items = SpecialDayReminderPlanner::plan(window_start, &st.settings, tz, None);
+        items.extend(SpecialDayReminderPlanner::plan_missed(
+            now_fixed,
+            window_start,
+            &st.settings,
+            tz,
+            no_grace,
+            None,
+        ));
+        for item in items {
+            if item.fire_at <= now_fixed && st.fired_ids.insert(item.id) {
+                let names: Vec<&str> = item
+                    .display_keys
+                    .iter()
+                    .map(|k| i18n::t(&st.settings.language, k))
+                    .collect();
+                due.special.push((
+                    i18n::t(&st.settings.language, "notify.special_title").to_string(),
+                    names.join(" · "),
+                ));
+            }
         }
     }
 
     // User calendar reminders.
-    for item in UserCalendarReminderPlanner::plan(window_start, &st.settings, tz) {
+    let mut items = UserCalendarReminderPlanner::plan(window_start, &st.settings, tz);
+    items.extend(UserCalendarReminderPlanner::plan_missed(
+        now_fixed,
+        window_start,
+        &st.settings,
+        tz,
+        no_grace,
+    ));
+    for item in items {
         if item.fire_at <= now_fixed && st.fired_ids.insert(fired_key(&item)) {
             due.user.push(UserDue::new(item, false, &st.settings));
         }
@@ -258,15 +280,14 @@ impl RuntimeController {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashSet;
-
     use chrono::{NaiveDate, TimeZone, Utc};
-    use samt_core::{AlertFlow, SettingsJson, UserCalendarReminder};
+    use samt_core::{
+        KnownLocations, PrayerEngine, PrayerEvent, SettingsJson, UserCalendarReminder,
+    };
     use uuid::Uuid;
 
+    use super::super::{TickDue, collect_tick};
     use super::*;
-    use crate::theme::night_mosque_palette;
-    use crate::updates::UpdateCheckState;
 
     const TZ: Tz = chrono_tz::Africa::Algiers;
     const NOTIFY: CalendarReminderDelivery = CalendarReminderDelivery::WINDOWS_NOTIFICATION;
@@ -419,28 +440,7 @@ mod tests {
     }
 
     fn runtime(settings: AppSettings) -> SharedRuntime {
-        SharedRuntime {
-            settings,
-            settings_rev: 0,
-            muted: false,
-            alert_muted: false,
-            active_alert: None,
-            flow: AlertFlow::default(),
-            alert_playback: None,
-            fired_ids: HashSet::new(),
-            fired_after_prayer: HashSet::new(),
-            last_adhkar_morning: None,
-            last_adhkar_evening: None,
-            last_adhkar_sleep: None,
-            last_local_date: None,
-            last_wall_utc: Utc::now(),
-            last_mono: Instant::now(),
-            last_tooltip_key: String::new(),
-            cached_schedule: None,
-            palette: night_mosque_palette(),
-            update_state: UpdateCheckState::Idle,
-            update_check_in_flight: false,
-        }
+        SharedRuntime::new(settings)
     }
 
     fn date() -> NaiveDate {
@@ -560,12 +560,157 @@ mod tests {
         assert_eq!(times(&due), [("10:00", false)]);
     }
 
+    fn on(month: u32, day: u32, hour: u32, minute: u32, second: u32) -> DateTime<FixedOffset> {
+        let date = NaiveDate::from_ymd_opt(2026, month, day).unwrap();
+        TZ.from_local_datetime(&date.and_hms_opt(hour, minute, second).unwrap())
+            .unwrap()
+            .fixed_offset()
+    }
+
+    /// One scheduler tick at `to`, the last one having run at `from`; `ran_for` is the
+    /// time the computer was awake in between.
+    fn ticked(
+        st: &mut SharedRuntime,
+        from: DateTime<FixedOffset>,
+        to: DateTime<FixedOffset>,
+        ran_for: TimeDelta,
+    ) -> TickDue {
+        let now = Instant::now();
+        st.last_wall_utc = from.with_timezone(&Utc);
+        st.last_mono = now - ran_for.to_std().unwrap();
+        collect_tick(st, to.with_timezone(&Utc), now)
+    }
+
+    fn awake(
+        st: &mut SharedRuntime,
+        from: DateTime<FixedOffset>,
+        to: DateTime<FixedOffset>,
+    ) -> TickDue {
+        ticked(st, from, to, to - from)
+    }
+
+    fn after_suspend(
+        st: &mut SharedRuntime,
+        from: DateTime<FixedOffset>,
+        to: DateTime<FixedOffset>,
+    ) -> TickDue {
+        ticked(st, from, to, TimeDelta::seconds(1))
+    }
+
     #[test]
-    fn missed_reminders_stay_silent_under_the_global_mute() {
+    fn the_global_mute_silences_a_reminder_without_dropping_it() {
         let mut st = with_reminder("10:00", 1);
         st.muted = true;
-        assert!(resumed(&mut st, at(9, 0, 0), at(11, 0, 0)).user.is_empty());
-        st.muted = false;
-        assert!(resumed(&mut st, at(9, 0, 0), at(11, 0, 0)).user.is_empty());
+        let due = awake(&mut st, at(9, 59, 59), at(10, 0, 0)).reminders;
+        assert_eq!(times(&due), [("10:00", false)]);
+        assert_eq!(counts(&sent(due, true, false)), (1, 0, 0));
+    }
+
+    #[test]
+    fn a_reminder_missed_under_the_global_mute_is_still_told() {
+        let mut st = with_reminder("10:00", 1);
+        st.muted = true;
+        let due = after_suspend(&mut st, at(9, 0, 0), at(11, 0, 0)).reminders;
+        assert_eq!(times(&due), [("10:00", true)]);
+        assert_eq!(counts(&sent(due, true, false)), (1, 0, 0));
+    }
+
+    #[test]
+    fn the_global_mute_still_holds_back_prayers_and_special_days() {
+        // 1 November is a national holiday, told at 09:00.
+        let mut settings = settings(NOTIFY);
+        settings.special_day_reminders_enabled = true;
+        settings.special_day_country_set_enabled = true;
+        let location = KnownLocations::kennadsa();
+        let dhuhr = PrayerEngine::calculate(
+            NaiveDate::from_ymd_opt(2026, 11, 1).unwrap(),
+            &location,
+            &settings.get_active_calculation_profile(),
+            Some(TZ),
+        )
+        .times[&PrayerEvent::Dhuhr];
+        let second = TimeDelta::seconds(1);
+
+        for muted in [true, false] {
+            let fresh = || {
+                let mut st = runtime(settings.clone());
+                st.muted = muted;
+                st
+            };
+            let heard = !muted;
+
+            let tick = awake(&mut fresh(), dhuhr - second, dhuhr);
+            assert_eq!(!tick.alerts.is_empty(), heard, "prayer");
+            let tick = awake(&mut fresh(), on(11, 1, 8, 59, 59), on(11, 1, 9, 0, 0));
+            assert_eq!(!tick.reminders.special.is_empty(), heard, "special day");
+            let tick = after_suspend(&mut fresh(), on(11, 1, 8, 0, 0), on(11, 1, 23, 0, 0));
+            assert_eq!(tick.missed.is_some(), heard, "missed prayers");
+            assert_eq!(!tick.reminders.special.is_empty(), heard, "missed day");
+        }
+    }
+
+    /// A reminder at `time` on 20 December, the day after [`date`].
+    fn tomorrow_reminder(time: &str) -> SharedRuntime {
+        let mut st = with_reminder(time, 1);
+        st.settings.user_calendar_reminders[0].civil_date = date().succ_opt().unwrap();
+        st
+    }
+
+    #[test]
+    fn a_reminder_at_midnight_rings_on_the_first_tick_of_the_day() {
+        let millis = TimeDelta::milliseconds(400);
+        for late in [TimeDelta::zero(), millis] {
+            let mut st = tomorrow_reminder("00:00");
+            let midnight = on(12, 20, 0, 0, 0) + late;
+            let due = awake(&mut st, at(23, 59, 59) + late, midnight).reminders;
+            assert_eq!(times(&due), [("00:00", false)]);
+            let next = awake(&mut st, midnight, midnight + TimeDelta::seconds(1));
+            assert!(next.reminders.user.is_empty(), "rang twice");
+        }
+    }
+
+    #[test]
+    fn a_reminder_at_midnight_is_told_after_a_suspend_across_it() {
+        for woke in [on(12, 20, 0, 0, 30), on(12, 20, 7, 0, 0)] {
+            let mut st = tomorrow_reminder("00:00");
+            let due = after_suspend(&mut st, at(22, 0, 0), woke).reminders;
+            assert_eq!(due.user.len(), 1, "{woke}");
+            let next = awake(&mut st, woke, woke + TimeDelta::seconds(1));
+            assert!(next.reminders.user.is_empty(), "rang twice");
+        }
+    }
+
+    #[test]
+    fn a_late_evening_reminder_does_not_ring_again_after_midnight() {
+        let mut st = with_reminder("23:59", 1);
+        let first = awake(&mut st, at(23, 58, 59), at(23, 59, 0)).reminders;
+        assert_eq!(times(&first), [("23:59", false)]);
+        let midnight = awake(&mut st, at(23, 59, 59), on(12, 20, 0, 0, 0));
+        assert!(midnight.reminders.user.is_empty());
+    }
+
+    #[test]
+    fn a_slow_tick_over_midnight_finds_both_days_once() {
+        let mut st = tomorrow_reminder("00:00");
+        let mut evening = reminder("23:59", 1);
+        evening.id = Uuid::from_u128(8);
+        st.settings.user_calendar_reminders.push(evening);
+
+        let due = awake(&mut st, at(23, 58, 45), on(12, 20, 0, 0, 15)).reminders;
+        assert_eq!(times(&due), [("23:59", false), ("00:00", false)]);
+    }
+
+    #[test]
+    fn a_special_day_told_at_midnight_is_told() {
+        let mut settings = settings(NOTIFY);
+        settings.special_day_reminders_enabled = true;
+        settings.special_day_country_set_enabled = true;
+        settings.special_day_reminder_time = "00:00".into();
+        let mut st = runtime(settings);
+        let midnight = on(11, 1, 0, 0, 0);
+        let due = awake(&mut st, on(10, 31, 23, 59, 59), midnight).reminders;
+        assert_eq!(due.special.len(), 1);
+        let next = awake(&mut st, midnight, midnight + TimeDelta::seconds(1));
+        assert!(next.reminders.special.is_empty(), "told twice");
     }
 }
