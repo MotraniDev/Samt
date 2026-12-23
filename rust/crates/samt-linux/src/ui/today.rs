@@ -1,7 +1,8 @@
-use chrono::{DateTime, Datelike, FixedOffset, Utc};
+use chrono::{DateTime, Datelike, FixedOffset, NaiveDate, TimeZone, Utc};
 use rune::{Curve, El, TextStyle, col, row, text};
 use samt_core::{
     KnownLocations, LatinDigits, PrayerEngine, PrayerEvent, PrayerTimeline, QiblaCalculator,
+    ramadan,
 };
 use samt_ipc::ActiveAlertSnapshot;
 
@@ -10,6 +11,20 @@ use crate::rtl::{Direction, align_start, bidi_isolate_ltr, ensure_latin_digits, 
 use crate::state::{State, Tab};
 use crate::theme::{DISPLAY_FAMILY, NUMERIC_FAMILY, Palette, UI_FAMILY, env_reduce_motion};
 use crate::ui::widgets::{danger_button, pill_button};
+
+/// The prayer's name, with Maghrib marked as Iftar during Ramadan.
+fn prayer_label(
+    lang: &str,
+    event: PrayerEvent,
+    date: NaiveDate,
+    hijri_day_offset: i32,
+) -> &'static str {
+    if ramadan::is_iftar(event, date, hijri_day_offset) {
+        i18n::t(lang, "ramadan.maghrib_iftar")
+    } else {
+        i18n::prayer_name(lang, event)
+    }
+}
 
 struct PrayerRowProps<'a> {
     label: &'a str,
@@ -102,7 +117,6 @@ fn prayer_row(props: PrayerRowProps<'_>, dir: Direction, lang: &str, p: Palette)
 pub(crate) fn today_view(s: &State, p: Palette) -> El {
     let dir = s.dir();
     let lang = s.lang();
-    let is_rtl = dir.is_rtl();
     let loc = s
         .settings
         .get_active_location()
@@ -148,18 +162,10 @@ pub(crate) fn today_view(s: &State, p: Palette) -> El {
         .as_ref()
         .filter(|alert| alert.kind == "PrayerStart");
     let hero = match (adhan_now, next) {
-        (Some(alert), _) => adhan_now_hero(hero_frame, alert, lang, is_rtl, p),
+        (Some(alert), _) => adhan_now_hero(hero_frame, alert, today, s, p),
         (None, next) => {
             let hero = match next {
-                Some(n) => countdown_hero(
-                    hero_frame,
-                    previous,
-                    (n.event, n.time),
-                    now_fixed,
-                    dir,
-                    lang,
-                    p,
-                ),
+                Some(n) => countdown_hero(hero_frame, previous, (n.event, n.time), now_fixed, s, p),
                 None => hero_frame,
             };
             hero.child(
@@ -196,7 +202,7 @@ pub(crate) fn today_view(s: &State, p: Palette) -> El {
             let is_next = next.is_some_and(|n| n.event == event && n.time.date_naive() == today);
             schedule = schedule.child(prayer_row(
                 PrayerRowProps {
-                    label: i18n::prayer_name(lang, event),
+                    label: prayer_label(lang, event, today, s.settings.hijri_day_offset),
                     time_hm: &LatinDigits::time_hm(dt),
                     is_next,
                     is_passed: dt <= now_fixed,
@@ -299,10 +305,14 @@ fn countdown_hero(
     previous: Option<(PrayerEvent, DateTime<FixedOffset>)>,
     next: (PrayerEvent, DateTime<FixedOffset>),
     now: DateTime<FixedOffset>,
-    dir: Direction,
-    lang: &str,
+    s: &State,
     p: Palette,
 ) -> El {
+    let dir = s.dir();
+    let lang = s.lang();
+    let name = |event, time: DateTime<FixedOffset>| {
+        prayer_label(lang, event, time.date_naive(), s.settings.hijri_day_offset)
+    };
     let (next_event, next_time) = next;
     let remaining = next_time - now;
     let urgent = PrayerTimeline::is_final_stretch(remaining);
@@ -313,13 +323,12 @@ fn countdown_hero(
     };
     // Breathe once a second; the UI ticks at that rate while visible.
     let dimmed = urgent && !env_reduce_motion() && remaining.num_seconds() % 2 == 0;
-    let title =
-        i18n::t(lang, "hero.time_until").replace("{prayer}", i18n::prayer_name(lang, next_event));
+    let title = i18n::t(lang, "hero.time_until").replace("{prayer}", name(next_event, next_time));
 
     let endpoint = |event: PrayerEvent, time: DateTime<FixedOffset>| {
         text(ensure_latin_digits(&format!(
             "{} {}",
-            i18n::prayer_name(lang, event),
+            name(event, time),
             LatinDigits::time_hm(time)
         )))
         .font(TextStyle::new(12.5, 600.0).family(UI_FAMILY).lh(18.0))
@@ -372,13 +381,15 @@ fn countdown_hero(
 fn adhan_now_hero(
     frame: El,
     alert: &ActiveAlertSnapshot,
-    lang: &str,
-    is_rtl: bool,
+    today: NaiveDate,
+    s: &State,
     p: Palette,
 ) -> El {
+    let lang = s.lang();
+    let is_rtl = s.dir().is_rtl();
     let name = PrayerEvent::parse_ignore_case(&alert.prayer_id)
         .map_or(alert.prayer_name_en.as_str(), |e| {
-            i18n::prayer_name(lang, e)
+            prayer_label(lang, e, today, s.settings.hijri_day_offset)
         });
     frame
         .py(26.0)
@@ -429,4 +440,7 @@ fn adhan_now_hero(
 /// Snapshot scene `ramadan` (task C).
 pub(crate) fn scene_ramadan(s: &mut State) {
     s.tab = Tab::Today;
+    // 14 Ramadan 1448, between Asr and Maghrib in Kennadsa: the countdown,
+    // the progress line and the next row all carry the Iftar label.
+    s.now_utc = Utc.with_ymd_and_hms(2027, 2, 20, 16, 47, 15).unwrap();
 }

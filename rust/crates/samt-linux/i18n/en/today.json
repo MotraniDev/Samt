@@ -6,5 +6,7 @@
   "hero.imsak": "Imsak",
   "hero.midnight": "Midnight",
   "hero.time_until": "Time until {prayer} Adhan",
-  "hero.adhan_now": "Adhan now"
+  "hero.adhan_now": "Adhan now",
+  "ramadan.badge": "Ramadan",
+  "ramadan.maghrib_iftar": "Maghrib (Iftar)"
 }
