@@ -552,8 +552,22 @@ pub(crate) fn search_card(s: &State, p: Palette) -> El {
         .child(note("locations.timezone_attribution", p.ivory_muted))
 }
 
+pub(crate) fn choose_method(s: &mut State, id: String) {
+    s.loc_form.methods_open = false;
+    s.mutate_settings(|cfg| cfg.active_calculation_profile_id = id);
+}
+
 /// The chosen calculation method, and the full list when it is open.
 pub(crate) fn method_card(s: &State, p: Palette) -> El {
+    method_list(
+        section_card(i18n::t(s.lang(), "method.title"), s.dir(), p),
+        s,
+        p,
+    )
+}
+
+/// Adds the method rows and the button that opens them to `card`.
+pub(crate) fn method_list(mut card: El, s: &State, p: Palette) -> El {
     let dir = s.dir();
     let lang = s.lang();
     let open = s.loc_form.methods_open;
@@ -589,14 +603,9 @@ pub(crate) fn method_card(s: &State, p: Palette) -> El {
             .label(i18n::t(lang, &format!("method.name.{}", preset.id)))
             .focusable(true)
             .fill(if selected { p.badge_bg } else { p.surface })
-            .on_press(move |s: &mut State| {
-                let id = pid.clone();
-                s.loc_form.methods_open = false;
-                s.mutate_settings(|cfg| cfg.active_calculation_profile_id = id);
-            })
+            .on_press(move |s: &mut State| choose_method(s, pid.clone()))
     };
 
-    let mut card = section_card(i18n::t(lang, "method.title"), dir, p);
     for preset in presets.iter().filter(|x| open || x.id == active) {
         card = card.child(row_for(preset));
     }

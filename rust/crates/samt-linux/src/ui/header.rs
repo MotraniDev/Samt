@@ -1,5 +1,5 @@
 use chrono::Datelike;
-use rune::{El, TextStyle, col, row, text};
+use rune::{Cx, El, TextStyle, col, row, text};
 use samt_core::{KnownLocations, LatinDigits, ramadan};
 
 use crate::i18n;
@@ -8,7 +8,27 @@ use crate::state::{State, Tab};
 use crate::theme::{DISPLAY_FAMILY, NUMERIC_FAMILY, Palette, UI_FAMILY};
 use crate::ui::widgets::pill_button;
 
-pub(crate) fn header_view(s: &State, p: Palette) -> El {
+/// Every button of the navigation bar, by key.
+const NAV_KEYS: [&str; 7] = [
+    "nav/today",
+    "nav/adhkar",
+    "nav/calendar",
+    "nav/locations",
+    "nav/settings",
+    "nav/diagnostics",
+    "nav/hide",
+];
+const NAV_GAP: f32 = 5.0;
+
+/// Whether buttons this wide fit one line of a bar `bar` wide. What has not been
+/// laid out yet counts as not fitting, so nothing is ever cut off.
+fn one_line_fits(bar: Option<f32>, buttons: impl Iterator<Item = Option<f32>>) -> bool {
+    let gaps = NAV_GAP * (NAV_KEYS.len() - 1) as f32;
+    let needed = buttons.sum::<Option<f32>>();
+    matches!((bar, needed), (Some(bar), Some(needed)) if needed + gaps <= bar)
+}
+
+pub(crate) fn header_view(s: &State, p: Palette, cx: &Cx<State>) -> El {
     let dir = s.dir();
     let lang = s.lang();
     let is_rtl = dir.is_rtl();
@@ -102,26 +122,16 @@ pub(crate) fn header_view(s: &State, p: Palette) -> El {
             move |s: &mut State| s.tab = tab,
         )
     };
-    let main_tabs = logical_row(
-        dir,
-        [
-            tab("nav/today", "nav.today", Tab::Today),
-            tab("nav/adhkar", "nav.adhkar", Tab::Adhkar),
-            tab("nav/calendar", "nav.calendar", Tab::Calendar),
-            tab("nav/locations", "nav.locations", Tab::Locations),
-        ],
-    )
-    .gap(5.0)
-    .items_center();
-    let more_tabs = logical_row(
-        dir,
-        [
-            tab("nav/settings", "nav.settings", Tab::Settings),
-            tab("nav/diagnostics", "nav.diagnostics", Tab::Diagnostics),
-        ],
-    )
-    .gap(5.0)
-    .items_center();
+    let mut main_tabs = vec![
+        tab("nav/today", "nav.today", Tab::Today),
+        tab("nav/adhkar", "nav.adhkar", Tab::Adhkar),
+        tab("nav/calendar", "nav.calendar", Tab::Calendar),
+        tab("nav/locations", "nav.locations", Tab::Locations),
+    ];
+    let more_tabs = [
+        tab("nav/settings", "nav.settings", Tab::Settings),
+        tab("nav/diagnostics", "nav.diagnostics", Tab::Diagnostics),
+    ];
 
     let hide_btn = pill_button(
         "nav/hide",
@@ -135,14 +145,47 @@ pub(crate) fn header_view(s: &State, p: Palette) -> El {
         },
     );
 
-    // Two rows: one does not hold every destination at the minimum width.
-    let first = logical_row(dir, [main_tabs, hide_btn])
-        .w_full()
-        .items_center()
-        .justify_between();
-    let nav = align_start(col().w_full().gap(5.0), dir)
-        .child(first)
-        .child(more_tabs);
+    // One line where it fits; the last two destinations go below otherwise.
+    let width = |key| cx.layout_size(key).map(|[w, _]| w);
+    // Every width is read before any is judged: Rune only measures the keys that
+    // were asked for, and a lazy sum would stop at the first unknown one.
+    let buttons = NAV_KEYS.map(width);
+    let one_line = one_line_fits(width("nav/bar"), buttons.into_iter());
+    let mut second = None;
+    if one_line {
+        main_tabs.extend(more_tabs);
+    } else {
+        second = Some(logical_row(dir, more_tabs).gap(NAV_GAP).items_center());
+    }
+    let first = logical_row(
+        dir,
+        [
+            logical_row(dir, main_tabs).gap(NAV_GAP).items_center(),
+            hide_btn,
+        ],
+    )
+    .w_full()
+    .items_center()
+    .justify_between();
+    let mut nav = align_start(col().key("nav/bar").w_full().gap(5.0), dir).child(first);
+    if let Some(second) = second {
+        nav = nav.child(second);
+    }
 
     col().w_full().gap(10.0).child(top).child(nav)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn one_line_needs_room_for_every_button_and_gap() {
+        // Seven buttons of 60 and six gaps of 5 are 450.
+        let buttons = || NAV_KEYS.into_iter().map(|_| Some(60.0));
+        assert!(one_line_fits(Some(450.0), buttons()));
+        assert!(!one_line_fits(Some(449.0), buttons()));
+        assert!(!one_line_fits(None, buttons()));
+        assert!(!one_line_fits(Some(900.0), [Some(60.0), None].into_iter()));
+    }
 }

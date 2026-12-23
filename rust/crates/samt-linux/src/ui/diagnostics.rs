@@ -6,8 +6,8 @@ use chrono::{DateTime, Months, NaiveDate, TimeDelta, Utc};
 use chrono_tz::Tz;
 use rune::{El, TextStyle, col, row, text};
 use samt_core::{
-    AppSettings, AsrMadhab, CalculationMethods, HijriConverter, KnownLocations, LatinDigits,
-    LocationProfile, NotificationPlanner, PrayerEngine, PrayerEvent,
+    AppSettings, AsrMadhab, HijriConverter, KnownLocations, LatinDigits, LocationProfile,
+    NotificationPlanner, PrayerEngine, PrayerEvent,
 };
 use uuid::Uuid;
 
@@ -16,6 +16,7 @@ use crate::i18n;
 use crate::rtl::{Direction, align_start, bidi_isolate_ltr, ensure_latin_digits, logical_row};
 use crate::state::{State, Tab};
 use crate::theme::{NUMERIC_FAMILY, Palette, UI_FAMILY};
+use crate::ui::locations::method_list;
 use crate::ui::widgets::{pill_button, section_card, small_stepper};
 
 /// A date picked on the stepper, and the day it was picked on.
@@ -119,11 +120,6 @@ fn resident_mb(status: &str) -> Option<String> {
 
 fn choose_location(s: &mut State, id: Uuid) {
     s.mutate_settings(|cfg| cfg.active_location_id = Some(id));
-}
-
-fn choose_method(s: &mut State, id: &str) {
-    s.loc_form.methods_open = false;
-    s.mutate_settings(|cfg| cfg.active_calculation_profile_id = id.to_string());
 }
 
 fn choose_asr(s: &mut State, madhab: AsrMadhab) {
@@ -254,36 +250,7 @@ fn inputs_card(s: &State, p: Palette) -> El {
         ));
 
     card = card.child(group_label(i18n::t(lang, "method.title"), p));
-    let open = s.loc_form.methods_open;
-    let active = CalculationMethods::get_by_id(&s.settings.active_calculation_profile_id).id;
-    for preset in CalculationMethods::all_presets()
-        .into_iter()
-        .filter(|x| open || x.id == active)
-    {
-        let id = preset.id;
-        card = card.child(choice_row(
-            format!("diag/method/{id}"),
-            i18n::t(lang, &format!("method.name.{id}")),
-            id == active,
-            dir,
-            p,
-            move |s: &mut State| choose_method(s, &id),
-        ));
-    }
-    let toggle = pill_button(
-        "diag/method/toggle",
-        i18n::t(
-            lang,
-            if open {
-                "method.close"
-            } else {
-                "method.change"
-            },
-        ),
-        open,
-        p,
-        |s: &mut State| s.loc_form.methods_open = !s.loc_form.methods_open,
-    );
+    card = method_list(card, s, p);
 
     let asr = |key: &'static str, label: &str, madhab: AsrMadhab| {
         pill_button(
@@ -301,8 +268,7 @@ fn inputs_card(s: &State, p: Palette) -> El {
         offset.to_string()
     };
 
-    card.child(logical_row(dir, [toggle]))
-        .child(group_label(i18n::t(lang, "method.asr"), p))
+    card.child(group_label(i18n::t(lang, "method.asr"), p))
         .child(
             logical_row(
                 dir,
@@ -468,6 +434,7 @@ mod tests {
     use samt_core::{KnownLocations, LatinDigits, PrayerEngine, SettingsJson};
 
     use super::*;
+    use crate::ui::locations::choose_method;
 
     fn date(y: i32, m: u32, d: u32) -> NaiveDate {
         NaiveDate::from_ymd_opt(y, m, d).unwrap()
@@ -562,7 +529,7 @@ mod tests {
         let other = s.settings.locations[1].id;
 
         choose_location(&mut s, other);
-        choose_method(&mut s, "mwl");
+        choose_method(&mut s, "mwl".into());
         choose_asr(&mut s, AsrMadhab::Hanafi);
         step_offset(&mut s, 1);
 

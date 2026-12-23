@@ -62,6 +62,8 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
         cx.reduced_motion(true);
     }
     let p = s.palette();
+    // Text fields take their caret and selection from this; Rune's own are white.
+    cx.foreground(p.ivory);
     let dir = s.dir();
     let lang = s.lang();
 
@@ -176,7 +178,7 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
         .h_full()
         .padding(18.0)
         .gap(12.0)
-        .child(header_view(s, p))
+        .child(header_view(s, p, cx))
         .child(body);
     window_fill(root, p, s.settings.window_opacity)
 }
