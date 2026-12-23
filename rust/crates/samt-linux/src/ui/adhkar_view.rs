@@ -161,14 +161,6 @@ fn library_view(s: &State, p: Palette) -> El {
                 .child(logical_row(dir, row2).gap(6.0)),
         )
         .child(cards)
-        .child(
-            text(i18n::t(lang, "adhkar.disclaimer"))
-                .font(TextStyle::new(11.0, 400.0).family(UI_FAMILY).lh(16.0))
-                .color(p.ivory_muted.alpha(0.75))
-                .wrap()
-                .align(Align::Center)
-                .w_full(),
-        )
 }
 
 fn reader_view(s: &State, kind: AdhkarCollectionKind, p: Palette) -> El {
@@ -511,15 +503,7 @@ fn reader_view(s: &State, kind: AdhkarCollectionKind, p: Palette) -> El {
         .child(body_card)
         .child(count_btn)
         .child(mark_done)
-        .child(nav_row)
-        .child(
-            text(i18n::t(lang, "adhkar.disclaimer"))
-                .font(TextStyle::new(11.0, 400.0).family(UI_FAMILY).lh(16.0))
-                .color(p.ivory_muted.alpha(0.75))
-                .wrap()
-                .align(Align::Center)
-                .w_full(),
-        );
+        .child(nav_row);
 
     col().w_full().items_center().padding(2.0).child(inner)
 }
