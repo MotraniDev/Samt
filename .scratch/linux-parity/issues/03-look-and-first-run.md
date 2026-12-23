@@ -1,6 +1,6 @@
 # 03 — Look and first run
 
-Status: ready-for-agent
+Status: ready-for-human
 Depends on: 02 (the wizard uses city search). Merge order: A, B, C, D.
 
 ## Prepare
@@ -57,3 +57,6 @@ Show by itself **only** when there was no `settings.json` at startup and the sta
 
 ## Live checklist (user)
 Try each theme, set transparency to 80%, open Diagnostics, press "Run setup again".
+
+2026-12-23: Built by four agents, merged, reviewed, tested and fixed on `linux-parity-p3`. Waiting for the live checklist (themes, transparency at 80% and 30%, Diagnostics, "Run setup again").
+Known and left: transparency changes only the window background (cards and text stay solid); text on the background is hard to read at very low values over a light window; a settings file broken outside the reminders still loads as defaults, after a copy is kept.
