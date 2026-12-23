@@ -9,6 +9,8 @@
   "overlay.badge_before": "Upcoming Prayer",
   "overlay.before_prefix": "In",
   "overlay.min_suffix": "m",
+  "overlay.mute": "Mute",
+  "overlay.unmute": "Unmute",
   "settings.before_title": "Pre-alert",
   "settings.before_enabled": "Enable pre-alerts",
   "settings.before_general": "General minutes before Adhan",

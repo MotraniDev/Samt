@@ -28,8 +28,8 @@ pub(crate) fn settings_view(s: &State, p: Palette) -> El {
     let dir = s.dir();
     let lang = s.lang();
 
-    let before_card = before_card(s, p);
     let start_card = start_card(s, p);
+    let before_card = before_card(s, p);
     let adhkar_card = adhkar_card(s, p);
     let cal_cfg_card = calendar_card(s, p);
     let sound_card = sound_card(s, p);
@@ -59,8 +59,8 @@ pub(crate) fn settings_view(s: &State, p: Palette) -> El {
         .w_full()
         .gap(10.0)
         .padding(2.0)
-        .child(before_card)
         .child(start_card)
+        .child(before_card)
         .child(adhkar_card)
         .child(cal_cfg_card)
         .child(sound_card)

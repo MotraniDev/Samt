@@ -9,6 +9,8 @@
   "overlay.badge_before": "تنبيه قبل الصلاة",
   "overlay.before_prefix": "بعد",
   "overlay.min_suffix": "د",
+  "overlay.mute": "كتم الصوت",
+  "overlay.unmute": "إلغاء الكتم",
   "settings.before_title": "تنبيه مسبق",
   "settings.before_enabled": "تفعيل التنبيه المسبق",
   "settings.before_general": "الدقائق العامة قبل الأذان",

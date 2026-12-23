@@ -187,10 +187,12 @@ fn action_button(label: &'static str, p: Palette) -> El {
 
 /// Mute or Unmute for this alert; dimmed and inert while the global Mute is on.
 fn sound_button(lang: &str, muted: bool, locked: bool, p: Palette) -> El {
-    let key = if muted {
-        "action.unmute"
-    } else {
-        "action.mute"
+    // The global Mute can't be undone from here, so the inert button names the
+    // state, with the word of the header badge, and offers no action.
+    let key = match (locked, muted) {
+        (true, _) => "action.muted_badge",
+        (false, true) => "overlay.unmute",
+        (false, false) => "overlay.mute",
     };
     let button = action_button(i18n::t(lang, key), p)
         .key("overlay/mute")

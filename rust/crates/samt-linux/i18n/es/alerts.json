@@ -9,6 +9,8 @@
   "overlay.badge_before": "Próxima oración",
   "overlay.before_prefix": "En",
   "overlay.min_suffix": "min",
+  "overlay.mute": "Silenciar",
+  "overlay.unmute": "Activar sonido",
   "settings.before_title": "Prealerta",
   "settings.before_enabled": "Activar prealertas",
   "settings.before_general": "Minutos generales antes del adhan",

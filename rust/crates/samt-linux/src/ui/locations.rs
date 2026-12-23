@@ -440,16 +440,13 @@ pub(crate) fn locations_view(s: &State, p: Palette) -> El {
         saved_card = saved_card.child(item_row);
     }
 
-    let presets = CalculationMethods::all_presets();
-    let mut method_pills_row1 = Vec::new();
-    let mut method_pills_row2 = Vec::new();
-    for (idx, preset) in presets.into_iter().enumerate() {
+    let method_pills = CalculationMethods::all_presets().into_iter().map(|preset| {
         let pid = preset.id.clone();
         let active = s
             .settings
             .active_calculation_profile_id
             .eq_ignore_ascii_case(&pid);
-        let btn = pill_button(
+        pill_button(
             format!("method/{pid}"),
             &preset.display_name,
             active,
@@ -458,17 +455,20 @@ pub(crate) fn locations_view(s: &State, p: Palette) -> El {
                 let id = pid.clone();
                 s.mutate_settings(|cfg| cfg.active_calculation_profile_id = id);
             },
-        );
-        if idx < 3 {
-            method_pills_row1.push(btn);
-        } else {
-            method_pills_row2.push(btn);
-        }
-    }
+        )
+    });
 
-    let method_card = section_card(i18n::t(lang, "method.title"), dir, p)
-        .child(logical_row(dir, method_pills_row1).gap(6.0))
-        .child(logical_row(dir, method_pills_row2).gap(6.0))
+    // The preset names are not translated and differ a lot in length: rows of
+    // three, two, then one fit the 460 px minimum width.
+    let mut method_card = section_card(i18n::t(lang, "method.title"), dir, p);
+    let mut method_pills = method_pills.peekable();
+    for len in [3, 2].into_iter().chain(std::iter::repeat(1)) {
+        if method_pills.peek().is_none() {
+            break;
+        }
+        method_card = method_card.child(logical_row(dir, method_pills.by_ref().take(len)).gap(6.0));
+    }
+    let method_card = method_card
         .child(
             text(i18n::t(lang, "method.asr"))
                 .font(TextStyle::new(12.0, 600.0).family(UI_FAMILY).lh(17.0))

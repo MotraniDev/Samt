@@ -9,6 +9,8 @@
   "overlay.badge_before": "Prière imminente",
   "overlay.before_prefix": "Dans",
   "overlay.min_suffix": "min",
+  "overlay.mute": "Muet",
+  "overlay.unmute": "Son",
   "settings.before_title": "Pré-alerte",
   "settings.before_enabled": "Activer les pré-alertes",
   "settings.before_general": "Minutes générales avant l'adhan",

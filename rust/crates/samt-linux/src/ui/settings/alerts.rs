@@ -249,7 +249,13 @@ pub(crate) fn before_card(s: &State, p: Palette) -> El {
     let general = logical_row(
         dir,
         [
-            label(i18n::t(lang, "settings.before_general"), 13.0, 400.0).color(p.ivory),
+            // Wraps, so the stepper stays inside the card at the minimum width.
+            align_start(col().grow(1.0).min_w(0.0), dir).child(
+                label(i18n::t(lang, "settings.before_general"), 13.0, 400.0)
+                    .color(p.ivory)
+                    .wrap()
+                    .w_full(),
+            ),
             stepper(
                 "rules/before_min",
                 label(&minutes_text(lang, choices.general_minutes), 13.0, 600.0).color(p.gold_soft),
