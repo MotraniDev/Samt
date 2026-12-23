@@ -471,7 +471,9 @@ pub mod dotnet_timespan {
         let neg = td < TimeDelta::zero();
         let abs = if neg { -td } else { td };
         let total_secs = abs.num_seconds();
-        let nanos = (abs - TimeDelta::seconds(total_secs)).num_nanoseconds().unwrap_or(0);
+        let nanos = (abs - TimeDelta::seconds(total_secs))
+            .num_nanoseconds()
+            .unwrap_or(0);
         let ticks_100ns = nanos / 100;
         let days = total_secs / 86_400;
         let hours = (total_secs % 86_400) / 3600;
@@ -535,7 +537,8 @@ pub mod dotnet_timespan {
             while buf.len() < 9 {
                 buf.push('0');
             }
-            buf.parse::<i64>().map_err(|_| format!("invalid fractional seconds: {s}"))?
+            buf.parse::<i64>()
+                .map_err(|_| format!("invalid fractional seconds: {s}"))?
         };
         let total = TimeDelta::days(day_part)
             + TimeDelta::hours(h)
@@ -1259,4 +1262,3 @@ fn default_one() -> i32 {
 fn default_five() -> i32 {
     5
 }
-

@@ -84,7 +84,11 @@ pub fn overlay_card(
             text(prayer_title)
                 .font(
                     TextStyle::new(if dir.is_rtl() { 26.0 } else { 22.0 }, 700.0)
-                        .family(if dir.is_rtl() { DISPLAY_FAMILY } else { UI_FAMILY })
+                        .family(if dir.is_rtl() {
+                            DISPLAY_FAMILY
+                        } else {
+                            UI_FAMILY
+                        })
                         .lh(34.0),
                 )
                 .color(p.ivory),
@@ -162,18 +166,14 @@ fn overlay_view(s: &OverlayState, _cx: &mut Cx<OverlayState>) -> El {
         );
 
     // Root container has no fill so rounded corners stay transparent on Wayland layer-shell.
-    col()
-        .w_full()
-        .h_full()
-        .padding(4.0)
-        .child(overlay_card(
-            badge_text,
-            &s.prayer_title,
-            &s.subtitle,
-            &s.time_label,
-            dismiss_label,
-            s.dir,
-            p,
-            dismiss_btn,
-        ))
+    col().w_full().h_full().padding(4.0).child(overlay_card(
+        badge_text,
+        &s.prayer_title,
+        &s.subtitle,
+        &s.time_label,
+        dismiss_label,
+        s.dir,
+        p,
+        dismiss_btn,
+    ))
 }

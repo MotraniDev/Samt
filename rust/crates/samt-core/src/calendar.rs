@@ -1,7 +1,9 @@
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
-use chrono::{DateTime, Datelike, FixedOffset, LocalResult, NaiveDate, NaiveTime, TimeDelta, TimeZone};
+use chrono::{
+    DateTime, Datelike, FixedOffset, LocalResult, NaiveDate, NaiveTime, TimeDelta, TimeZone,
+};
 use chrono_tz::Tz;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -164,12 +166,36 @@ pub struct IslamicObservanceCatalog;
 
 impl IslamicObservanceCatalog {
     pub const ALL: &'static [SpecialDayDefinition] = &[
-        islamic_def("islamic.new_year", "SpecialDay.islamic.new_year", 1, 1, false),
+        islamic_def(
+            "islamic.new_year",
+            "SpecialDay.islamic.new_year",
+            1,
+            1,
+            false,
+        ),
         islamic_def("islamic.ashura", "SpecialDay.islamic.ashura", 1, 10, false),
         islamic_def("islamic.mawlid", "SpecialDay.islamic.mawlid", 3, 12, true),
-        islamic_def("islamic.isra_miraj", "SpecialDay.islamic.isra_miraj", 7, 27, true),
-        islamic_def("islamic.mid_shaban", "SpecialDay.islamic.mid_shaban", 8, 15, true),
-        islamic_def("islamic.ramadan_start", "SpecialDay.islamic.ramadan_start", 9, 1, false),
+        islamic_def(
+            "islamic.isra_miraj",
+            "SpecialDay.islamic.isra_miraj",
+            7,
+            27,
+            true,
+        ),
+        islamic_def(
+            "islamic.mid_shaban",
+            "SpecialDay.islamic.mid_shaban",
+            8,
+            15,
+            true,
+        ),
+        islamic_def(
+            "islamic.ramadan_start",
+            "SpecialDay.islamic.ramadan_start",
+            9,
+            1,
+            false,
+        ),
         islamic_def(
             "islamic.laylat_al_qadr_marker",
             "SpecialDay.islamic.laylat_al_qadr_marker",
@@ -177,12 +203,42 @@ impl IslamicObservanceCatalog {
             27,
             true,
         ),
-        islamic_def("islamic.eid_fitr", "SpecialDay.islamic.eid_fitr", 10, 1, false),
+        islamic_def(
+            "islamic.eid_fitr",
+            "SpecialDay.islamic.eid_fitr",
+            10,
+            1,
+            false,
+        ),
         islamic_def("islamic.arafah", "SpecialDay.islamic.arafah", 12, 9, false),
-        islamic_def("islamic.eid_adha", "SpecialDay.islamic.eid_adha", 12, 10, false),
-        islamic_def("islamic.tashreeq_11", "SpecialDay.islamic.tashreeq_11", 12, 11, false),
-        islamic_def("islamic.tashreeq_12", "SpecialDay.islamic.tashreeq_12", 12, 12, false),
-        islamic_def("islamic.tashreeq_13", "SpecialDay.islamic.tashreeq_13", 12, 13, false),
+        islamic_def(
+            "islamic.eid_adha",
+            "SpecialDay.islamic.eid_adha",
+            12,
+            10,
+            false,
+        ),
+        islamic_def(
+            "islamic.tashreeq_11",
+            "SpecialDay.islamic.tashreeq_11",
+            12,
+            11,
+            false,
+        ),
+        islamic_def(
+            "islamic.tashreeq_12",
+            "SpecialDay.islamic.tashreeq_12",
+            12,
+            12,
+            false,
+        ),
+        islamic_def(
+            "islamic.tashreeq_13",
+            "SpecialDay.islamic.tashreeq_13",
+            12,
+            13,
+            false,
+        ),
     ];
 
     pub fn all() -> &'static [SpecialDayDefinition] {
@@ -283,8 +339,16 @@ impl SpecialDayResolver {
         }
         // Islamic first, then country; ordinal id order within source.
         matches.sort_by(|a, b| {
-            let sa = if a.source == SpecialDaySource::Islamic { 0 } else { 1 };
-            let sb = if b.source == SpecialDaySource::Islamic { 0 } else { 1 };
+            let sa = if a.source == SpecialDaySource::Islamic {
+                0
+            } else {
+                1
+            };
+            let sb = if b.source == SpecialDaySource::Islamic {
+                0
+            } else {
+                1
+            };
             sa.cmp(&sb).then_with(|| a.id.cmp(b.id))
         });
 
@@ -429,18 +493,17 @@ impl SpecialDayReminderPlanner {
         let local_now = now.with_timezone(&location_tz);
         let civil_today = local_now.date_naive();
         let offset = HijriConverter::clamp_day_offset(settings.hijri_day_offset);
-        let effective_country = country_code
-            .map(ToString::to_string)
-            .unwrap_or_else(|| {
-                CalendarCountryResolver::resolve(
-                    settings.calendar_country_override.as_deref(),
-                    settings
-                        .get_active_location()
-                        .and_then(|l| l.country_code.as_deref()),
-                )
-            });
+        let effective_country = country_code.map(ToString::to_string).unwrap_or_else(|| {
+            CalendarCountryResolver::resolve(
+                settings.calendar_country_override.as_deref(),
+                settings
+                    .get_active_location()
+                    .and_then(|l| l.country_code.as_deref()),
+            )
+        });
 
-        let Some(day) = SpecialDayResolver::for_civil_date(civil_today, offset, Some(&effective_country))
+        let Some(day) =
+            SpecialDayResolver::for_civil_date(civil_today, offset, Some(&effective_country))
         else {
             return Vec::new();
         };
@@ -569,7 +632,11 @@ impl UserCalendarReminderPlanner {
             let id_simple = reminder.id.simple().to_string();
 
             for i in 0..count {
-                let offset_mins = if i == 0 { 0 } else { (interval as i64) * (i as i64) };
+                let offset_mins = if i == 0 {
+                    0
+                } else {
+                    (interval as i64) * (i as i64)
+                };
                 let local_dt = civil_today.and_time(clock) + TimeDelta::minutes(offset_mins);
                 let fire_at = local_naive_to_fixed(location_tz, local_dt);
                 results.push(PlannedUserCalendarReminder {
@@ -600,7 +667,10 @@ mod tests {
         let dz = CountryCalendarCatalog::get_or_default(Some("xx"));
         assert_eq!(dz.country_code, "DZ");
         assert_eq!(dz.definitions.len(), 5);
-        assert_eq!(CalendarCountryResolver::resolve(Some(" dz "), Some("FR")), "DZ");
+        assert_eq!(
+            CalendarCountryResolver::resolve(Some(" dz "), Some("FR")),
+            "DZ"
+        );
         assert_eq!(CalendarCountryResolver::resolve(None, Some("fr")), "FR");
         assert_eq!(CalendarCountryResolver::resolve(None, None), "DZ");
     }
@@ -612,7 +682,10 @@ mod tests {
         assert_eq!(cells.len(), 30);
         assert!(cells[0].is_ramadan());
         assert_eq!(
-            cells[0].special_day.as_ref().map(|d| d.primary_definition_id()),
+            cells[0]
+                .special_day
+                .as_ref()
+                .map(|d| d.primary_definition_id()),
             Some("islamic.ramadan_start")
         );
 
@@ -690,7 +763,10 @@ mod tests {
         let planned = UserCalendarReminderPlanner::plan(now, &settings, tz);
         assert_eq!(planned.len(), 3);
         assert_eq!(planned[0].id, "user:e1111111111141118111111111111111:0");
-        assert_eq!(planned[1].fire_at - planned[0].fire_at, TimeDelta::minutes(5));
+        assert_eq!(
+            planned[1].fire_at - planned[0].fire_at,
+            TimeDelta::minutes(5)
+        );
         assert_eq!(planned[2].occurrence_index, 3);
         assert_eq!(planned[2].occurrence_count, 3);
     }

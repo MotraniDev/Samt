@@ -203,12 +203,14 @@ pub fn view(s: &State, p: Palette) -> El {
                 p,
                 |st: &mut State| {
                     st.mutate_settings(|cfg| {
-                        cfg.hijri_day_offset = HijriConverter::clamp_day_offset(cfg.hijri_day_offset - 1)
+                        cfg.hijri_day_offset =
+                            HijriConverter::clamp_day_offset(cfg.hijri_day_offset - 1)
                     });
                 },
                 |st: &mut State| {
                     st.mutate_settings(|cfg| {
-                        cfg.hijri_day_offset = HijriConverter::clamp_day_offset(cfg.hijri_day_offset + 1)
+                        cfg.hijri_day_offset =
+                            HijriConverter::clamp_day_offset(cfg.hijri_day_offset + 1)
                     });
                 },
             )),
@@ -224,16 +226,11 @@ pub fn view(s: &State, p: Palette) -> El {
     for wd in 0..7 {
         let key = format!("cal.day.{wd}");
         weekday_els.push(
-            row()
-                .grow(1.0)
-                .w(0.0)
-                .center()
-                .py(2.0)
-                .child(
-                    text(i18n::t(lang, &key))
-                        .font(TextStyle::new(11.0, 600.0).family(UI_FAMILY).lh(15.0))
-                        .color(p.ivory_muted),
-                ),
+            row().grow(1.0).w(0.0).center().py(2.0).child(
+                text(i18n::t(lang, &key))
+                    .font(TextStyle::new(11.0, 600.0).family(UI_FAMILY).lh(15.0))
+                    .color(p.ivory_muted),
+            ),
         );
     }
     let weekday_row = logical_row(dir, weekday_els).w_full().gap(4.0);
@@ -335,10 +332,13 @@ pub fn view(s: &State, p: Palette) -> El {
                     .child(
                         text(ensure_latin_digits(&prim.to_string()))
                             .font(
-                                TextStyle::new(13.5, if is_sel || is_today { 700.0 } else { 600.0 })
-                                    .family(NUMERIC_FAMILY)
-                                    .lh(17.0)
-                                    .features("'tnum' 1"),
+                                TextStyle::new(
+                                    13.5,
+                                    if is_sel || is_today { 700.0 } else { 600.0 },
+                                )
+                                .family(NUMERIC_FAMILY)
+                                .lh(17.0)
+                                .features("'tnum' 1"),
                             )
                             .color(if is_sel { p.gold_soft } else { p.ivory }),
                     )
@@ -383,7 +383,11 @@ pub fn view(s: &State, p: Palette) -> El {
     let sel_h = HijriConverter::from_gregorian(sel, offset);
     let dual_title = ensure_latin_digits(&format!(
         "{}  ·  {}",
-        LatinDigits::hijri(sel_h.day, i18n::hijri_month_name(lang, sel_h.month), sel_h.year),
+        LatinDigits::hijri(
+            sel_h.day,
+            i18n::hijri_month_name(lang, sel_h.month),
+            sel_h.year
+        ),
         sel.format("%Y-%m-%d")
     ));
 
@@ -425,7 +429,14 @@ pub fn view(s: &State, p: Palette) -> El {
 
             let mute_btn = pill_button(
                 format!("cal/mute/{def_id}"),
-                i18n::t(lang, if is_muted { "cal.unmute_day" } else { "cal.mute_day" }),
+                i18n::t(
+                    lang,
+                    if is_muted {
+                        "cal.unmute_day"
+                    } else {
+                        "cal.mute_day"
+                    },
+                ),
                 is_muted,
                 p,
                 move |st: &mut State| {
@@ -482,12 +493,14 @@ pub fn view(s: &State, p: Palette) -> El {
     } else {
         for rem in todays_rems {
             let rid = rem.id;
-            let info = align_start(col().gap(1.0), dir)
-                .child(
-                    text(ensure_latin_digits(&format!("{} — {}", rem.title, rem.time)))
-                        .font(TextStyle::new(13.0, 600.0).family(UI_FAMILY).lh(18.0))
-                        .color(if rem.enabled { p.ivory } else { p.ivory_muted }),
-                );
+            let info = align_start(col().gap(1.0), dir).child(
+                text(ensure_latin_digits(&format!(
+                    "{} — {}",
+                    rem.title, rem.time
+                )))
+                .font(TextStyle::new(13.0, 600.0).family(UI_FAMILY).lh(18.0))
+                .color(if rem.enabled { p.ivory } else { p.ivory_muted }),
+            );
             let info = if !rem.note.is_empty() {
                 info.child(
                     text(ensure_latin_digits(&rem.note))
@@ -503,7 +516,14 @@ pub fn view(s: &State, p: Palette) -> El {
                 [
                     pill_button(
                         format!("cal/rem_toggle/{rid}"),
-                        i18n::t(lang, if rem.enabled { "settings.on" } else { "settings.off" }),
+                        i18n::t(
+                            lang,
+                            if rem.enabled {
+                                "settings.on"
+                            } else {
+                                "settings.off"
+                            },
+                        ),
                         rem.enabled,
                         p,
                         move |st: &mut State| {
@@ -571,20 +591,35 @@ pub fn view(s: &State, p: Palette) -> El {
             logical_row(
                 dir,
                 [
-                    mk_input("cal/rem_title", &s.cal.rem_title, i18n::t(lang, "cal.title_placeholder"), false)
-                        .grow(1.0)
-                        .on_edit(|st: &mut State| &mut st.cal.rem_title),
-                    mk_input("cal/rem_time", &s.cal.rem_time, i18n::t(lang, "cal.time_placeholder"), true)
-                        .w(86.0)
-                        .on_edit(|st: &mut State| &mut st.cal.rem_time),
+                    mk_input(
+                        "cal/rem_title",
+                        &s.cal.rem_title,
+                        i18n::t(lang, "cal.title_placeholder"),
+                        false,
+                    )
+                    .grow(1.0)
+                    .on_edit(|st: &mut State| &mut st.cal.rem_title),
+                    mk_input(
+                        "cal/rem_time",
+                        &s.cal.rem_time,
+                        i18n::t(lang, "cal.time_placeholder"),
+                        true,
+                    )
+                    .w(86.0)
+                    .on_edit(|st: &mut State| &mut st.cal.rem_time),
                 ],
             )
             .w_full()
             .gap(6.0),
         )
         .child(
-            mk_input("cal/rem_note", &s.cal.rem_note, i18n::t(lang, "cal.note_placeholder"), false)
-                .on_edit(|st: &mut State| &mut st.cal.rem_note),
+            mk_input(
+                "cal/rem_note",
+                &s.cal.rem_note,
+                i18n::t(lang, "cal.note_placeholder"),
+                false,
+            )
+            .on_edit(|st: &mut State| &mut st.cal.rem_note),
         );
 
     if let Some(err) = &s.cal.rem_error {

@@ -4,8 +4,7 @@ use crate::formatting::LatinDigits;
 
 pub const DEFAULT_MANIFEST_URL: &str =
     "https://github.com/MotraniDev/Samt/releases/latest/download/samt-release.json";
-pub const RELEASES_PAGE_URL: &str =
-    "https://github.com/MotraniDev/Samt/releases/latest";
+pub const RELEASES_PAGE_URL: &str = "https://github.com/MotraniDev/Samt/releases/latest";
 
 /// GitHub Releases manifest schema matching `Samt_App.Services.ReleaseManifest`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -63,7 +62,10 @@ pub fn format_version(v: [u32; 4]) -> String {
 }
 
 /// Pure offline manifest evaluation (no HTTP, never downloads or installs binaries).
-pub fn evaluate_manifest(current_version: &str, manifest_json: &str) -> Result<UpdateNotice, String> {
+pub fn evaluate_manifest(
+    current_version: &str,
+    manifest_json: &str,
+) -> Result<UpdateNotice, String> {
     let manifest: ReleaseManifest = serde_json::from_str(manifest_json)
         .map_err(|e| format!("Invalid release manifest JSON: {e}"))?;
     if manifest.version.trim().is_empty() {

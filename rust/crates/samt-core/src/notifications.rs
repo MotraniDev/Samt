@@ -41,10 +41,11 @@ impl NotificationPlanner {
         now: DateTime<FixedOffset>,
         suppress_dhuhr_on_friday: bool,
     ) -> Vec<PlannedNotification> {
-        let mut items: Vec<PlannedNotification> = Self::build(schedule, rules, suppress_dhuhr_on_friday)
-            .into_iter()
-            .filter(|n| n.fire_at > now)
-            .collect();
+        let mut items: Vec<PlannedNotification> =
+            Self::build(schedule, rules, suppress_dhuhr_on_friday)
+                .into_iter()
+                .filter(|n| n.fire_at > now)
+                .collect();
         items.sort_by_key(|n| (n.fire_at, n.prayer));
         items
     }
@@ -62,10 +63,11 @@ impl NotificationPlanner {
         if upper <= since {
             return Vec::new();
         }
-        let mut items: Vec<PlannedNotification> = Self::build(schedule, rules, suppress_dhuhr_on_friday)
-            .into_iter()
-            .filter(|n| n.fire_at > since && n.fire_at <= upper)
-            .collect();
+        let mut items: Vec<PlannedNotification> =
+            Self::build(schedule, rules, suppress_dhuhr_on_friday)
+                .into_iter()
+                .filter(|n| n.fire_at > since && n.fire_at <= upper)
+                .collect();
         items.sort_by_key(|n| (n.fire_at, n.prayer));
         items
     }
@@ -84,9 +86,12 @@ impl NotificationPlanner {
             NotificationEventKind::PrayerStart,
         ] {
             for logical_prayer in candidate_prayers(rules, kind) {
-                let Some(effective_prayer) =
-                    remap_friday_prayer(logical_prayer, schedule, is_friday, suppress_dhuhr_on_friday)
-                else {
+                let Some(effective_prayer) = remap_friday_prayer(
+                    logical_prayer,
+                    schedule,
+                    is_friday,
+                    suppress_dhuhr_on_friday,
+                ) else {
                     continue;
                 };
                 let Some(&prayer_time) = schedule.times.get(&effective_prayer) else {
@@ -337,14 +342,18 @@ impl NotificationRulesComposer {
         let start = rules
             .iter()
             .find(|r| r.id == Self::prayer_start_rule_id())
-            .or_else(|| rules.iter().find(|r| r.kind == NotificationEventKind::PrayerStart));
+            .or_else(|| {
+                rules
+                    .iter()
+                    .find(|r| r.kind == NotificationEventKind::PrayerStart)
+            });
         let general = rules
             .iter()
             .find(|r| r.id == Self::before_general_rule_id())
             .or_else(|| {
-                rules
-                    .iter()
-                    .find(|r| r.kind == NotificationEventKind::BeforePrayer && r.target_prayers.len() != 1)
+                rules.iter().find(|r| {
+                    r.kind == NotificationEventKind::BeforePrayer && r.target_prayers.len() != 1
+                })
             });
 
         let general_before_minutes = general
@@ -356,10 +365,12 @@ impl NotificationRulesComposer {
             general_before_minutes,
             before_alerts_enabled: general.map(|r| r.enabled).unwrap_or(true),
             start_alerts_enabled: start.map(|r| r.enabled).unwrap_or(true),
-            before_channels: general
+            before_channels: general.map(|r| r.channels).unwrap_or_else(|| {
+                NotificationChannel::WINDOWS_TOAST.union(NotificationChannel::OVERLAY)
+            }),
+            start_channels: start
                 .map(|r| r.channels)
-                .unwrap_or_else(|| NotificationChannel::WINDOWS_TOAST.union(NotificationChannel::OVERLAY)),
-            start_channels: start.map(|r| r.channels).unwrap_or(NotificationChannel::ALL),
+                .unwrap_or(NotificationChannel::ALL),
             before_enabled_prayers: general
                 .filter(|r| !r.target_prayers.is_empty())
                 .map(|r| r.target_prayers.iter().copied().collect())

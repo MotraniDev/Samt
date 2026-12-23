@@ -150,20 +150,28 @@ pub fn gregorian_month_short(lang: &str, month: u32) -> &'static str {
     let idx = (month.clamp(1, 12) - 1) as usize;
     match normalize_lang(lang) {
         "ar" => [
-            "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-            "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+            "يناير",
+            "فبراير",
+            "مارس",
+            "أبريل",
+            "مايو",
+            "يونيو",
+            "يوليو",
+            "أغسطس",
+            "سبتمبر",
+            "أكتوبر",
+            "نوفمبر",
+            "ديسمبر",
         ][idx],
         "fr" => [
-            "janv.", "févr.", "mars", "avr.", "mai", "juin",
-            "juil.", "août", "sept.", "oct.", "nov.", "déc.",
+            "janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.",
+            "nov.", "déc.",
         ][idx],
         "es" => [
-            "ene", "feb", "mar", "abr", "may", "jun",
-            "jul", "ago", "sep", "oct", "nov", "dic",
+            "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic",
         ][idx],
         _ => [
-            "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+            "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
         ][idx],
     }
 }
@@ -195,17 +203,47 @@ mod tests {
         assert_eq!(direction_for("en"), Direction::Ltr);
 
         for c in AdhkarCatalog::all() {
-            assert_ne!(t("ar", &c.title_key), c.title_key.as_str(), "missing ar key {}", c.title_key);
-            assert_ne!(t("en", &c.title_key), c.title_key.as_str(), "missing en key {}", c.title_key);
+            assert_ne!(
+                t("ar", &c.title_key),
+                c.title_key.as_str(),
+                "missing ar key {}",
+                c.title_key
+            );
+            assert_ne!(
+                t("en", &c.title_key),
+                c.title_key.as_str(),
+                "missing en key {}",
+                c.title_key
+            );
         }
         for d in IslamicObservanceCatalog::all() {
-            assert_ne!(t("ar", d.display_key), d.display_key, "missing ar key {}", d.display_key);
-            assert_ne!(t("en", d.display_key), d.display_key, "missing en key {}", d.display_key);
+            assert_ne!(
+                t("ar", d.display_key),
+                d.display_key,
+                "missing ar key {}",
+                d.display_key
+            );
+            assert_ne!(
+                t("en", d.display_key),
+                d.display_key,
+                "missing en key {}",
+                d.display_key
+            );
         }
         for pkg in CountryCalendarCatalog::all() {
             for d in &pkg.definitions {
-                assert_ne!(t("ar", d.display_key), d.display_key, "missing ar key {}", d.display_key);
-                assert_ne!(t("en", d.display_key), d.display_key, "missing en key {}", d.display_key);
+                assert_ne!(
+                    t("ar", d.display_key),
+                    d.display_key,
+                    "missing ar key {}",
+                    d.display_key
+                );
+                assert_ne!(
+                    t("en", d.display_key),
+                    d.display_key,
+                    "missing en key {}",
+                    d.display_key
+                );
             }
         }
     }

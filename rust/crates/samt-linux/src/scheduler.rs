@@ -376,7 +376,10 @@ impl RuntimeController {
             .unwrap_or("");
             let next_time = snap.next_prayer_time_hm.as_deref().unwrap_or("");
             let muted_suffix = if st.muted {
-                format!(" [{}]", i18n::t(&st.settings.language, "action.muted_badge"))
+                format!(
+                    " [{}]",
+                    i18n::t(&st.settings.language, "action.muted_badge")
+                )
             } else {
                 String::new()
             };
@@ -461,15 +464,27 @@ impl RuntimeController {
                 st.cached_schedule = None;
             }
 
-            let needs_recalc = st.cached_schedule.as_ref().is_none_or(|(d, lid, rev, _, _)| {
-                *d != today || *lid != location.id || *rev != st.settings_rev
-            });
+            let needs_recalc = st
+                .cached_schedule
+                .as_ref()
+                .is_none_or(|(d, lid, rev, _, _)| {
+                    *d != today || *lid != location.id || *rev != st.settings_rev
+                });
             if needs_recalc {
                 let today_sched = PrayerEngine::calculate(today, &location, &profile, Some(tz));
-                let tomorrow_sched =
-                    PrayerEngine::calculate(today + TimeDelta::days(1), &location, &profile, Some(tz));
-                st.cached_schedule =
-                    Some((today, location.id, st.settings_rev, today_sched, tomorrow_sched));
+                let tomorrow_sched = PrayerEngine::calculate(
+                    today + TimeDelta::days(1),
+                    &location,
+                    &profile,
+                    Some(tz),
+                );
+                st.cached_schedule = Some((
+                    today,
+                    location.id,
+                    st.settings_rev,
+                    today_sched,
+                    tomorrow_sched,
+                ));
             }
             let today_sched = st.cached_schedule.as_ref().unwrap().3.clone();
 
@@ -607,16 +622,14 @@ impl RuntimeController {
                         && in_clock_window(now_time, &st.settings.adhkar_morning_time)
                     {
                         st.last_adhkar_morning = Some(today);
-                        st.flow
-                            .queue_adhkar(AdhkarCollectionKind::Morning, now_utc);
+                        st.flow.queue_adhkar(AdhkarCollectionKind::Morning, now_utc);
                     }
                     if st.settings.adhkar_evening_enabled
                         && st.last_adhkar_evening != Some(today)
                         && in_clock_window(now_time, &st.settings.adhkar_evening_time)
                     {
                         st.last_adhkar_evening = Some(today);
-                        st.flow
-                            .queue_adhkar(AdhkarCollectionKind::Evening, now_utc);
+                        st.flow.queue_adhkar(AdhkarCollectionKind::Evening, now_utc);
                     }
                     if st.settings.adhkar_sleep_enabled
                         && st.last_adhkar_sleep != Some(today)
@@ -660,7 +673,11 @@ impl RuntimeController {
                         prayer_localized
                     )
                 } else {
-                    format!("{} {}", i18n::t(&lang, "notify.before_title"), prayer_localized)
+                    format!(
+                        "{} {}",
+                        i18n::t(&lang, "notify.before_title"),
+                        prayer_localized
+                    )
                 };
                 let body = if is_start {
                     format!("{} — {}", LatinDigits::ensure_latin(&loc_name), time_hm)
@@ -685,16 +702,13 @@ impl RuntimeController {
                     lang: lang.clone(),
                     palette,
                 });
-            let sound_id = item
-                .channels
-                .contains(NotificationChannel::AUDIO)
-                .then(|| {
-                    if is_start {
-                        settings.adhan_sound_id.clone()
-                    } else {
-                        settings.pre_alert_sound_id.clone()
-                    }
-                });
+            let sound_id = item.channels.contains(NotificationChannel::AUDIO).then(|| {
+                if is_start {
+                    settings.adhan_sound_id.clone()
+                } else {
+                    settings.pre_alert_sound_id.clone()
+                }
+            });
             let (name_ar, name_en) = prayer_names(item.prayer);
             self.begin_alert(
                 AlertRequest {
@@ -845,7 +859,8 @@ mod tests {
                 eprintln!("skipped: no audio output on this host");
                 return None;
             }
-            let dir = std::env::temp_dir().join(format!("samt-sched-{name}-{}", std::process::id()));
+            let dir =
+                std::env::temp_dir().join(format!("samt-sched-{name}-{}", std::process::id()));
             std::fs::create_dir_all(&dir).unwrap();
             let track = dir.join("silence.wav");
             write_silence(&track, TRACK);
@@ -889,7 +904,10 @@ mod tests {
         }
 
         fn alert_on_screen(&self) -> bool {
-            self.ctrl.status_snapshot(Utc::now(), true).active_alert.is_some()
+            self.ctrl
+                .status_snapshot(Utc::now(), true)
+                .active_alert
+                .is_some()
         }
 
         fn opened(&self) -> Vec<AdhkarCollectionKind> {
@@ -906,7 +924,9 @@ mod tests {
 
     #[test]
     fn adhkar_open_only_after_the_muted_track_has_finished() {
-        let Some(rig) = Rig::new("finish") else { return };
+        let Some(rig) = Rig::new("finish") else {
+            return;
+        };
         let started = Instant::now();
         rig.ctrl.trigger_test_overlay();
         rig.ctrl.set_muted(true);

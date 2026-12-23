@@ -33,8 +33,8 @@ pub use domain::{
 pub use formatting::LatinDigits;
 pub use locations::KnownLocations;
 pub use notifications::{
-    NotificationPlanner, NotificationRulesComposer, NotificationRulesUiModel,
-    PlannedNotification, PlannedNotificationKind,
+    NotificationPlanner, NotificationRulesComposer, NotificationRulesUiModel, PlannedNotification,
+    PlannedNotificationKind,
 };
 pub use storage::{SettingsJson, SettingsStore, StorageError};
 pub use time::{HijriConverter, HijriDate, NextPrayerInfo, PrayerTimeline};

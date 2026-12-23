@@ -43,7 +43,9 @@ pub enum IpcRequest {
     Status,
     DismissAlert,
     ToggleMute,
-    SetMute { muted: bool },
+    SetMute {
+        muted: bool,
+    },
     TestOverlay,
     OpenAdhkar {
         #[serde(default)]
@@ -196,7 +198,8 @@ pub fn build_status_snapshot(
         .cloned()
         .unwrap_or_else(KnownLocations::kennadsa);
     let profile = settings.get_active_calculation_profile();
-    let tz = KnownLocations::resolve_timezone(&location.time_zone_id, location.country_code.as_deref());
+    let tz =
+        KnownLocations::resolve_timezone(&location.time_zone_id, location.country_code.as_deref());
     let now_local_tz = now_utc.with_timezone(&tz);
     let now_fixed = now_local_tz.fixed_offset();
     let today = now_fixed.date_naive();
@@ -206,12 +209,8 @@ pub fn build_status_snapshot(
     let tomorrow_sched = PrayerEngine::calculate(tomorrow, &location, &profile, Some(tz));
     let next = PrayerTimeline::get_next_with_tomorrow(&today_sched, &tomorrow_sched, now_fixed);
 
-    let yesterday_sched = PrayerEngine::calculate(
-        today - TimeDelta::days(1),
-        &location,
-        &profile,
-        Some(tz),
-    );
+    let yesterday_sched =
+        PrayerEngine::calculate(today - TimeDelta::days(1), &location, &profile, Some(tz));
     let previous =
         PrayerTimeline::get_previous_with_yesterday(&yesterday_sched, &today_sched, now_fixed);
 
@@ -470,7 +469,11 @@ mod tests {
         })
         .unwrap();
 
-        assert!(send_request(server.path(), &IpcRequest::Activate).unwrap().ok);
+        assert!(
+            send_request(server.path(), &IpcRequest::Activate)
+                .unwrap()
+                .ok
+        );
         assert!(activated.load(Ordering::SeqCst));
 
         let mute_resp = send_request(server.path(), &IpcRequest::ToggleMute).unwrap();

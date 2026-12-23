@@ -24,9 +24,9 @@ impl LatinDigits {
     }
 
     pub fn contains_indic_digits(input: &str) -> bool {
-        input.chars().any(|ch| {
-            matches!(ch, '\u{0660}'..='\u{0669}' | '\u{06F0}'..='\u{06F9}')
-        })
+        input
+            .chars()
+            .any(|ch| matches!(ch, '\u{0660}'..='\u{0669}' | '\u{06F0}'..='\u{06F9}'))
     }
 
     pub fn time_hm(dt: DateTime<FixedOffset>) -> String {

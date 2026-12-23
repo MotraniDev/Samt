@@ -19,7 +19,10 @@ pub enum ToneKind {
 }
 
 enum AudioCmd {
-    Play { playback: u64, source: ResolvedAudio },
+    Play {
+        playback: u64,
+        source: ResolvedAudio,
+    },
     SetMuted(bool),
     Stop,
 }
@@ -289,12 +292,18 @@ fn open_sink(
         ResolvedAudio::File(path) => {
             let file = File::open(&path)
                 .inspect_err(|err| {
-                    eprintln!("samt-linux: failed to open audio {} ({err})", path.display());
+                    eprintln!(
+                        "samt-linux: failed to open audio {} ({err})",
+                        path.display()
+                    );
                 })
                 .ok()?;
             let decoder = Decoder::new(BufReader::new(file))
                 .inspect_err(|err| {
-                    eprintln!("samt-linux: failed to decode audio {} ({err})", path.display());
+                    eprintln!(
+                        "samt-linux: failed to decode audio {} ({err})",
+                        path.display()
+                    );
                 })
                 .ok()?;
             eprintln!("samt-linux: playing audio {}", path.display());

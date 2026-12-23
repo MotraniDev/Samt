@@ -15,7 +15,10 @@ pub struct NextPrayerInfo {
 pub struct PrayerTimeline;
 
 impl PrayerTimeline {
-    pub fn get_next(schedule: &PrayerSchedule, now: DateTime<FixedOffset>) -> Option<NextPrayerInfo> {
+    pub fn get_next(
+        schedule: &PrayerSchedule,
+        now: DateTime<FixedOffset>,
+    ) -> Option<NextPrayerInfo> {
         let mut best: Option<NextPrayerInfo> = None;
         let is_friday = schedule.date.weekday() == Weekday::Fri;
 
@@ -133,7 +136,8 @@ impl HijriConverter {
     // Let's verify exact constant against testdata/parity/timeline-and-extras.json!
     const EPOCH_DAYS_FROM_0001: i64 = 227_014; // 0622-07-16
 
-    const HIJRI_MONTH_DAYS: [i64; 13] = [0, 30, 59, 89, 118, 148, 177, 207, 236, 266, 295, 325, 355];
+    const HIJRI_MONTH_DAYS: [i64; 13] =
+        [0, 30, 59, 89, 118, 148, 177, 207, 236, 266, 295, 325, 355];
 
     pub fn clamp_day_offset(day_offset: i32) -> i32 {
         day_offset.clamp(Self::MIN_DAY_OFFSET, Self::MAX_DAY_OFFSET)

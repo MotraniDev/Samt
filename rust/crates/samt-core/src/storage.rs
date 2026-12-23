@@ -127,7 +127,11 @@ impl SettingsJson {
         let locations: Vec<LocationProfile> = if settings.locations.is_empty() {
             Self::create_default().locations
         } else {
-            settings.locations.into_iter().map(normalize_location).collect()
+            settings
+                .locations
+                .into_iter()
+                .map(normalize_location)
+                .collect()
         };
 
         let active_location_id = match settings.active_location_id {
@@ -279,8 +283,10 @@ fn normalize_audio(audio: AudioProfile) -> AudioProfile {
         .file_path
         .as_deref()
         .is_none_or(|s| s.trim().is_empty());
-    if matches!(audio.source, AudioSource::WindowsDefault | AudioSource::Bundled)
-        && missing_sound
+    if matches!(
+        audio.source,
+        AudioSource::WindowsDefault | AudioSource::Bundled
+    ) && missing_sound
         && missing_file
     {
         return SettingsJson::create_default_audio();
@@ -360,7 +366,9 @@ fn normalize_special_day_muted_ids(ids: Vec<String>) -> Vec<String> {
     out
 }
 
-fn normalize_user_calendar_reminders(items: Vec<UserCalendarReminder>) -> Vec<UserCalendarReminder> {
+fn normalize_user_calendar_reminders(
+    items: Vec<UserCalendarReminder>,
+) -> Vec<UserCalendarReminder> {
     let mut out = Vec::new();
     for mut item in items {
         let title = item.title.trim().to_string();
@@ -407,7 +415,10 @@ impl SettingsStore {
             return PathBuf::from(xdg).join("samt");
         }
         let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-        PathBuf::from(home).join(".local").join("share").join("samt")
+        PathBuf::from(home)
+            .join(".local")
+            .join("share")
+            .join("samt")
     }
 
     pub fn default_path() -> PathBuf {

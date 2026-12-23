@@ -77,7 +77,10 @@ mod tests {
 
     #[test]
     fn converts_arabic_indic_and_eastern_digits_to_latin() {
-        assert_eq!(ensure_latin_digits("الأذان الساعة ١٥:٤٢"), "الأذان الساعة 15:42");
+        assert_eq!(
+            ensure_latin_digits("الأذان الساعة ١٥:٤٢"),
+            "الأذان الساعة 15:42"
+        );
         assert_eq!(ensure_latin_digits("۰۱۲۳۴۵۶۷۸۹"), "0123456789");
         assert_eq!(ensure_latin_digits("05:42"), "05:42");
     }

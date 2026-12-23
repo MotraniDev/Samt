@@ -188,8 +188,7 @@ impl AdhkarBasmala {
     pub const CHROME_TEXT: &'static str = "بسم الله الرحمن الرحيم";
     pub const ISTIADHAH_CHROME_TEXT: &'static str = "أعوذ بالله من الشيطان الرجيم";
     pub const VOCALIZED_PREFIX: &'static str = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
-    pub const ISTIADHAH_VOCALIZED_PREFIX: &'static str =
-        "أَعُوذُ بِاللهِ مِنَ الشَّيْطَانِ الرَّجِيمِ";
+    pub const ISTIADHAH_VOCALIZED_PREFIX: &'static str = "أَعُوذُ بِاللهِ مِنَ الشَّيْطَانِ الرَّجِيمِ";
 
     pub const fn shows_basmala(item: &AdhkarItem) -> bool {
         item.is_quranic_surah || item.is_ayat_al_kursi
@@ -344,7 +343,11 @@ mod tests {
         let total_items: usize = all.iter().map(|c| c.items.len()).sum();
         assert_eq!(total_items, 135);
 
-        let schedulable: Vec<_> = all.iter().filter(|c| c.is_schedulable).map(|c| c.kind).collect();
+        let schedulable: Vec<_> = all
+            .iter()
+            .filter(|c| c.is_schedulable)
+            .map(|c| c.kind)
+            .collect();
         assert_eq!(
             schedulable,
             vec![
@@ -354,7 +357,12 @@ mod tests {
                 AdhkarCollectionKind::AfterPrayer,
             ]
         );
-        assert_eq!(AdhkarCatalog::get(AdhkarCollectionKind::Morning).items.len(), 30);
+        assert_eq!(
+            AdhkarCatalog::get(AdhkarCollectionKind::Morning)
+                .items
+                .len(),
+            30
+        );
     }
 
     #[test]

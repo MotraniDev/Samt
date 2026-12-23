@@ -272,9 +272,13 @@ fn reader_view(s: &State, kind: AdhkarCollectionKind, p: Palette) -> El {
                 .fill(fill)
                 .on_press(move |st: &mut State| st.adhkar.active_index = i)
                 .child(
-                    text(if done { "✓".to_string() } else { (i + 1).to_string() })
-                        .font(TextStyle::new(11.0, 600.0).family(NUMERIC_FAMILY).lh(14.0))
-                        .color(ink),
+                    text(if done {
+                        "✓".to_string()
+                    } else {
+                        (i + 1).to_string()
+                    })
+                    .font(TextStyle::new(11.0, 600.0).family(NUMERIC_FAMILY).lh(14.0))
+                    .color(ink),
                 )
         })
         .collect();
@@ -530,12 +534,8 @@ fn count_once(st: &mut State, item: &AdhkarItem, idx: usize, total: usize) {
 
 fn advance_if_done(st: &mut State, item: &AdhkarItem, idx: usize, total: usize) {
     let done = st.adhkar.session.is_item_complete(item);
-    if !AdhkarAutoAdvance::should_advance(
-        st.settings.adhkar_auto_advance_enabled,
-        done,
-        idx,
-        total,
-    ) {
+    if !AdhkarAutoAdvance::should_advance(st.settings.adhkar_auto_advance_enabled, done, idx, total)
+    {
         return;
     }
     let Some(app) = st.app_handle.clone() else {

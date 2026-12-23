@@ -23,8 +23,7 @@ fn load_json<T: for<'de> Deserialize<'de>>(rel_path: &str) -> T {
     let path = repo_root().join(rel_path);
     let raw = fs::read_to_string(&path)
         .unwrap_or_else(|e| panic!("failed to read {}: {e}", path.display()));
-    serde_json::from_str(&raw)
-        .unwrap_or_else(|e| panic!("failed to parse {}: {e}", path.display()))
+    serde_json::from_str(&raw).unwrap_or_else(|e| panic!("failed to parse {}: {e}", path.display()))
 }
 
 fn parse_dt(s: &str) -> DateTime<FixedOffset> {
@@ -135,7 +134,11 @@ fn matches_prayer_schedule_golden_fixtures() {
             &case.location.time_zone_id,
             case.location.country_code.as_deref(),
         );
-        assert_eq!(iana, case.location.iana_time_zone_id, "{}: IANA TZ", case.name);
+        assert_eq!(
+            iana, case.location.iana_time_zone_id,
+            "{}: IANA TZ",
+            case.name
+        );
 
         let fixed_friday = case
             .location
@@ -152,7 +155,9 @@ fn matches_prayer_schedule_golden_fixtures() {
             country_code: case.location.country_code,
             friday_time_mode: case.location.friday_time_mode,
             fixed_friday_local_time: fixed_friday,
-            suppress_dhuhr_notifications_on_friday: case.location.suppress_dhuhr_notifications_on_friday,
+            suppress_dhuhr_notifications_on_friday: case
+                .location
+                .suppress_dhuhr_notifications_on_friday,
             altitude_meters: case.location.altitude_meters,
             extra: BTreeMap::new(),
         };
@@ -186,20 +191,38 @@ fn matches_prayer_schedule_golden_fixtures() {
         let date = parse_date(&case.date);
         let sched = PrayerEngine::calculate(date, &loc, &prof, None);
 
-        assert_eq!(sched.raw_times.len(), case.raw_times.len(), "{}: raw count", case.name);
+        assert_eq!(
+            sched.raw_times.len(),
+            case.raw_times.len(),
+            "{}: raw count",
+            case.name
+        );
         for (k, exp) in &case.raw_times {
             let ev = PrayerEvent::parse_ignore_case(k).unwrap();
             let got = sched.raw_times[&ev];
             let exp_dt = parse_dt(exp);
-            assert_eq!(got, exp_dt, "{}: raw {k} mismatch (got {got}, exp {exp_dt})", case.name);
+            assert_eq!(
+                got, exp_dt,
+                "{}: raw {k} mismatch (got {got}, exp {exp_dt})",
+                case.name
+            );
         }
 
-        assert_eq!(sched.times.len(), case.times.len(), "{}: times count", case.name);
+        assert_eq!(
+            sched.times.len(),
+            case.times.len(),
+            "{}: times count",
+            case.name
+        );
         for (k, exp) in &case.times {
             let ev = PrayerEvent::parse_ignore_case(k).unwrap();
             let got = sched.times[&ev];
             let exp_dt = parse_dt(exp);
-            assert_eq!(got, exp_dt, "{}: final {k} mismatch (got {got}, exp {exp_dt})", case.name);
+            assert_eq!(
+                got, exp_dt,
+                "{}: final {k} mismatch (got {got}, exp {exp_dt})",
+                case.name
+            );
         }
     }
 }
@@ -282,7 +305,11 @@ fn schedule_from_map(date: NaiveDate, map: &BTreeMap<String, String>) -> samt_co
     }
 }
 
-fn assert_planned_eq(case_name: &str, got: &[samt_core::PlannedNotification], exp: &[ExpectedPlanned]) {
+fn assert_planned_eq(
+    case_name: &str,
+    got: &[samt_core::PlannedNotification],
+    exp: &[ExpectedPlanned],
+) {
     assert_eq!(got.len(), exp.len(), "{case_name}: count mismatch");
     for (g, e) in got.iter().zip(exp.iter()) {
         assert_eq!(g.id, e.id, "{case_name}: id");
@@ -292,7 +319,11 @@ fn assert_planned_eq(case_name: &str, got: &[samt_core::PlannedNotification], ex
         let exp_ch = NotificationChannel::parse_dotnet_string(&e.channels).unwrap();
         assert_eq!(g.channels, exp_ch, "{case_name}: channels");
         assert_eq!(g.offset_minutes, e.offset_minutes, "{case_name}: offset");
-        assert_eq!(g.fire_at_display_time(), e.fire_at_display_time, "{case_name}: display time");
+        assert_eq!(
+            g.fire_at_display_time(),
+            e.fire_at_display_time,
+            "{case_name}: display time"
+        );
     }
 }
 
@@ -302,7 +333,12 @@ fn matches_notification_planner_golden_fixtures() {
 
     for c in &file.plan_cases {
         let sched = schedule_from_map(parse_date(&c.date), &c.schedule_times);
-        let got = NotificationPlanner::plan(&sched, &c.rules_json, parse_dt(&c.now), c.suppress_dhuhr_on_friday);
+        let got = NotificationPlanner::plan(
+            &sched,
+            &c.rules_json,
+            parse_dt(&c.now),
+            c.suppress_dhuhr_on_friday,
+        );
         assert_planned_eq(&c.name, &got, &c.expected);
     }
 
@@ -321,9 +357,21 @@ fn matches_notification_planner_golden_fixtures() {
 
     for c in &file.composer_parse {
         let model = NotificationRulesComposer::parse(&c.rules_json);
-        assert_eq!(model.general_before_minutes, c.general_before_minutes, "{}: general min", c.name);
-        assert_eq!(model.before_alerts_enabled, c.before_alerts_enabled, "{}: before enabled", c.name);
-        assert_eq!(model.start_alerts_enabled, c.start_alerts_enabled, "{}: start enabled", c.name);
+        assert_eq!(
+            model.general_before_minutes, c.general_before_minutes,
+            "{}: general min",
+            c.name
+        );
+        assert_eq!(
+            model.before_alerts_enabled, c.before_alerts_enabled,
+            "{}: before enabled",
+            c.name
+        );
+        assert_eq!(
+            model.start_alerts_enabled, c.start_alerts_enabled,
+            "{}: start enabled",
+            c.name
+        );
         assert_eq!(
             model.before_channels,
             NotificationChannel::parse_dotnet_string(&c.before_channels).unwrap(),
@@ -336,10 +384,26 @@ fn matches_notification_planner_golden_fixtures() {
             "{}: start channels",
             c.name
         );
-        let got_before: Vec<String> = model.before_enabled_prayers.iter().map(|p| p.as_str().to_string()).collect();
-        let got_start: Vec<String> = model.start_enabled_prayers.iter().map(|p| p.as_str().to_string()).collect();
-        assert_eq!(got_before, c.before_enabled_prayers, "{}: before prayers", c.name);
-        assert_eq!(got_start, c.start_enabled_prayers, "{}: start prayers", c.name);
+        let got_before: Vec<String> = model
+            .before_enabled_prayers
+            .iter()
+            .map(|p| p.as_str().to_string())
+            .collect();
+        let got_start: Vec<String> = model
+            .start_enabled_prayers
+            .iter()
+            .map(|p| p.as_str().to_string())
+            .collect();
+        assert_eq!(
+            got_before, c.before_enabled_prayers,
+            "{}: before prayers",
+            c.name
+        );
+        assert_eq!(
+            got_start, c.start_enabled_prayers,
+            "{}: start prayers",
+            c.name
+        );
         let got_ex: BTreeMap<String, Option<i32>> = model
             .before_exceptions
             .iter()
@@ -409,8 +473,18 @@ fn matches_timeline_hijri_qibla_golden_fixtures() {
             (None, None) => {}
             (Some(n), Some(exp_ev)) => {
                 assert_eq!(n.event.as_str(), exp_ev.as_str(), "{}: event", c.name);
-                assert_eq!(n.time, parse_dt(c.expected_time.as_ref().unwrap()), "{}: time", c.name);
-                assert_eq!(Some(n.remaining.num_seconds()), c.expected_remaining_seconds, "{}: secs", c.name);
+                assert_eq!(
+                    n.time,
+                    parse_dt(c.expected_time.as_ref().unwrap()),
+                    "{}: time",
+                    c.name
+                );
+                assert_eq!(
+                    Some(n.remaining.num_seconds()),
+                    c.expected_remaining_seconds,
+                    "{}: secs",
+                    c.name
+                );
                 assert_eq!(
                     Some(PrayerTimeline::format_countdown(n.remaining)),
                     c.expected_countdown,
@@ -441,7 +515,12 @@ fn matches_timeline_hijri_qibla_golden_fixtures() {
             "from_gregorian({d}, {})",
             c.day_offset
         );
-        assert_eq!(h.is_ramadan(), c.is_ramadan, "is_ramadan({d}, {})", c.day_offset);
+        assert_eq!(
+            h.is_ramadan(),
+            c.is_ramadan,
+            "is_ramadan({d}, {})",
+            c.day_offset
+        );
         assert_eq!(
             HijriConverter::to_gregorian(h, c.day_offset),
             parse_date(&c.round_trip_gregorian),
@@ -513,7 +592,10 @@ fn settings_json_normalizes_and_preserves_windows_fields_losslessly() {
     assert_eq!(rich.adhan_sound_id, "adhan-alaqsa");
     assert_eq!(rich.default_audio.source, samt_core::AudioSource::Library);
     assert_eq!(rich.locations[0].country_code.as_deref(), Some("DZ"));
-    assert_eq!(rich.locations[0].time_zone_id, KnownLocations::ALGERIA_TIMEZONE_ID);
+    assert_eq!(
+        rich.locations[0].time_zone_id,
+        KnownLocations::ALGERIA_TIMEZONE_ID
+    );
 
     // Minute adjustments: clamped -500 -> -180, unknown dropped, 0 dropped, fajr canonicalized.
     assert_eq!(rich.minute_adjustments.get("Fajr").copied(), Some(2));
@@ -541,22 +623,36 @@ fn settings_json_normalizes_and_preserves_windows_fields_losslessly() {
     // Check promoted typed Phase 8/9 fields match rich_normalized.
     assert_eq!(
         Some(rich.adhkar_morning_time.as_str()),
-        file.rich_normalized.get("adhkarMorningTime").and_then(|v| v.as_str())
+        file.rich_normalized
+            .get("adhkarMorningTime")
+            .and_then(|v| v.as_str())
     );
     assert_eq!(
         Some(rich.adhkar_evening_time.as_str()),
-        file.rich_normalized.get("adhkarEveningTime").and_then(|v| v.as_str())
+        file.rich_normalized
+            .get("adhkarEveningTime")
+            .and_then(|v| v.as_str())
     );
     assert_eq!(
         Some(rich.adhkar_after_prayer_delay_minutes as i64),
-        file.rich_normalized.get("adhkarAfterPrayerDelayMinutes").and_then(|v| v.as_i64())
+        file.rich_normalized
+            .get("adhkarAfterPrayerDelayMinutes")
+            .and_then(|v| v.as_i64())
     );
     assert_eq!(
         rich.calendar_country_override.as_deref(),
-        file.rich_normalized.get("calendarCountryOverride").and_then(|v| v.as_str())
+        file.rich_normalized
+            .get("calendarCountryOverride")
+            .and_then(|v| v.as_str())
     );
-    assert_eq!(rich.special_day_muted_ids, vec!["islamic.eid_fitr".to_string()]);
-    assert_eq!(rich.calendar_primary_mode, samt_core::CalendarPrimaryMode::Gregorian);
+    assert_eq!(
+        rich.special_day_muted_ids,
+        vec!["islamic.eid_fitr".to_string()]
+    );
+    assert_eq!(
+        rich.calendar_primary_mode,
+        samt_core::CalendarPrimaryMode::Gregorian
+    );
     assert_eq!(
         rich.calendar_reminder_delivery,
         samt_core::CalendarReminderDelivery::WINDOWS_NOTIFICATION
@@ -575,9 +671,18 @@ fn settings_json_normalizes_and_preserves_windows_fields_losslessly() {
     let resaved = SettingsJson::serialize(&rich).unwrap();
     let val: serde_json::Value = serde_json::from_str(&resaved).unwrap();
     assert_eq!(val["userCalendarReminders"][0]["googleEventId"], "evt_123");
-    assert_eq!(val["googleCalendarLink"]["accountEmail"], "user@example.com");
-    assert_eq!(val["calendarSyncTombstones"][0]["googleEventId"], "evt_deleted");
+    assert_eq!(
+        val["googleCalendarLink"]["accountEmail"],
+        "user@example.com"
+    );
+    assert_eq!(
+        val["calendarSyncTombstones"][0]["googleEventId"],
+        "evt_deleted"
+    );
     assert_eq!(val["specialDayRemindersEnabled"], true);
     assert_eq!(val["adhkarSleepTime"], "23:15");
-    assert_eq!(val["locations"][0]["timeZoneId"], KnownLocations::ALGERIA_TIMEZONE_ID);
+    assert_eq!(
+        val["locations"][0]["timeZoneId"],
+        KnownLocations::ALGERIA_TIMEZONE_ID
+    );
 }

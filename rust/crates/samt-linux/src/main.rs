@@ -35,11 +35,12 @@ use crate::adhkar_view::AdhkarUiState;
 use crate::audio::AudioController;
 use crate::calendar_view::CalendarUiState;
 use crate::overlay::OverlayState;
-use crate::rtl::{Direction, align_end, align_start, bidi_isolate_ltr, ensure_latin_digits, logical_row};
+use crate::rtl::{
+    Direction, align_end, align_start, bidi_isolate_ltr, ensure_latin_digits, logical_row,
+};
 use crate::scheduler::RuntimeController;
 use crate::theme::{
-    DISPLAY_FAMILY, NUMERIC_FAMILY, Palette, SAMT_FONTS, ThemePackage, UI_FAMILY,
-    env_reduce_motion,
+    DISPLAY_FAMILY, NUMERIC_FAMILY, Palette, SAMT_FONTS, ThemePackage, UI_FAMILY, env_reduce_motion,
 };
 use crate::updates::UpdateCheckState;
 
@@ -286,19 +287,16 @@ fn small_stepper(
         Direction::Ltr,
         [
             pill_button(format!("{key_prefix}/dec"), "−", false, p, on_dec),
-            row()
-                .px(8.0)
-                .py(4.0)
-                .child(
-                    text(ensure_latin_digits(value_text))
-                        .font(
-                            TextStyle::new(13.0, 600.0)
-                                .family(NUMERIC_FAMILY)
-                                .lh(18.0)
-                                .features("'tnum' 1"),
-                        )
-                        .color(p.gold_soft),
-                ),
+            row().px(8.0).py(4.0).child(
+                text(ensure_latin_digits(value_text))
+                    .font(
+                        TextStyle::new(13.0, 600.0)
+                            .family(NUMERIC_FAMILY)
+                            .lh(18.0)
+                            .features("'tnum' 1"),
+                    )
+                    .color(p.gold_soft),
+            ),
             pill_button(format!("{key_prefix}/inc"), "+", false, p, on_inc),
         ],
     )
@@ -470,9 +468,12 @@ fn prayer_row(props: PrayerRowProps<'_>, dir: Direction, lang: &str, p: Palette)
         adjustment,
     } = props;
     let is_rtl = dir.is_rtl();
-    let name_style = TextStyle::new(if is_rtl { 19.0 } else { 15.5 }, if is_next { 700.0 } else { 400.0 })
-        .family(if is_rtl { DISPLAY_FAMILY } else { UI_FAMILY })
-        .lh(26.0);
+    let name_style = TextStyle::new(
+        if is_rtl { 19.0 } else { 15.5 },
+        if is_next { 700.0 } else { 400.0 },
+    )
+    .family(if is_rtl { DISPLAY_FAMILY } else { UI_FAMILY })
+    .lh(26.0);
     let time_style = TextStyle::new(17.0, 600.0)
         .family(NUMERIC_FAMILY)
         .lh(24.0)
@@ -558,12 +559,8 @@ fn today_view(s: &State, p: Palette) -> El {
     let qibla = QiblaCalculator::calculate(loc.latitude, loc.longitude);
     let octant = QiblaCalculator::compass_octant_key(qibla.bearing_degrees);
 
-    let sched_prev = PrayerEngine::calculate(
-        today - chrono::TimeDelta::days(1),
-        &loc,
-        &profile,
-        Some(tz),
-    );
+    let sched_prev =
+        PrayerEngine::calculate(today - chrono::TimeDelta::days(1), &loc, &profile, Some(tz));
     let previous = PrayerTimeline::get_previous_with_yesterday(&sched_prev, &sched, now_fixed);
 
     let qibla_line = format!(
@@ -594,7 +591,15 @@ fn today_view(s: &State, p: Palette) -> El {
         (Some(alert), _) => adhan_now_hero(hero_frame, alert, lang, is_rtl, p),
         (None, next) => {
             let hero = match next {
-                Some(n) => countdown_hero(hero_frame, previous, (n.event, n.time), now_fixed, dir, lang, p),
+                Some(n) => countdown_hero(
+                    hero_frame,
+                    previous,
+                    (n.event, n.time),
+                    now_fixed,
+                    dir,
+                    lang,
+                    p,
+                ),
                 None => hero_frame,
             };
             hero.child(
@@ -645,16 +650,23 @@ fn today_view(s: &State, p: Palette) -> El {
     }
 
     let imsak_str = sched.imsak().map(LatinDigits::time_hm).unwrap_or_default();
-    let midnight_str = sched.midnight().map(LatinDigits::time_hm).unwrap_or_default();
+    let midnight_str = sched
+        .midnight()
+        .map(LatinDigits::time_hm)
+        .unwrap_or_default();
     let meta_footer = logical_row(
         dir,
         [
             text(format!("{}: {}", i18n::t(lang, "hero.imsak"), imsak_str))
                 .font(TextStyle::new(12.0, 400.0).family(UI_FAMILY).lh(17.0))
                 .color(p.ivory_muted),
-            text(format!("{}: {}", i18n::t(lang, "hero.midnight"), midnight_str))
-                .font(TextStyle::new(12.0, 400.0).family(UI_FAMILY).lh(17.0))
-                .color(p.ivory_muted),
+            text(format!(
+                "{}: {}",
+                i18n::t(lang, "hero.midnight"),
+                midnight_str
+            ))
+            .font(TextStyle::new(12.0, 400.0).family(UI_FAMILY).lh(17.0))
+            .color(p.ivory_muted),
         ],
     )
     .w_full()
@@ -707,10 +719,7 @@ fn today_view(s: &State, p: Palette) -> El {
         ));
     }
 
-    let action_bar = logical_row(dir, actions)
-        .w_full()
-        .gap(8.0)
-        .items_center();
+    let action_bar = logical_row(dir, actions).w_full().gap(8.0).items_center();
 
     col()
         .w_full()
@@ -731,7 +740,10 @@ fn locations_view(s: &State, p: Palette) -> El {
     for loc in &s.settings.locations {
         let loc_id = loc.id;
         let is_active = Some(loc_id) == active_id;
-        let coords = format!("{:.2}, {:.2} · {}", loc.latitude, loc.longitude, loc.time_zone_id);
+        let coords = format!(
+            "{:.2}, {:.2} · {}",
+            loc.latitude, loc.longitude, loc.time_zone_id
+        );
 
         let info = align_start(col().gap(2.0), dir)
             .child(
@@ -786,8 +798,19 @@ fn locations_view(s: &State, p: Palette) -> El {
             .radius(10.0)
             .items_center()
             .justify_between()
-            .fill(if is_active { p.surface_active } else { p.bg_top.alpha(0.45) })
-            .border(1.0, if is_active { p.active_border } else { p.hairline });
+            .fill(if is_active {
+                p.surface_active
+            } else {
+                p.bg_top.alpha(0.45)
+            })
+            .border(
+                1.0,
+                if is_active {
+                    p.active_border
+                } else {
+                    p.hairline
+                },
+            );
         saved_card = saved_card.child(item_row);
     }
 
@@ -816,27 +839,47 @@ fn locations_view(s: &State, p: Palette) -> El {
 
     let mut add_card = section_card(i18n::t(lang, "locations.add_title"), dir, p)
         .child(
-            mk_input("add/name", &s.loc_name, i18n::t(lang, "locations.name_placeholder"), false)
-                .on_edit(|s: &mut State| &mut s.loc_name),
+            mk_input(
+                "add/name",
+                &s.loc_name,
+                i18n::t(lang, "locations.name_placeholder"),
+                false,
+            )
+            .on_edit(|s: &mut State| &mut s.loc_name),
         )
         .child(
             logical_row(
                 Direction::Ltr,
                 [
-                    mk_input("add/lat", &s.loc_lat, i18n::t(lang, "locations.lat_placeholder"), true)
-                        .grow(1.0)
-                        .on_edit(|s: &mut State| &mut s.loc_lat),
-                    mk_input("add/lon", &s.loc_lon, i18n::t(lang, "locations.lon_placeholder"), true)
-                        .grow(1.0)
-                        .on_edit(|s: &mut State| &mut s.loc_lon),
+                    mk_input(
+                        "add/lat",
+                        &s.loc_lat,
+                        i18n::t(lang, "locations.lat_placeholder"),
+                        true,
+                    )
+                    .grow(1.0)
+                    .on_edit(|s: &mut State| &mut s.loc_lat),
+                    mk_input(
+                        "add/lon",
+                        &s.loc_lon,
+                        i18n::t(lang, "locations.lon_placeholder"),
+                        true,
+                    )
+                    .grow(1.0)
+                    .on_edit(|s: &mut State| &mut s.loc_lon),
                 ],
             )
             .w_full()
             .gap(8.0),
         )
         .child(
-            mk_input("add/tz", &s.loc_tz, i18n::t(lang, "locations.tz_placeholder"), true)
-                .on_edit(|s: &mut State| &mut s.loc_tz),
+            mk_input(
+                "add/tz",
+                &s.loc_tz,
+                i18n::t(lang, "locations.tz_placeholder"),
+                true,
+            )
+            .on_edit(|s: &mut State| &mut s.loc_tz),
         );
 
     if let Some(err) = &s.loc_error {
@@ -861,7 +904,11 @@ fn locations_view(s: &State, p: Palette) -> El {
                 s.loc_error = Some(i18n::t(s.lang(), "locations.invalid").into());
                 return;
             };
-            if name.is_empty() || tz.is_empty() || !(-90.0..=90.0).contains(&lat) || !(-180.0..=180.0).contains(&lon) {
+            if name.is_empty()
+                || tz.is_empty()
+                || !(-90.0..=90.0).contains(&lat)
+                || !(-180.0..=180.0).contains(&lon)
+            {
                 s.loc_error = Some(i18n::t(s.lang(), "locations.invalid").into());
                 return;
             }
@@ -896,7 +943,10 @@ fn locations_view(s: &State, p: Palette) -> El {
     let mut method_pills_row2 = Vec::new();
     for (idx, preset) in presets.into_iter().enumerate() {
         let pid = preset.id.clone();
-        let active = s.settings.active_calculation_profile_id.eq_ignore_ascii_case(&pid);
+        let active = s
+            .settings
+            .active_calculation_profile_id
+            .eq_ignore_ascii_case(&pid);
         let btn = pill_button(
             format!("method/{pid}"),
             &preset.display_name,
@@ -931,7 +981,9 @@ fn locations_view(s: &State, p: Palette) -> El {
                         i18n::t(lang, "method.asr_standard"),
                         s.settings.asr_madhab == AsrMadhab::Standard,
                         p,
-                        |s: &mut State| s.mutate_settings(|cfg| cfg.asr_madhab = AsrMadhab::Standard),
+                        |s: &mut State| {
+                            s.mutate_settings(|cfg| cfg.asr_madhab = AsrMadhab::Standard)
+                        },
                     ),
                     pill_button(
                         "asr/hanafi",
@@ -959,7 +1011,8 @@ fn locations_view(s: &State, p: Palette) -> El {
                 s.mutate_settings(|cfg| {
                     let v = (cfg.get_minute_adjustment(prayer) - 1).clamp(-180, 180);
                     let key = prayer.as_str().to_string();
-                    cfg.minute_adjustments.retain(|k, _| !k.eq_ignore_ascii_case(&key));
+                    cfg.minute_adjustments
+                        .retain(|k, _| !k.eq_ignore_ascii_case(&key));
                     if v != 0 {
                         cfg.minute_adjustments.insert(key, v);
                     }
@@ -969,7 +1022,8 @@ fn locations_view(s: &State, p: Palette) -> El {
                 s.mutate_settings(|cfg| {
                     let v = (cfg.get_minute_adjustment(prayer) + 1).clamp(-180, 180);
                     let key = prayer.as_str().to_string();
-                    cfg.minute_adjustments.retain(|k, _| !k.eq_ignore_ascii_case(&key));
+                    cfg.minute_adjustments
+                        .retain(|k, _| !k.eq_ignore_ascii_case(&key));
                     if v != 0 {
                         cfg.minute_adjustments.insert(key, v);
                     }
@@ -1044,7 +1098,11 @@ fn sound_card(s: &State, p: Palette) -> El {
             .iter()
             .filter(|item| item.role == role || item.role == SoundCatalogRole::Any)
             .map(|item| {
-                let label = if is_ar { item.display_name_ar } else { item.display_name_en };
+                let label = if is_ar {
+                    item.display_name_ar
+                } else {
+                    item.display_name_en
+                };
                 (item.id.to_string(), label.to_string())
             })
             .chain(
@@ -1239,21 +1297,19 @@ fn settings_view(s: &State, p: Palette) -> El {
         .child(
             logical_row(
                 dir,
-                [
-                    pill_button(
-                        "rules/before_toggle",
-                        if model.before_alerts_enabled {
-                            i18n::t(lang, "settings.on")
-                        } else {
-                            i18n::t(lang, "settings.off")
-                        },
-                        model.before_alerts_enabled,
-                        p,
-                        |s: &mut State| {
-                            update_rules(s, |m| m.before_alerts_enabled = !m.before_alerts_enabled);
-                        },
-                    ),
-                ],
+                [pill_button(
+                    "rules/before_toggle",
+                    if model.before_alerts_enabled {
+                        i18n::t(lang, "settings.on")
+                    } else {
+                        i18n::t(lang, "settings.off")
+                    },
+                    model.before_alerts_enabled,
+                    p,
+                    |s: &mut State| {
+                        update_rules(s, |m| m.before_alerts_enabled = !m.before_alerts_enabled);
+                    },
+                )],
             )
             .gap(8.0),
         )
@@ -1338,7 +1394,10 @@ fn settings_view(s: &State, p: Palette) -> El {
                         p,
                         |s: &mut State| {
                             update_rules(s, |m| {
-                                m.start_channels = if m.start_channels.contains(NotificationChannel::WINDOWS_TOAST) {
+                                m.start_channels = if m
+                                    .start_channels
+                                    .contains(NotificationChannel::WINDOWS_TOAST)
+                                {
                                     m.start_channels.remove(NotificationChannel::WINDOWS_TOAST)
                                 } else {
                                     m.start_channels.union(NotificationChannel::WINDOWS_TOAST)
@@ -1353,11 +1412,12 @@ fn settings_view(s: &State, p: Palette) -> El {
                         p,
                         |s: &mut State| {
                             update_rules(s, |m| {
-                                m.start_channels = if m.start_channels.contains(NotificationChannel::OVERLAY) {
-                                    m.start_channels.remove(NotificationChannel::OVERLAY)
-                                } else {
-                                    m.start_channels.union(NotificationChannel::OVERLAY)
-                                };
+                                m.start_channels =
+                                    if m.start_channels.contains(NotificationChannel::OVERLAY) {
+                                        m.start_channels.remove(NotificationChannel::OVERLAY)
+                                    } else {
+                                        m.start_channels.union(NotificationChannel::OVERLAY)
+                                    };
                             });
                         },
                     ),
@@ -1368,11 +1428,12 @@ fn settings_view(s: &State, p: Palette) -> El {
                         p,
                         |s: &mut State| {
                             update_rules(s, |m| {
-                                m.start_channels = if m.start_channels.contains(NotificationChannel::AUDIO) {
-                                    m.start_channels.remove(NotificationChannel::AUDIO)
-                                } else {
-                                    m.start_channels.union(NotificationChannel::AUDIO)
-                                };
+                                m.start_channels =
+                                    if m.start_channels.contains(NotificationChannel::AUDIO) {
+                                        m.start_channels.remove(NotificationChannel::AUDIO)
+                                    } else {
+                                        m.start_channels.union(NotificationChannel::AUDIO)
+                                    };
                             });
                         },
                     ),
@@ -1735,12 +1796,14 @@ fn settings_view(s: &State, p: Palette) -> El {
             p,
             |s: &mut State| {
                 s.mutate_settings(|cfg| {
-                    cfg.special_day_reminder_time = step_clock_hm(&cfg.special_day_reminder_time, -30)
+                    cfg.special_day_reminder_time =
+                        step_clock_hm(&cfg.special_day_reminder_time, -30)
                 });
             },
             |s: &mut State| {
                 s.mutate_settings(|cfg| {
-                    cfg.special_day_reminder_time = step_clock_hm(&cfg.special_day_reminder_time, 30)
+                    cfg.special_day_reminder_time =
+                        step_clock_hm(&cfg.special_day_reminder_time, 30)
                 });
             },
         ))
@@ -1756,22 +1819,21 @@ fn settings_view(s: &State, p: Palette) -> El {
             p,
             |s: &mut State| {
                 s.mutate_settings(|cfg| {
-                    cfg.hijri_day_offset = HijriConverter::clamp_day_offset(cfg.hijri_day_offset - 1)
+                    cfg.hijri_day_offset =
+                        HijriConverter::clamp_day_offset(cfg.hijri_day_offset - 1)
                 });
             },
             |s: &mut State| {
                 s.mutate_settings(|cfg| {
-                    cfg.hijri_day_offset = HijriConverter::clamp_day_offset(cfg.hijri_day_offset + 1)
+                    cfg.hijri_day_offset =
+                        HijriConverter::clamp_day_offset(cfg.hijri_day_offset + 1)
                 });
             },
         ));
 
     // Updates card (opt-outable notice only; never self-installs on Arch/Linux).
     let update_status_line = match &s.update_state {
-        UpdateCheckState::Idle => format!(
-            "v{}",
-            ensure_latin_digits(updates::CURRENT_VERSION)
-        ),
+        UpdateCheckState::Idle => format!("v{}", ensure_latin_digits(updates::CURRENT_VERSION)),
         UpdateCheckState::Checking => i18n::t(lang, "updates.checking").to_string(),
         UpdateCheckState::UpToDate { current, .. } => format!(
             "{} (v{})",
@@ -1898,8 +1960,8 @@ fn countdown_hero(
     };
     // Breathe once a second; the UI ticks at that rate while visible.
     let dimmed = urgent && !env_reduce_motion() && remaining.num_seconds() % 2 == 0;
-    let title = i18n::t(lang, "hero.time_until")
-        .replace("{prayer}", i18n::prayer_name(lang, next_event));
+    let title =
+        i18n::t(lang, "hero.time_until").replace("{prayer}", i18n::prayer_name(lang, next_event));
 
     let endpoint = |event: PrayerEvent, time: DateTime<FixedOffset>| {
         text(ensure_latin_digits(&format!(
@@ -1918,17 +1980,19 @@ fn countdown_hero(
                 .color(p.ivory),
         )
         .child(
-            text(ensure_latin_digits(&PrayerTimeline::format_countdown_hms(remaining)))
-                .font(
-                    TextStyle::new(72.0, 700.0)
-                        .family(NUMERIC_FAMILY)
-                        .lh(84.0)
-                        .tracking(-1.0)
-                        .features("'tnum' 1"),
-                )
-                .color(accent)
-                .opacity(if dimmed { 0.6 } else { 1.0 })
-                .opacity_motion(Curve::ease_in_out(0.9)),
+            text(ensure_latin_digits(&PrayerTimeline::format_countdown_hms(
+                remaining,
+            )))
+            .font(
+                TextStyle::new(72.0, 700.0)
+                    .family(NUMERIC_FAMILY)
+                    .lh(84.0)
+                    .tracking(-1.0)
+                    .features("'tnum' 1"),
+            )
+            .color(accent)
+            .opacity(if dimmed { 0.6 } else { 1.0 })
+            .opacity_motion(Curve::ease_in_out(0.9)),
         );
 
     if let Some((previous_event, previous_time)) = previous {
@@ -1939,7 +2003,10 @@ fn countdown_hero(
         hero = hero.child(track).child(
             logical_row(
                 dir,
-                [endpoint(previous_event, previous_time), endpoint(next_event, next_time)],
+                [
+                    endpoint(previous_event, previous_time),
+                    endpoint(next_event, next_time),
+                ],
             )
             .w_full()
             .justify_between(),
@@ -1957,7 +2024,9 @@ fn adhan_now_hero(
     p: Palette,
 ) -> El {
     let name = PrayerEvent::parse_ignore_case(&alert.prayer_id)
-        .map_or(alert.prayer_name_en.as_str(), |e| i18n::prayer_name(lang, e));
+        .map_or(alert.prayer_name_en.as_str(), |e| {
+            i18n::prayer_name(lang, e)
+        });
     frame
         .py(26.0)
         .border(2.0, p.gold)
@@ -2093,32 +2162,42 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
                 .w_full()
                 .grow(1.0)
                 .min_h(0.0)
-                .scroll(ScrollSpec { stick_bottom: false })
+                .scroll(ScrollSpec {
+                    stick_bottom: false,
+                })
                 .child(today_col.child(today_view(s, p)))
         }
         Tab::Adhkar => col()
             .w_full()
             .grow(1.0)
             .min_h(0.0)
-            .scroll(ScrollSpec { stick_bottom: false })
+            .scroll(ScrollSpec {
+                stick_bottom: false,
+            })
             .child(adhkar_view::view(s, p)),
         Tab::Calendar => col()
             .w_full()
             .grow(1.0)
             .min_h(0.0)
-            .scroll(ScrollSpec { stick_bottom: false })
+            .scroll(ScrollSpec {
+                stick_bottom: false,
+            })
             .child(calendar_view::view(s, p)),
         Tab::Locations => col()
             .w_full()
             .grow(1.0)
             .min_h(0.0)
-            .scroll(ScrollSpec { stick_bottom: false })
+            .scroll(ScrollSpec {
+                stick_bottom: false,
+            })
             .child(locations_view(s, p)),
         Tab::Settings => col()
             .w_full()
             .grow(1.0)
             .min_h(0.0)
-            .scroll(ScrollSpec { stick_bottom: false })
+            .scroll(ScrollSpec {
+                stick_bottom: false,
+            })
             .child(settings_view(s, p)),
     };
 
@@ -2135,8 +2214,14 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
 fn step_clock_hm(raw: &str, delta_minutes: i32) -> String {
     let norm = SettingsJson::normalize_clock_time(Some(raw), "09:00");
     let parts: Vec<&str> = norm.split(':').collect();
-    let h = parts.first().and_then(|s| s.parse::<i32>().ok()).unwrap_or(9);
-    let m = parts.get(1).and_then(|s| s.parse::<i32>().ok()).unwrap_or(0);
+    let h = parts
+        .first()
+        .and_then(|s| s.parse::<i32>().ok())
+        .unwrap_or(9);
+    let m = parts
+        .get(1)
+        .and_then(|s| s.parse::<i32>().ok())
+        .unwrap_or(0);
     let total = (h * 60 + m + delta_minutes).rem_euclid(1440);
     format!("{:02}:{:02}", total / 60, total % 60)
 }
@@ -2315,7 +2400,8 @@ fn main() {
         .collect();
 
     // Single-instance check: if a daemon is already listening, activate it and exit.
-    if !is_headless && let Ok(resp) = send_request(&socket_path(), &IpcRequest::Activate)
+    if !is_headless
+        && let Ok(resp) = send_request(&socket_path(), &IpcRequest::Activate)
         && resp.ok
     {
         return;
@@ -2450,7 +2536,9 @@ fn main() {
                 app_ipc.open();
                 IpcResponse::ok()
             }
-            IpcRequest::Status => IpcResponse::with_status(ctrl_ipc.status_snapshot(Utc::now(), true)),
+            IpcRequest::Status => {
+                IpcResponse::with_status(ctrl_ipc.status_snapshot(Utc::now(), true))
+            }
             IpcRequest::DismissAlert => {
                 ctrl_ipc.dismiss_alert();
                 app_ipc.update(|s, _tx| s.active_alert = None);
@@ -2521,8 +2609,10 @@ fn main() {
                     }
                     s.muted = muted;
                     s.active_alert = active_alert;
-                    if matches!(update_state, UpdateCheckState::Available { .. } | UpdateCheckState::UpToDate { .. })
-                        || matches!(s.update_state, UpdateCheckState::Idle)
+                    if matches!(
+                        update_state,
+                        UpdateCheckState::Available { .. } | UpdateCheckState::UpToDate { .. }
+                    ) || matches!(s.update_state, UpdateCheckState::Idle)
                     {
                         s.update_state = update_state;
                     }
@@ -2534,6 +2624,14 @@ fn main() {
     let ctrl_init = controller.clone();
     let ah_init = app_handle.clone();
     let oh_init = overlay_handle.clone();
-    app.init(move || State::new(initial_settings, false, Some(ctrl_init), Some(oh_init), Some(ah_init)))
-        .run();
+    app.init(move || {
+        State::new(
+            initial_settings,
+            false,
+            Some(ctrl_init),
+            Some(oh_init),
+            Some(ah_init),
+        )
+    })
+    .run();
 }

@@ -21,10 +21,12 @@ const FONT_AMIRI_400: &[u8] =
     include_bytes!("../../../../src/Samt.App/Assets/Fonts/Amiri/Amiri-Regular.ttf");
 const FONT_AMIRI_700: &[u8] =
     include_bytes!("../../../../src/Samt.App/Assets/Fonts/Amiri/Amiri-Bold.ttf");
-const FONT_NASKH_400: &[u8] =
-    include_bytes!("../../../../src/Samt.App/Assets/Fonts/NotoNaskhArabic/NotoNaskhArabic-Regular.ttf");
-const FONT_NASKH_700: &[u8] =
-    include_bytes!("../../../../src/Samt.App/Assets/Fonts/NotoNaskhArabic/NotoNaskhArabic-Bold.ttf");
+const FONT_NASKH_400: &[u8] = include_bytes!(
+    "../../../../src/Samt.App/Assets/Fonts/NotoNaskhArabic/NotoNaskhArabic-Regular.ttf"
+);
+const FONT_NASKH_700: &[u8] = include_bytes!(
+    "../../../../src/Samt.App/Assets/Fonts/NotoNaskhArabic/NotoNaskhArabic-Bold.ttf"
+);
 
 pub const SAMT_FONTS: &[&[u8]] = &[
     FONT_CAIRO_AR_400,

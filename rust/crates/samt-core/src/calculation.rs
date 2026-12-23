@@ -89,7 +89,9 @@ impl AstronomicalMath {
 
     pub fn asr_altitude_degrees(latitude: f64, declination: f64, shadow_factor: f64) -> f64 {
         let absolute = (latitude - declination).abs();
-        Self::radians_to_degrees((1.0 / (shadow_factor + Self::degrees_to_radians(absolute).tan())).atan())
+        Self::radians_to_degrees(
+            (1.0 / (shadow_factor + Self::degrees_to_radians(absolute).tan())).atan(),
+        )
     }
 
     fn sin_deg(degrees: f64) -> f64 {
@@ -132,7 +134,11 @@ impl PrayerTimeRounder {
     }
 
     fn floor_minute(value: DateTime<FixedOffset>) -> DateTime<FixedOffset> {
-        let naive = value.naive_local().date().and_hms_opt(value.hour(), value.minute(), 0).unwrap();
+        let naive = value
+            .naive_local()
+            .date()
+            .and_hms_opt(value.hour(), value.minute(), 0)
+            .unwrap();
         value.offset().from_local_datetime(&naive).single().unwrap()
     }
 
@@ -157,7 +163,10 @@ impl PrayerEngine {
         tz_override: Option<Tz>,
     ) -> PrayerSchedule {
         let tz = tz_override.unwrap_or_else(|| {
-            KnownLocations::resolve_timezone(&location.time_zone_id, location.country_code.as_deref())
+            KnownLocations::resolve_timezone(
+                &location.time_zone_id,
+                location.country_code.as_deref(),
+            )
         });
         let offset = local_noon_offset(tz, date);
         let timezone_hours = offset.local_minus_utc() as f64 / 3600.0;
@@ -198,10 +207,20 @@ impl PrayerEngine {
             -profile.fajr_angle_degrees.abs(),
             true,
         );
-        let mut isha_hours =
-            compute_isha_hours(dhuhr_hours, sunset_hours, location.latitude, declination, profile);
-        let mut maghrib_hours =
-            compute_maghrib_hours(dhuhr_hours, sunset_hours, location.latitude, declination, profile);
+        let mut isha_hours = compute_isha_hours(
+            dhuhr_hours,
+            sunset_hours,
+            location.latitude,
+            declination,
+            profile,
+        );
+        let mut maghrib_hours = compute_maghrib_hours(
+            dhuhr_hours,
+            sunset_hours,
+            location.latitude,
+            declination,
+            profile,
+        );
 
         let asr_factor = match profile.asr_madhab {
             AsrMadhab::Hanafi => 2.0,
@@ -243,12 +262,24 @@ impl PrayerEngine {
         let mut raw = BTreeMap::new();
         let fajr_dt = to_datetime_offset(date, fajr, offset);
         raw.insert(PrayerEvent::Fajr, fajr_dt);
-        raw.insert(PrayerEvent::Sunrise, to_datetime_offset(date, *sunrise, offset));
-        raw.insert(PrayerEvent::Dhuhr, to_datetime_offset(date, dhuhr_hours, offset));
+        raw.insert(
+            PrayerEvent::Sunrise,
+            to_datetime_offset(date, *sunrise, offset),
+        );
+        raw.insert(
+            PrayerEvent::Dhuhr,
+            to_datetime_offset(date, dhuhr_hours, offset),
+        );
         raw.insert(PrayerEvent::Asr, to_datetime_offset(date, *asr, offset));
-        raw.insert(PrayerEvent::Maghrib, to_datetime_offset(date, *maghrib, offset));
+        raw.insert(
+            PrayerEvent::Maghrib,
+            to_datetime_offset(date, *maghrib, offset),
+        );
         raw.insert(PrayerEvent::Isha, to_datetime_offset(date, isha, offset));
-        raw.insert(PrayerEvent::Midnight, to_datetime_offset(date, midnight_hours, offset));
+        raw.insert(
+            PrayerEvent::Midnight,
+            to_datetime_offset(date, midnight_hours, offset),
+        );
         raw.insert(
             PrayerEvent::Imsak,
             fajr_dt - TimeDelta::minutes(profile.imsak_offset_minutes as i64),
@@ -447,8 +478,12 @@ impl QiblaCalculator {
             (-180.0..=180.0).contains(&longitude),
             "Longitude must be in [-180, 180]"
         );
-        let distance_km =
-            Self::haversine_km(latitude, longitude, Self::KAABA_LATITUDE, Self::KAABA_LONGITUDE);
+        let distance_km = Self::haversine_km(
+            latitude,
+            longitude,
+            Self::KAABA_LATITUDE,
+            Self::KAABA_LONGITUDE,
+        );
         if distance_km < Self::AT_KAABA_THRESHOLD_KM {
             return QiblaInfo {
                 bearing_degrees: 0.0,
@@ -456,8 +491,12 @@ impl QiblaCalculator {
                 is_at_kaaba: true,
             };
         }
-        let bearing_degrees =
-            Self::bearing_degrees(latitude, longitude, Self::KAABA_LATITUDE, Self::KAABA_LONGITUDE);
+        let bearing_degrees = Self::bearing_degrees(
+            latitude,
+            longitude,
+            Self::KAABA_LATITUDE,
+            Self::KAABA_LONGITUDE,
+        );
         QiblaInfo {
             bearing_degrees,
             distance_km,
@@ -496,8 +535,7 @@ impl QiblaCalculator {
         let phi2 = lat2.to_radians();
         let d_phi = (lat2 - lat1).to_radians();
         let d_lon = (lon2 - lon1).to_radians();
-        let a = (d_phi / 2.0).sin().powi(2)
-            + phi1.cos() * phi2.cos() * (d_lon / 2.0).sin().powi(2);
+        let a = (d_phi / 2.0).sin().powi(2) + phi1.cos() * phi2.cos() * (d_lon / 2.0).sin().powi(2);
         let c = 2.0 * a.sqrt().atan2((1.0 - a).sqrt());
         Self::EARTH_RADIUS_KM * c
     }
