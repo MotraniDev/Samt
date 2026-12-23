@@ -59,8 +59,10 @@ impl<'de> Visitor<'de> for Entries {
 fn merge(files: &[(&str, &str)]) -> Result<BTreeMap<String, String>, String> {
     let mut table = BTreeMap::new();
     for (area, json) in files {
-        let entries = serde_json::Deserializer::from_str(json)
+        let mut reader = serde_json::Deserializer::from_str(json);
+        let entries = reader
             .deserialize_map(Entries)
+            .and_then(|entries| reader.end().map(|()| entries))
             .map_err(|err| format!("{area}.json: {err}"))?;
         for (key, value) in entries {
             if table.insert(key.clone(), value).is_some() {
@@ -255,6 +257,35 @@ mod tests {
 
         for files in [AR_FILES, EN_FILES, FR_FILES, ES_FILES] {
             merge(files).unwrap();
+        }
+    }
+
+    #[test]
+    fn text_after_the_closing_brace_is_an_error() {
+        let broken = merge(&[("common", r#"{"a":"1"} "b":"2" }"#)]);
+        assert!(broken.unwrap_err().starts_with("common.json: "));
+    }
+
+    #[test]
+    fn every_string_file_is_loaded() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("i18n");
+        for (lang, files) in [
+            ("ar", AR_FILES),
+            ("en", EN_FILES),
+            ("fr", FR_FILES),
+            ("es", ES_FILES),
+        ] {
+            let mut on_disk: Vec<String> = std::fs::read_dir(root.join(lang))
+                .unwrap()
+                .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+                .collect();
+            on_disk.sort();
+            let mut loaded: Vec<String> = files
+                .iter()
+                .map(|(area, _)| format!("{area}.json"))
+                .collect();
+            loaded.sort();
+            assert_eq!(on_disk, loaded, "{lang}: add the new area to area_files!");
         }
     }
 

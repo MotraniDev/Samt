@@ -1,6 +1,6 @@
 # 00 — Foundations (make parallel work possible)
 
-Status: ready-for-agent
+Status: ready-for-human
 
 Why: `main.rs` (2500+ lines), `scheduler.rs` and four string files would make parallel agents collide.
 Run the tasks **one after another**, one agent each. No behaviour changes except F5.
@@ -41,3 +41,7 @@ Live check (user): `hyprctl clients` shows `class: samt-linux`.
 
 ## Finish
 One reviewer agent compares the moves against the old files (no lost code, no changed logic). Update the code map in `CONTEXT.md` stack section if needed.
+
+## Comments
+
+- 2026-12-23: F1-F5 built and reviewed on `linux-parity-p0`. Waiting for the live check (window class `samt-linux`) before merging into `linux-parity`.

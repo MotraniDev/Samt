@@ -30,7 +30,7 @@
   "cal.title_placeholder": "Título del recordatorio",
   "cal.time_placeholder": "09:00",
   "cal.note_placeholder": "Nota (opcional)",
-  "cal.invalid_reminder": "Introduzca un título y una hora válida (HH:MM)",
+  "cal.invalid_reminder": "Introduce un título y una hora válida (HH:MM)",
   "notify.special_title": "Día especial",
   "notify.user_reminder_title": "Recordatorio",
   "SpecialDay.islamic.new_year": "Año nuevo hiyri",

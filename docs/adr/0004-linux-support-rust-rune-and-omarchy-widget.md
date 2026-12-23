@@ -28,7 +28,7 @@ SAMT currently ships on Windows as `Samt.Core` (pure `net9.0`) + `Samt.App` (Win
    - Preserve SAMT's curated **Theme packages** (default: **Night Mosque**, quiet gold on deep navy) and offer an optional curated **System (Omarchy)** theme package via `omarchy-rune`.
    - Gate Omarchy live-theme tracking behind a Cargo feature (`default = ["omarchy"]`) with graceful fallback to **Night Mosque** on plain Arch / non-Omarchy Linux desktops.
    - Small OFL fonts may be embedded or installed under `/usr/share/samt/fonts/`; large audio assets (~10.5 MB MP3 library) must NOT be embedded via `include_bytes!` — resolve audio at runtime via `$SAMT_ASSETS_DIR` → `/usr/share/samt/audio` → repo dev fallback (`src/Samt.App/Assets/Audio`).
-   - Do not duplicate `Samt.App`'s 106 KB C# translation dictionaries into Rust code; store Linux UI copy in structured data files (`i18n/{ar,en,fr,es}.json`) reusable across platforms later.
+   - Do not duplicate `Samt.App`'s 106 KB C# translation dictionaries into Rust code; store Linux UI copy in structured data files (`i18n/{ar,en,fr,es}/<area>.json`) reusable across platforms later.
 
 5. **Updates & packaging:**
    - ADR 0001's SHA-256 self-installer flow applies to Windows. On Arch Linux (`PKGBUILD` / package-managed installs), the package manager owns updates; the Linux app shows an opt-outable update-available notice only and never self-installs.
