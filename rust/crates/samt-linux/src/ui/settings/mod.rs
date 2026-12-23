@@ -4,7 +4,7 @@ pub(crate) mod about;
 mod adhkar;
 pub(crate) mod alerts;
 mod appearance;
-mod calendar;
+pub(crate) mod calendar;
 mod sounds;
 mod updates;
 

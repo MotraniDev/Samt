@@ -4,6 +4,8 @@ mod cli;
 mod i18n;
 mod notify;
 mod overlay;
+mod places;
+mod popup;
 mod rtl;
 mod scheduler;
 mod sounds;
@@ -51,6 +53,9 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
 
     if s.preview_overlay_scene {
         return overlay::preview_view(s);
+    }
+    if s.preview_popup_scene {
+        return popup::preview_view(s);
     }
 
     let body = match s.tab {
@@ -209,6 +214,10 @@ fn main() {
         ("ramadan", ui::today::scene_ramadan),
         ("overlay_muted", overlay::scene_muted),
         ("about", ui::settings::about::scene),
+        ("place_search", ui::locations::scene_place_search),
+        ("reminder_edit", ui::calendar_view::scene_reminder_edit),
+        ("calendar_delivery", ui::settings::calendar::scene_delivery),
+        ("reminder_popup", popup::scene),
     ];
 
     #[cfg(feature = "omarchy")]
@@ -244,6 +253,15 @@ fn main() {
     );
     let _ = overlay_self.set(overlay_handle.clone());
 
+    let popup_self = Arc::new(OnceLock::new());
+    let popup_handle = app.overlay(
+        popup::spec(),
+        popup::PopupState {
+            self_handle: popup_self.clone(),
+        },
+    );
+    let _ = popup_self.set(popup_handle.clone());
+
     if is_headless {
         let oh = overlay_handle.clone();
         app.init(move || State::new(initial_settings, true, None, Some(oh), None))
@@ -256,6 +274,7 @@ fn main() {
         initial_settings.clone(),
         audio,
         overlay_handle.clone(),
+        popup_handle,
         store,
     );
     {

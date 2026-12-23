@@ -10,7 +10,7 @@ use uuid::Uuid;
 
 use crate::i18n;
 use crate::rtl::{align_start, bidi_isolate_ltr, ensure_latin_digits, logical_row};
-use crate::state::State;
+use crate::state::{State, Tab};
 use crate::theme::{NUMERIC_FAMILY, Palette, UI_FAMILY};
 use crate::ui::widgets::{danger_button, pill_button, section_card, small_stepper};
 
@@ -675,4 +675,9 @@ pub fn view(s: &State, p: Palette) -> El {
         .child(cal_card)
         .child(day_sheet)
         .child(rem_card)
+}
+
+/// Snapshot scene `reminder_edit` (task B).
+pub(crate) fn scene_reminder_edit(s: &mut State) {
+    s.tab = Tab::Calendar;
 }

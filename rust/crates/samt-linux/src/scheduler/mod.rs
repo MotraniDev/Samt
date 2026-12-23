@@ -24,6 +24,7 @@ use crate::audio::{AudioController, PlaybackId};
 use crate::i18n;
 use crate::notify;
 use crate::overlay::OverlayState;
+use crate::popup::PopupState;
 use crate::theme::{Palette, ThemePackage, night_mosque_palette};
 use crate::tray;
 use crate::updates::{self, UpdateCheckState};
@@ -77,6 +78,8 @@ pub struct RuntimeController {
     inner: Arc<Mutex<SharedRuntime>>,
     audio: AudioController,
     overlay: OverlayHandle<OverlayState>,
+    #[allow(dead_code)] // shown by task C
+    popup: OverlayHandle<PopupState>,
     tray_slot: Arc<Mutex<Option<Arc<Tray>>>>,
     store: Arc<SettingsStore>,
     adhkar_opener: Arc<OnceLock<AdhkarOpener>>,
@@ -87,6 +90,7 @@ impl RuntimeController {
         settings: AppSettings,
         audio: AudioController,
         overlay: OverlayHandle<OverlayState>,
+        popup: OverlayHandle<PopupState>,
         store: SettingsStore,
     ) -> Self {
         let now_utc = Utc::now();
@@ -115,6 +119,7 @@ impl RuntimeController {
             })),
             audio,
             overlay,
+            popup,
             tray_slot: Arc::new(Mutex::new(None)),
             store: Arc::new(store),
             adhkar_opener: Arc::default(),

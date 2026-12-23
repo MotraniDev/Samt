@@ -420,6 +420,11 @@ fn method_card(s: &State, p: Palette) -> El {
     ))
 }
 
+/// Snapshot scene `place_search` (task A).
+pub(crate) fn scene_place_search(s: &mut State) {
+    s.tab = Tab::Locations;
+}
+
 /// Snapshot scene `methods`: the open method list.
 pub(crate) fn scene_methods(s: &mut State) {
     s.tab = Tab::Locations;

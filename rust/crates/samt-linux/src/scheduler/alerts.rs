@@ -278,10 +278,12 @@ mod tests {
                     Arc::default(),
                 ),
             );
+            let popup = app.overlay(crate::popup::spec(), Default::default());
             let ctrl = RuntimeController::new(
                 settings,
                 AudioController::start(),
                 overlay,
+                popup,
                 SettingsStore::new(dir.join("settings.json")),
             );
             let opened = Arc::new(Mutex::new(Vec::new()));

@@ -42,6 +42,7 @@ pub(crate) struct State {
     pub(crate) loc_form: LocationForm,
     pub(crate) autostart: AutostartState,
     pub(crate) preview_overlay_muted: bool,
+    pub(crate) preview_popup_scene: bool,
     pub(crate) sound_error: Option<&'static str>,
     // Handles
     pub(crate) controller: Option<RuntimeController>,
@@ -103,6 +104,7 @@ impl State {
                 AutostartState::default()
             },
             preview_overlay_muted: false,
+            preview_popup_scene: false,
             sound_error: None,
             controller,
             overlay_handle,

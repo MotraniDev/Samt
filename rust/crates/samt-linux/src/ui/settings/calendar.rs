@@ -3,7 +3,7 @@ use samt_core::HijriConverter;
 
 use crate::i18n;
 use crate::rtl::{bidi_isolate_ltr, logical_row};
-use crate::state::State;
+use crate::state::{State, Tab};
 use crate::theme::{Palette, UI_FAMILY};
 use crate::ui::widgets::{pill_button, section_card, small_stepper, step_clock_hm};
 
@@ -119,4 +119,9 @@ pub(crate) fn calendar_card(s: &State, p: Palette) -> El {
                 });
             },
         ))
+}
+
+/// Snapshot scene `calendar_delivery` (task B).
+pub(crate) fn scene_delivery(s: &mut State) {
+    s.tab = Tab::Settings;
 }

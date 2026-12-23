@@ -8,6 +8,7 @@ pub mod formatting;
 pub mod location_form;
 pub mod locations;
 pub mod notifications;
+pub mod places;
 pub mod ramadan;
 pub mod storage;
 pub mod time;
