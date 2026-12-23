@@ -10,6 +10,8 @@ use samt_core::places::{PlaceResult, RateLimiter, parse_search_response, system_
 
 const SEARCH_URL: &str =
     "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&addressdetails=1";
+/// The system table of zones by country, used to choose a found place's zone.
+const ZONE_TABLE: &str = "/usr/share/zoneinfo/zone.tab";
 const USER_AGENT: &str = concat!(
     "SAMT-Linux/",
     env!("CARGO_PKG_VERSION"),
@@ -73,6 +75,7 @@ fn search_with(
     pause: impl FnOnce(Duration),
     query: &str,
     system_time_zone: &str,
+    zone_table: &str,
 ) -> Result<Vec<PlaceResult>, SearchFailed> {
     let wait = limiter
         .lock()
@@ -80,7 +83,7 @@ fn search_with(
         .reserve(Instant::now());
     pause(wait);
     let body = fetcher.fetch(query)?;
-    parse_search_response(&body, system_time_zone).map_err(|_| SearchFailed)
+    parse_search_response(&body, system_time_zone, zone_table).map_err(|_| SearchFailed)
 }
 
 fn system_time_zone() -> String {
@@ -102,6 +105,8 @@ pub(crate) fn search_online(query: &str) -> Result<Vec<PlaceResult>, SearchFaile
         thread::sleep,
         query,
         &system_time_zone(),
+        // Without the table the zone is still guessed, only less well.
+        &std::fs::read_to_string(ZONE_TABLE).unwrap_or_default(),
     )
 }
 
@@ -141,6 +146,7 @@ mod tests {
             |wait| waited = wait,
             "وهران",
             "Africa/Algiers",
+            "",
         );
         (waited, found.as_ref().map_or(0, Vec::len), found.is_err())
     }

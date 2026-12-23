@@ -629,11 +629,13 @@ pub(crate) fn scene_place_search(s: &mut State) {
          "display_name": "Oran, Scott County, Missouri, 63771, United States",
          "address": {"country_code": "us"}}
     ]"#;
+    // Fixed rows, so the snapshot does not depend on the machine's zone table.
+    const ZONES: &str = "US\t+415100-0873900\tAmerica/Chicago\n";
     s.tab = Tab::Locations;
     s.loc_form.search.query = TextEdit::new("وهران".to_string());
     s.loc_form
         .search
-        .finish(parse_search_response(ANSWER, "Africa/Algiers").map_err(|_| SearchFailed));
+        .finish(parse_search_response(ANSWER, "Africa/Algiers", ZONES).map_err(|_| SearchFailed));
 }
 
 /// Snapshot scene `methods`: the open method list.
@@ -828,7 +830,7 @@ mod tests {
 
     #[test]
     fn a_search_ends_in_results_nothing_or_a_failure() {
-        let found = parse_search_response(r#"[{"lat":"1","lon":"2"}]"#, "Etc/UTC").unwrap();
+        let found = parse_search_response(r#"[{"lat":"1","lon":"2"}]"#, "Etc/UTC", "").unwrap();
         let mut search = PlaceSearch::default();
 
         search.finish(Ok(found));

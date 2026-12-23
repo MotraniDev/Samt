@@ -15,7 +15,7 @@ Depends on: 01 (uses the new location form). Merge order: A, B, C.
 **Reference:** `src/Samt.App/Services/NominatimPlaceSearchService.cs`.
 **Build:**
 - Core (pure): parse Nominatim `jsonv2` into `{display_name, short_name, lat, lon, time_zone_id, country_code}`. Short name = first and last comma parts, max 80 characters. Drop bad coordinates.
-- Time zone (IANA): country `dz` → `Africa/Algiers`, `ma` → `Africa/Casablanca`; else the Algeria box (lat 18.9..37.5, lon -8.7..12.0) → Algiers; else the system zone.
+- Time zone (IANA): with a country code, the zone of that country in `/usr/share/zoneinfo/zone.tab` (several → the one whose listed city is nearest); with none, the Algeria box (lat 18.9..37.5, lon -8.7..12.0) → `Africa/Algiers`, else the system zone. No table or country not in it: `dz` → Algiers, `ma` → `Africa/Casablanca`, else as with no code. Only zones `chrono_tz` parses.
 - Fetch with `curl` as `updates.rs` does (arguments, no shell): `-G --data-urlencode q=...` to `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&addressdetails=1`, `Accept-Language: ar,en,fr,es`, 20 s timeout, size cap, User-Agent `SAMT-Linux/<version> (+https://github.com/MotraniDev/Samt)`.
 - Service policy: search only on button press (never while typing), at most one request per 1.1 s, show "© OpenStreetMap contributors".
 - Run off the UI thread; show searching, no results, and offline states. A note says the typed text is sent to OpenStreetMap.
