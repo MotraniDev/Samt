@@ -1,3 +1,22 @@
 {
-  "nav.diagnostics": "Diagnostics"
+  "nav.diagnostics": "Diagnostics",
+  "diag.inputs": "Inputs",
+  "diag.saved_hint": "These choices are saved at once and apply to the whole app.",
+  "diag.location": "Location",
+  "diag.results": "Calculated times",
+  "diag.date": "Date",
+  "diag.month": "Month",
+  "diag.date_today": "Back to today",
+  "diag.date_hint": "The date only changes this table.",
+  "diag.col_time": "Time",
+  "diag.col_raw": "Raw",
+  "diag.process": "Process status",
+  "diag.memory": "Working set",
+  "diag.memory_value": "{n} MB",
+  "diag.alerts_left": "Alerts left today",
+  "diag.autostart": "Auto-start",
+  "diag.autostart_yes": "registered",
+  "diag.autostart_no": "not registered",
+  "diag.autostart_unknown": "unknown",
+  "diag.disclaimer": "Local astronomical estimates — not an official source. Verify against your mosque. Numbers use Latin digits (0-9)."
 }
