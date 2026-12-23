@@ -1,5 +1,5 @@
-use rune::{El, TextStyle, text};
-use samt_core::HijriConverter;
+use rune::{El, TextStyle, col, text};
+use samt_core::{CalendarReminderDelivery, HijriConverter};
 
 use crate::i18n;
 use crate::rtl::{bidi_isolate_ltr, logical_row};
@@ -7,8 +7,77 @@ use crate::state::{State, Tab};
 use crate::theme::{Palette, UI_FAMILY};
 use crate::ui::widgets::{pill_button, section_card, small_stepper, step_clock_hm};
 
-// Calendar & special-day reminders card.
+/// The two calendar cards: special days, then how own reminders are delivered.
 pub(crate) fn calendar_card(s: &State, p: Palette) -> El {
+    col()
+        .w_full()
+        .gap(10.0)
+        .child(special_days_card(s, p))
+        .child(delivery_card(s, p))
+}
+
+/// Flip one delivery channel. As on Windows, no channel means notification.
+fn toggle_delivery(
+    current: CalendarReminderDelivery,
+    flag: CalendarReminderDelivery,
+) -> CalendarReminderDelivery {
+    let next = CalendarReminderDelivery::from_bits_truncate(current.bits() ^ flag.bits());
+    if next == CalendarReminderDelivery::NONE {
+        CalendarReminderDelivery::WINDOWS_NOTIFICATION
+    } else {
+        next
+    }
+}
+
+fn delivery_card(s: &State, p: Palette) -> El {
+    let dir = s.dir();
+    let lang = s.lang();
+    let selected = s.settings.calendar_reminder_delivery;
+
+    let channels = [
+        (
+            "cal_cfg/delivery_notify",
+            "settings.cal_delivery_notify",
+            CalendarReminderDelivery::WINDOWS_NOTIFICATION,
+        ),
+        (
+            "cal_cfg/delivery_sound",
+            "settings.cal_delivery_sound",
+            CalendarReminderDelivery::SOUND,
+        ),
+        (
+            "cal_cfg/delivery_window",
+            "settings.cal_delivery_window",
+            CalendarReminderDelivery::SILENT_WINDOW,
+        ),
+    ];
+    let pills = channels.map(|(key, label, flag)| {
+        pill_button(
+            key,
+            i18n::t(lang, label),
+            selected.contains(flag),
+            p,
+            move |s: &mut State| {
+                s.mutate_settings(|cfg| {
+                    cfg.calendar_reminder_delivery =
+                        toggle_delivery(cfg.calendar_reminder_delivery, flag);
+                });
+            },
+        )
+    });
+
+    section_card(i18n::t(lang, "settings.cal_delivery"), dir, p)
+        .child(logical_row(dir, pills).gap(6.0))
+        .child(
+            text(i18n::t(lang, "settings.cal_delivery_hint"))
+                .font(TextStyle::new(11.0, 400.0).family(UI_FAMILY).lh(16.0))
+                .color(p.ivory_muted)
+                .wrap()
+                .w_full(),
+        )
+}
+
+fn special_days_card(s: &State, p: Palette) -> El {
     let dir = s.dir();
     let lang = s.lang();
 
@@ -121,7 +190,25 @@ pub(crate) fn calendar_card(s: &State, p: Palette) -> El {
         ))
 }
 
-/// Snapshot scene `calendar_delivery` (task B).
+/// Snapshot scene `calendar_delivery` (task B): two of the three channels on.
 pub(crate) fn scene_delivery(s: &mut State) {
     s.tab = Tab::Settings;
+    s.settings.calendar_reminder_delivery = CalendarReminderDelivery::WINDOWS_NOTIFICATION
+        .union(CalendarReminderDelivery::SILENT_WINDOW);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn channels_combine_and_none_means_notification() {
+        let notify = CalendarReminderDelivery::WINDOWS_NOTIFICATION;
+        let sound = CalendarReminderDelivery::SOUND;
+        let both = toggle_delivery(notify, sound);
+        assert_eq!(both, notify.union(sound));
+        assert_eq!(toggle_delivery(both, notify), sound);
+        assert_eq!(toggle_delivery(sound, sound), notify);
+        assert_eq!(toggle_delivery(notify, notify), notify);
+    }
 }
