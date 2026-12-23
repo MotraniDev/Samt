@@ -1,0 +1,12 @@
+{
+  "settings.updates_note": "Les mises à jour Linux sont gérées par votre gestionnaire de paquets.",
+  "updates.title": "Mises à jour",
+  "updates.auto_check": "Vérification automatique",
+  "updates.check_now": "Vérifier",
+  "updates.checking": "Vérification...",
+  "updates.up_to_date": "À jour",
+  "updates.available": "Mise à jour disponible",
+  "updates.failed": "Échec de la vérification",
+  "updates.package_hint": "Sur Linux, mettez à jour via pacman / PKGBUILD.",
+  "updates.dismiss": "Fermer"
+}

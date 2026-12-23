@@ -1,0 +1,22 @@
+{
+  "app.name": "SAMT",
+  "app.tagline": "Offline Prayer Times",
+  "nav.today": "Today",
+  "nav.locations": "Places",
+  "nav.settings": "Settings",
+  "action.hide": "Hide",
+  "action.save": "Save",
+  "action.select": "Select",
+  "action.delete": "Delete",
+  "action.exit": "Exit SAMT",
+  "settings.language": "Language",
+  "settings.theme": "Theme",
+  "settings.theme_night": "Night Mosque",
+  "settings.theme_omarchy": "System (Omarchy)",
+  "settings.on": "On",
+  "settings.off": "Off",
+  "tray.show": "Show SAMT",
+  "tray.quit": "Quit",
+  "nav.adhkar": "Adhkar",
+  "nav.calendar": "Calendar"
+}

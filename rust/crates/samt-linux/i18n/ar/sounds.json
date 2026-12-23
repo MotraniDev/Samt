@@ -1,0 +1,11 @@
+{
+  "action.preview": "معاينة",
+  "action.stop": "إيقاف",
+  "settings.sound_adhan": "صوت الأذان",
+  "settings.sound_pre": "نغمة التنبيه المسبق",
+  "settings.sound_yours": "ملفاتك",
+  "settings.sound_add": "إضافة ملف…",
+  "settings.sound_formats": "‏MP3 أو WAV. يحتفظ سَمت بنسخة خاصة به.",
+  "settings.sound_unsupported": "تعذر تشغيل هذا الملف. اختر ملف MP3 أو WAV.",
+  "settings.sound_failed": "تعذرت إضافة الملف."
+}

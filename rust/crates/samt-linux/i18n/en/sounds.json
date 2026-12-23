@@ -1,0 +1,11 @@
+{
+  "action.preview": "Preview",
+  "action.stop": "Stop",
+  "settings.sound_adhan": "Adhan Sound",
+  "settings.sound_pre": "Pre-Alert Cue",
+  "settings.sound_yours": "Your files",
+  "settings.sound_add": "Add file…",
+  "settings.sound_formats": "MP3 or WAV. SAMT keeps its own copy.",
+  "settings.sound_unsupported": "That file could not be played. Choose an MP3 or WAV.",
+  "settings.sound_failed": "Could not add the file."
+}

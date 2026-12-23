@@ -1,0 +1,22 @@
+{
+  "app.name": "سَمت",
+  "app.tagline": "مواقيت الصلاة دون اتصال",
+  "nav.today": "اليوم",
+  "nav.locations": "المواقع",
+  "nav.settings": "الإعدادات",
+  "action.hide": "إخفاء",
+  "action.save": "حفظ",
+  "action.select": "اختيار",
+  "action.delete": "حذف",
+  "action.exit": "خروج من سَمت",
+  "settings.language": "اللغة",
+  "settings.theme": "السمة",
+  "settings.theme_night": "Night Mosque",
+  "settings.theme_omarchy": "System (Omarchy)",
+  "settings.on": "مفعل",
+  "settings.off": "معطل",
+  "tray.show": "إظهار سَمت",
+  "tray.quit": "خروج",
+  "nav.adhkar": "الأذكار",
+  "nav.calendar": "التقويم"
+}

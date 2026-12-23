@@ -1,0 +1,22 @@
+{
+  "app.name": "SAMT",
+  "app.tagline": "Horaires de prière hors ligne",
+  "nav.today": "Aujourd'hui",
+  "nav.locations": "Lieux",
+  "nav.settings": "Réglages",
+  "action.hide": "Masquer",
+  "action.save": "Enregistrer",
+  "action.select": "Choisir",
+  "action.delete": "Supprimer",
+  "action.exit": "Quitter SAMT",
+  "settings.language": "Langue",
+  "settings.theme": "Thème",
+  "settings.theme_night": "Night Mosque",
+  "settings.theme_omarchy": "System (Omarchy)",
+  "settings.on": "Activé",
+  "settings.off": "Désactivé",
+  "tray.show": "Afficher SAMT",
+  "tray.quit": "Quitter",
+  "nav.adhkar": "Adhkar",
+  "nav.calendar": "Calendrier"
+}

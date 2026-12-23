@@ -1,0 +1,22 @@
+{
+  "app.name": "SAMT",
+  "app.tagline": "Horarios de oración sin conexión",
+  "nav.today": "Hoy",
+  "nav.locations": "Lugares",
+  "nav.settings": "Ajustes",
+  "action.hide": "Ocultar",
+  "action.save": "Guardar",
+  "action.select": "Elegir",
+  "action.delete": "Eliminar",
+  "action.exit": "Salir de SAMT",
+  "settings.language": "Idioma",
+  "settings.theme": "Tema",
+  "settings.theme_night": "Night Mosque",
+  "settings.theme_omarchy": "System (Omarchy)",
+  "settings.on": "Sí",
+  "settings.off": "No",
+  "tray.show": "Mostrar SAMT",
+  "tray.quit": "Salir",
+  "nav.adhkar": "Adhkar",
+  "nav.calendar": "Calendario"
+}

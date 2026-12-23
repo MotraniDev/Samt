@@ -1,0 +1,16 @@
+{
+  "action.add_location": "إضافة موقع",
+  "locations.saved": "المواقع المحفوظة",
+  "locations.active": "نشط",
+  "locations.add_title": "إضافة موقع يدوي",
+  "locations.name_placeholder": "اسم المدينة (مثال: تلمسان)",
+  "locations.lat_placeholder": "خط العرض (-90..90)",
+  "locations.lon_placeholder": "خط الطول (-180..180)",
+  "locations.tz_placeholder": "المنطقة الزمنية (مثال: Africa/Algiers)",
+  "locations.invalid": "تحقق من الاسم والإحداثيات والمنطقة الزمنية",
+  "method.title": "طريقة الحساب",
+  "method.asr": "مذهب العصر",
+  "method.asr_standard": "الجمهور (الشافعي/المالكي/الحنبلي)",
+  "method.asr_hanafi": "الحنفي",
+  "method.adjustments": "التعديل اليدوي (دقائق)"
+}

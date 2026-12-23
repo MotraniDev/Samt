@@ -1,0 +1,11 @@
+{
+  "action.preview": "Écouter",
+  "action.stop": "Arrêter",
+  "settings.sound_adhan": "Son d'Adhan",
+  "settings.sound_pre": "Son de pré-alerte",
+  "settings.sound_yours": "Vos fichiers",
+  "settings.sound_add": "Ajouter un fichier…",
+  "settings.sound_formats": "MP3 ou WAV. SAMT en garde une copie.",
+  "settings.sound_unsupported": "Impossible de lire ce fichier. Choisissez un MP3 ou un WAV.",
+  "settings.sound_failed": "Impossible d'ajouter le fichier."
+}

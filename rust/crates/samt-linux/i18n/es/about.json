@@ -1,0 +1,12 @@
+{
+  "settings.updates_note": "Las actualizaciones de Linux las gestiona tu gestor de paquetes.",
+  "updates.title": "Actualizaciones",
+  "updates.auto_check": "Comprobar automáticamente",
+  "updates.check_now": "Comprobar",
+  "updates.checking": "Comprobando...",
+  "updates.up_to_date": "Actualizado",
+  "updates.available": "Actualización disponible",
+  "updates.failed": "Error al comprobar",
+  "updates.package_hint": "En Linux, actualiza mediante pacman / PKGBUILD.",
+  "updates.dismiss": "Cerrar"
+}

@@ -1,14 +1,32 @@
 use std::collections::BTreeMap;
+use std::fmt;
 use std::sync::OnceLock;
 
 use samt_core::PrayerEvent;
+use serde::de::{Deserializer as _, MapAccess, Visitor};
 
 use crate::rtl::Direction;
 
-const AR_JSON: &str = include_str!("../i18n/ar.json");
-const EN_JSON: &str = include_str!("../i18n/en.json");
-const FR_JSON: &str = include_str!("../i18n/fr.json");
-const ES_JSON: &str = include_str!("../i18n/es.json");
+/// The string files of one language, `i18n/<lang>/<area>.json`, as
+/// `(area, json)` pairs.
+macro_rules! area_files {
+    ($lang:literal) => {
+        area_files!(
+            $lang, "common", "today", "locations", "alerts", "adhkar", "calendar", "sounds", "about"
+        )
+    };
+    ($lang:literal, $($area:literal),+) => {
+        &[$((
+            $area,
+            include_str!(concat!("../i18n/", $lang, "/", $area, ".json")),
+        )),+]
+    };
+}
+
+const AR_FILES: &[(&str, &str)] = area_files!("ar");
+const EN_FILES: &[(&str, &str)] = area_files!("en");
+const FR_FILES: &[(&str, &str)] = area_files!("fr");
+const ES_FILES: &[(&str, &str)] = area_files!("es");
 
 struct Catalogs {
     ar: BTreeMap<String, String>,
@@ -17,13 +35,49 @@ struct Catalogs {
     es: BTreeMap<String, String>,
 }
 
+/// Reads one JSON object of strings, keeping repeated keys so they can be
+/// reported.
+struct Entries;
+
+impl<'de> Visitor<'de> for Entries {
+    type Value = Vec<(String, String)>;
+
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("an object of strings")
+    }
+
+    fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
+        let mut entries = Vec::new();
+        while let Some(entry) = map.next_entry()? {
+            entries.push(entry);
+        }
+        Ok(entries)
+    }
+}
+
+/// One table from all the area files of a language; a key may appear only once.
+fn merge(files: &[(&str, &str)]) -> Result<BTreeMap<String, String>, String> {
+    let mut table = BTreeMap::new();
+    for (area, json) in files {
+        let entries = serde_json::Deserializer::from_str(json)
+            .deserialize_map(Entries)
+            .map_err(|err| format!("{area}.json: {err}"))?;
+        for (key, value) in entries {
+            if table.insert(key.clone(), value).is_some() {
+                return Err(format!("{area}.json: duplicate key {key}"));
+            }
+        }
+    }
+    Ok(table)
+}
+
 fn catalogs() -> &'static Catalogs {
     static CATALOGS: OnceLock<Catalogs> = OnceLock::new();
     CATALOGS.get_or_init(|| Catalogs {
-        ar: serde_json::from_str(AR_JSON).expect("valid ar.json"),
-        en: serde_json::from_str(EN_JSON).expect("valid en.json"),
-        fr: serde_json::from_str(FR_JSON).expect("valid fr.json"),
-        es: serde_json::from_str(ES_JSON).expect("valid es.json"),
+        ar: merge(AR_FILES).expect("valid ar strings"),
+        en: merge(EN_FILES).expect("valid en strings"),
+        fr: merge(FR_FILES).expect("valid fr strings"),
+        es: merge(ES_FILES).expect("valid es strings"),
     })
 }
 
@@ -191,6 +245,32 @@ pub const SUPPORTED_LANGUAGES: [&str; 4] = ["ar", "en", "fr", "es"];
 mod tests {
     use super::*;
     use samt_core::{AdhkarCatalog, CountryCalendarCatalog, IslamicObservanceCatalog};
+
+    #[test]
+    fn a_key_may_appear_only_once_in_a_language() {
+        let across = merge(&[("common", r#"{"a":"1"}"#), ("today", r#"{"a":"2"}"#)]);
+        assert_eq!(across.unwrap_err(), "today.json: duplicate key a");
+        let within = merge(&[("common", r#"{"a":"1","a":"2"}"#)]);
+        assert_eq!(within.unwrap_err(), "common.json: duplicate key a");
+
+        for files in [AR_FILES, EN_FILES, FR_FILES, ES_FILES] {
+            merge(files).unwrap();
+        }
+    }
+
+    #[test]
+    fn all_languages_have_the_same_keys() {
+        let cats = catalogs();
+        for (lang, table) in [("ar", &cats.ar), ("fr", &cats.fr), ("es", &cats.es)] {
+            let missing: Vec<&String> =
+                cats.en.keys().filter(|k| !table.contains_key(*k)).collect();
+            let extra: Vec<&String> = table.keys().filter(|k| !cats.en.contains_key(*k)).collect();
+            assert!(
+                missing.is_empty() && extra.is_empty(),
+                "{lang} differs from en; missing {missing:?}, extra {extra:?}"
+            );
+        }
+    }
 
     #[test]
     fn catalogs_parse_and_fallback() {

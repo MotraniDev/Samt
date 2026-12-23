@@ -1,0 +1,12 @@
+{
+  "settings.updates_note": "Linux updates are managed by your package manager (pacman / PKGBUILD).",
+  "updates.title": "Updates",
+  "updates.auto_check": "Auto-check for updates",
+  "updates.check_now": "Check now",
+  "updates.checking": "Checking...",
+  "updates.up_to_date": "Up to date",
+  "updates.available": "Update available",
+  "updates.failed": "Update check failed",
+  "updates.package_hint": "On Linux, update via your package manager (pacman / PKGBUILD).",
+  "updates.dismiss": "Dismiss"
+}

@@ -1,0 +1,16 @@
+{
+  "action.add_location": "Añadir lugar",
+  "locations.saved": "Lugares guardados",
+  "locations.active": "Activo",
+  "locations.add_title": "Añadir lugar manual",
+  "locations.name_placeholder": "Ciudad (ej: Tlemcen)",
+  "locations.lat_placeholder": "Latitud (-90..90)",
+  "locations.lon_placeholder": "Longitud (-180..180)",
+  "locations.tz_placeholder": "Zona horaria (ej: Africa/Algiers)",
+  "locations.invalid": "Verifica nombre, coordenadas y zona horaria",
+  "method.title": "Método de cálculo",
+  "method.asr": "Escuela de Asr",
+  "method.asr_standard": "Estándar",
+  "method.asr_hanafi": "Hanafí",
+  "method.adjustments": "Ajustes manuales (minutos)"
+}

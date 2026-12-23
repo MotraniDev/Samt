@@ -1,0 +1,10 @@
+{
+  "hero.next_prayer": "Próxima oración",
+  "hero.adhan_at": "Adhan a las",
+  "hero.qibla": "Qibla",
+  "hero.next_badge": "Siguiente",
+  "hero.imsak": "Imsak",
+  "hero.midnight": "Medianoche",
+  "hero.time_until": "Falta para el adhan de {prayer}",
+  "hero.adhan_now": "Adhan ahora"
+}

@@ -1,0 +1,16 @@
+{
+  "action.add_location": "Add Location",
+  "locations.saved": "Saved Locations",
+  "locations.active": "Active",
+  "locations.add_title": "Add Custom Location",
+  "locations.name_placeholder": "City name (e.g. Tlemcen)",
+  "locations.lat_placeholder": "Latitude (-90..90)",
+  "locations.lon_placeholder": "Longitude (-180..180)",
+  "locations.tz_placeholder": "Timezone (e.g. Africa/Algiers)",
+  "locations.invalid": "Check name, coordinates, and timezone",
+  "method.title": "Calculation Method",
+  "method.asr": "Asr Madhab",
+  "method.asr_standard": "Standard (Shafi'i / Maliki / Hanbali)",
+  "method.asr_hanafi": "Hanafi",
+  "method.adjustments": "Manual Adjustments (minutes)"
+}

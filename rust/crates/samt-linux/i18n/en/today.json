@@ -1,0 +1,10 @@
+{
+  "hero.next_prayer": "Next Prayer",
+  "hero.adhan_at": "Adhan at",
+  "hero.qibla": "Qibla",
+  "hero.next_badge": "Next",
+  "hero.imsak": "Imsak",
+  "hero.midnight": "Midnight",
+  "hero.time_until": "Time until {prayer} Adhan",
+  "hero.adhan_now": "Adhan now"
+}

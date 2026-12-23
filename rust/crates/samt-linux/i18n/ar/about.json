@@ -1,0 +1,12 @@
+{
+  "settings.updates_note": "تحديثات Linux تُدار عبر مدير الحزم (pacman / PKGBUILD).",
+  "updates.title": "التحديثات",
+  "updates.auto_check": "التحقق التلقائي من التحديثات",
+  "updates.check_now": "تحقق الآن",
+  "updates.checking": "جارٍ التحقق...",
+  "updates.up_to_date": "لديك أحدث إصدار",
+  "updates.available": "يتوفر إصدار جديد",
+  "updates.failed": "تعذر التحقق من التحديثات",
+  "updates.package_hint": "على Linux حدّث عبر مدير الحزم (pacman / PKGBUILD).",
+  "updates.dismiss": "إخفاء"
+}
