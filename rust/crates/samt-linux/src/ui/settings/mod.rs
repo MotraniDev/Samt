@@ -32,6 +32,10 @@ pub(crate) fn settings_view(s: &State, p: Palette) -> El {
     if s.preview_about {
         return col().w_full().padding(2.0).child(about_card(s, p));
     }
+    // Snapshot scene `calendar_delivery`, for the same reason.
+    if s.preview_delivery {
+        return col().w_full().padding(2.0).child(calendar_card(s, p));
+    }
 
     let start_card = start_card(s, p);
     let before_card = before_card(s, p);

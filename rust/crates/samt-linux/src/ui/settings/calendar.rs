@@ -193,6 +193,7 @@ fn special_days_card(s: &State, p: Palette) -> El {
 /// Snapshot scene `calendar_delivery` (task B): two of the three channels on.
 pub(crate) fn scene_delivery(s: &mut State) {
     s.tab = Tab::Settings;
+    s.preview_delivery = true;
     s.settings.calendar_reminder_delivery = CalendarReminderDelivery::WINDOWS_NOTIFICATION
         .union(CalendarReminderDelivery::SILENT_WINDOW);
 }
