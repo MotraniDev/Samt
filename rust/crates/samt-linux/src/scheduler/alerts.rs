@@ -27,6 +27,11 @@ pub(super) struct OverlayContent {
 }
 
 impl RuntimeController {
+    /// Mutes or restores only the alert that is playing (task D).
+    pub fn toggle_alert_mute(&self) -> bool {
+        false
+    }
+
     pub fn set_muted(&self, muted: bool) -> bool {
         self.inner.lock().unwrap().muted = muted;
         // Silences the sound; the alert and its Adhkar keep the track's timing.
@@ -242,7 +247,11 @@ mod tests {
             let mut app = rune::App::new(spec);
             let overlay = app.overlay(
                 crate::overlay::spec(),
-                crate::overlay::OverlayState::sample(Arc::default(), Arc::default()),
+                crate::overlay::OverlayState::sample(
+                    Arc::default(),
+                    Arc::default(),
+                    Arc::default(),
+                ),
             );
             let ctrl = RuntimeController::new(
                 settings,

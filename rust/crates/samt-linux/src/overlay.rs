@@ -2,8 +2,11 @@ use std::sync::{Arc, OnceLock};
 
 use rune::{Align, Cx, El, OverlayHandle, OverlaySpec, ScreenEdge, TextStyle, col, row, text};
 
+use samt_core::PrayerEvent;
+
 use crate::i18n;
 use crate::rtl::{Direction, align_start, ensure_latin_digits, logical_row};
+use crate::state::State;
 use crate::theme::{DISPLAY_FAMILY, NUMERIC_FAMILY, Palette, UI_FAMILY, night_mosque_palette};
 
 pub const OVERLAY_SIZE: (f32, f32) = (448.0, 152.0);
@@ -18,12 +21,21 @@ pub struct OverlayState {
     pub palette: Palette,
     pub self_handle: Arc<OnceLock<OverlayHandle<OverlayState>>>,
     pub dismiss_cb: Arc<OnceLock<Arc<dyn Fn() + Send + Sync>>>,
+    /// This alert's sound is muted (the global Mute is separate).
+    #[allow(dead_code)] // drawn by task D
+    pub muted: bool,
+    /// Toggles the current alert's sound and returns the new muted state.
+    #[allow(dead_code)] // pressed by task D
+    pub mute_cb: MuteCallback,
 }
+
+pub type MuteCallback = Arc<OnceLock<Arc<dyn Fn() -> bool + Send + Sync>>>;
 
 impl OverlayState {
     pub fn sample(
         self_handle: Arc<OnceLock<OverlayHandle<OverlayState>>>,
         dismiss_cb: Arc<OnceLock<Arc<dyn Fn() + Send + Sync>>>,
+        mute_cb: MuteCallback,
     ) -> Self {
         Self {
             prayer_title: "صلاة العصر".into(),
@@ -35,6 +47,8 @@ impl OverlayState {
             palette: night_mosque_palette(),
             self_handle,
             dismiss_cb,
+            muted: false,
+            mute_cb,
         }
     }
 }
@@ -176,4 +190,54 @@ fn overlay_view(s: &OverlayState, _cx: &mut Cx<OverlayState>) -> El {
         p,
         dismiss_btn,
     ))
+}
+
+/// The overlay card drawn in the main window, for snapshot scenes (headless
+/// runs draw no overlays).
+pub(crate) fn preview_view(s: &State) -> El {
+    let p = s.palette();
+    let dir = s.dir();
+    let lang = s.lang();
+
+    let dismiss_label = i18n::t(lang, "action.dismiss");
+    let dismiss_btn = row()
+        .px(14.0)
+        .py(6.0)
+        .radius(10.0)
+        .fill(p.surface_active)
+        .border(1.0, p.gold.alpha(0.55))
+        .child(
+            text(dismiss_label)
+                .font(TextStyle::new(13.0, 600.0).family(UI_FAMILY).lh(18.0))
+                .color(p.ivory),
+        );
+    col()
+        .w_full()
+        .h_full()
+        .center()
+        .padding(24.0)
+        .gradient(p.bg_top, p.bg_bottom)
+        .child(
+            col()
+                .size(OVERLAY_SIZE.0, OVERLAY_SIZE.1)
+                .child(overlay_card(
+                    i18n::t(lang, "overlay.badge_start"),
+                    i18n::prayer_name(lang, PrayerEvent::Asr),
+                    &s.settings
+                        .get_active_location()
+                        .map(|l| l.display_name.clone())
+                        .unwrap_or_default(),
+                    "15:42",
+                    dismiss_label,
+                    dir,
+                    p,
+                    dismiss_btn,
+                )),
+        )
+}
+
+/// Snapshot scene `overlay_muted` (task D).
+pub(crate) fn scene_muted(s: &mut State) {
+    s.preview_overlay_scene = true;
+    s.preview_overlay_muted = true;
 }

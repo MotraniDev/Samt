@@ -7,7 +7,7 @@ use samt_ipc::ActiveAlertSnapshot;
 
 use crate::i18n;
 use crate::rtl::{Direction, align_start, bidi_isolate_ltr, ensure_latin_digits, logical_row};
-use crate::state::State;
+use crate::state::{State, Tab};
 use crate::theme::{DISPLAY_FAMILY, NUMERIC_FAMILY, Palette, UI_FAMILY, env_reduce_motion};
 use crate::ui::widgets::{danger_button, pill_button};
 
@@ -424,4 +424,9 @@ fn adhan_now_hero(
                         .color(p.ivory),
                 ),
         )
+}
+
+/// Snapshot scene `ramadan` (task C).
+pub(crate) fn scene_ramadan(s: &mut State) {
+    s.tab = Tab::Today;
 }

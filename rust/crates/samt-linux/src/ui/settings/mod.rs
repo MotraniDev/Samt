@@ -1,7 +1,8 @@
 //! The Settings page: one card per module, composed here in display order.
 
+pub(crate) mod about;
 mod adhkar;
-mod alerts;
+pub(crate) mod alerts;
 mod appearance;
 mod calendar;
 mod sounds;
@@ -15,6 +16,7 @@ use crate::state::State;
 use crate::theme::Palette;
 use crate::ui::widgets::danger_button;
 
+use self::about::about_card;
 use self::adhkar::adhkar_card;
 use self::alerts::{before_card, start_card};
 use self::appearance::appearance_card;
@@ -33,6 +35,7 @@ pub(crate) fn settings_view(s: &State, p: Palette) -> El {
     let sound_card = sound_card(s, p);
     let updates_card = updates_card(s, p);
     let appearance_card = appearance_card(s, p);
+    let about_card = about_card(s, p);
 
     let exit_row = logical_row(
         dir,
@@ -63,5 +66,6 @@ pub(crate) fn settings_view(s: &State, p: Palette) -> El {
         .child(sound_card)
         .child(updates_card)
         .child(appearance_card)
+        .child(about_card)
         .child(exit_row)
 }

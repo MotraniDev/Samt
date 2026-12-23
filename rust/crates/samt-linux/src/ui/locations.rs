@@ -8,9 +8,35 @@ use uuid::Uuid;
 
 use crate::i18n;
 use crate::rtl::{Direction, align_start, ensure_latin_digits, logical_row};
-use crate::state::State;
+use crate::state::{State, Tab};
 use crate::theme::{NUMERIC_FAMILY, Palette, UI_FAMILY};
 use crate::ui::widgets::{danger_button, pill_button, section_card, small_stepper};
+
+/// Inputs of the add-location form.
+pub(crate) struct LocationForm {
+    pub(crate) name: TextEdit,
+    pub(crate) lat: TextEdit,
+    pub(crate) lon: TextEdit,
+    pub(crate) tz: TextEdit,
+    pub(crate) error: Option<String>,
+}
+
+impl Default for LocationForm {
+    fn default() -> Self {
+        Self {
+            name: TextEdit::new(""),
+            lat: TextEdit::new(""),
+            lon: TextEdit::new(""),
+            tz: TextEdit::new("Africa/Algiers"),
+            error: None,
+        }
+    }
+}
+
+/// Snapshot scene `location_edit` (task B).
+pub(crate) fn scene_edit(s: &mut State) {
+    s.tab = Tab::Locations;
+}
 
 pub(crate) fn locations_view(s: &State, p: Palette) -> El {
     let dir = s.dir();
@@ -123,11 +149,11 @@ pub(crate) fn locations_view(s: &State, p: Palette) -> El {
         .child(
             mk_input(
                 "add/name",
-                &s.loc_name,
+                &s.loc_form.name,
                 i18n::t(lang, "locations.name_placeholder"),
                 false,
             )
-            .on_edit(|s: &mut State| &mut s.loc_name),
+            .on_edit(|s: &mut State| &mut s.loc_form.name),
         )
         .child(
             logical_row(
@@ -135,20 +161,20 @@ pub(crate) fn locations_view(s: &State, p: Palette) -> El {
                 [
                     mk_input(
                         "add/lat",
-                        &s.loc_lat,
+                        &s.loc_form.lat,
                         i18n::t(lang, "locations.lat_placeholder"),
                         true,
                     )
                     .grow(1.0)
-                    .on_edit(|s: &mut State| &mut s.loc_lat),
+                    .on_edit(|s: &mut State| &mut s.loc_form.lat),
                     mk_input(
                         "add/lon",
-                        &s.loc_lon,
+                        &s.loc_form.lon,
                         i18n::t(lang, "locations.lon_placeholder"),
                         true,
                     )
                     .grow(1.0)
-                    .on_edit(|s: &mut State| &mut s.loc_lon),
+                    .on_edit(|s: &mut State| &mut s.loc_form.lon),
                 ],
             )
             .w_full()
@@ -157,14 +183,14 @@ pub(crate) fn locations_view(s: &State, p: Palette) -> El {
         .child(
             mk_input(
                 "add/tz",
-                &s.loc_tz,
+                &s.loc_form.tz,
                 i18n::t(lang, "locations.tz_placeholder"),
                 true,
             )
-            .on_edit(|s: &mut State| &mut s.loc_tz),
+            .on_edit(|s: &mut State| &mut s.loc_form.tz),
         );
 
-    if let Some(err) = &s.loc_error {
+    if let Some(err) = &s.loc_form.error {
         add_card = add_card.child(
             text(err)
                 .font(TextStyle::new(12.0, 400.0).family(UI_FAMILY).lh(17.0))
@@ -178,12 +204,12 @@ pub(crate) fn locations_view(s: &State, p: Palette) -> El {
         true,
         p,
         |s: &mut State| {
-            let name = s.loc_name.text.trim().to_string();
-            let lat_s = ensure_latin_digits(s.loc_lat.text.trim());
-            let lon_s = ensure_latin_digits(s.loc_lon.text.trim());
-            let tz = s.loc_tz.text.trim().to_string();
+            let name = s.loc_form.name.text.trim().to_string();
+            let lat_s = ensure_latin_digits(s.loc_form.lat.text.trim());
+            let lon_s = ensure_latin_digits(s.loc_form.lon.text.trim());
+            let tz = s.loc_form.tz.text.trim().to_string();
             let (Ok(lat), Ok(lon)) = (lat_s.parse::<f64>(), lon_s.parse::<f64>()) else {
-                s.loc_error = Some(i18n::t(s.lang(), "locations.invalid").into());
+                s.loc_form.error = Some(i18n::t(s.lang(), "locations.invalid").into());
                 return;
             };
             if name.is_empty()
@@ -191,7 +217,7 @@ pub(crate) fn locations_view(s: &State, p: Palette) -> El {
                 || !(-90.0..=90.0).contains(&lat)
                 || !(-180.0..=180.0).contains(&lon)
             {
-                s.loc_error = Some(i18n::t(s.lang(), "locations.invalid").into());
+                s.loc_form.error = Some(i18n::t(s.lang(), "locations.invalid").into());
                 return;
             }
             let new_loc = LocationProfile {
@@ -213,10 +239,10 @@ pub(crate) fn locations_view(s: &State, p: Palette) -> El {
                 cfg.locations.push(new_loc);
                 cfg.active_location_id = Some(new_id);
             });
-            s.loc_name = TextEdit::new("");
-            s.loc_lat = TextEdit::new("");
-            s.loc_lon = TextEdit::new("");
-            s.loc_error = None;
+            s.loc_form.name = TextEdit::new("");
+            s.loc_form.lat = TextEdit::new("");
+            s.loc_form.lon = TextEdit::new("");
+            s.loc_form.error = None;
         },
     ));
 

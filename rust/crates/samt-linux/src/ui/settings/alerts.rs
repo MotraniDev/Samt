@@ -5,7 +5,7 @@ use samt_core::{NotificationChannel, NotificationRulesComposer, PrayerEvent};
 
 use crate::i18n;
 use crate::rtl::logical_row;
-use crate::state::State;
+use crate::state::{State, Tab};
 use crate::theme::Palette;
 use crate::ui::widgets::{pill_button, section_card, small_stepper};
 
@@ -227,4 +227,9 @@ pub(crate) fn start_card(s: &State, p: Palette) -> El {
                 });
             },
         ))
+}
+
+/// Snapshot scene `alerts` (task A).
+pub(crate) fn scene(s: &mut State) {
+    s.tab = Tab::Settings;
 }

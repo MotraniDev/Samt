@@ -1,4 +1,5 @@
 mod audio;
+mod autostart;
 mod cli;
 mod i18n;
 mod notify;
@@ -15,8 +16,8 @@ mod updates;
 use std::sync::{Arc, OnceLock};
 
 use chrono::Utc;
-use rune::{App as RuneApp, AppSpec, Cx, El, ScrollSpec, TextStyle, col, row, text};
-use samt_core::{AdhkarCollectionKind, PrayerEvent, SettingsJson, SettingsStore};
+use rune::{App as RuneApp, AppSpec, Cx, El, ScrollSpec, TextStyle, col, text};
+use samt_core::{AdhkarCollectionKind, SettingsJson, SettingsStore};
 use samt_ipc::{IpcRequest, IpcResponse, IpcServer, send_request, socket_path};
 
 use crate::audio::AudioController;
@@ -48,41 +49,7 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
     let lang = s.lang();
 
     if s.preview_overlay_scene {
-        let dismiss_label = i18n::t(lang, "action.dismiss");
-        let dismiss_btn = row()
-            .px(14.0)
-            .py(6.0)
-            .radius(10.0)
-            .fill(p.surface_active)
-            .border(1.0, p.gold.alpha(0.55))
-            .child(
-                text(dismiss_label)
-                    .font(TextStyle::new(13.0, 600.0).family(UI_FAMILY).lh(18.0))
-                    .color(p.ivory),
-            );
-        return col()
-            .w_full()
-            .h_full()
-            .center()
-            .padding(24.0)
-            .gradient(p.bg_top, p.bg_bottom)
-            .child(
-                col()
-                    .size(overlay::OVERLAY_SIZE.0, overlay::OVERLAY_SIZE.1)
-                    .child(overlay::overlay_card(
-                        i18n::t(lang, "overlay.badge_start"),
-                        i18n::prayer_name(lang, PrayerEvent::Asr),
-                        &s.settings
-                            .get_active_location()
-                            .map(|l| l.display_name.clone())
-                            .unwrap_or_default(),
-                        "15:42",
-                        dismiss_label,
-                        dir,
-                        p,
-                        dismiss_btn,
-                    )),
-            );
+        return overlay::preview_view(s);
     }
 
     let body = match s.tab {
@@ -232,6 +199,11 @@ fn main() {
         ("final_minutes", scene_final_minutes),
         ("adhan_now", scene_adhan_now),
         ("user_sound", scene_user_sound),
+        ("alerts", ui::settings::alerts::scene),
+        ("location_edit", ui::locations::scene_edit),
+        ("ramadan", ui::today::scene_ramadan),
+        ("overlay_muted", overlay::scene_muted),
+        ("about", ui::settings::about::scene),
     ];
 
     #[cfg(feature = "omarchy")]
@@ -256,9 +228,14 @@ fn main() {
 
     let overlay_self = Arc::new(OnceLock::new());
     let dismiss_cb_slot: Arc<OnceLock<Arc<dyn Fn() + Send + Sync>>> = Arc::new(OnceLock::new());
+    let mute_cb_slot: overlay::MuteCallback = Arc::new(OnceLock::new());
     let overlay_handle = app.overlay(
         overlay::spec(),
-        OverlayState::sample(overlay_self.clone(), dismiss_cb_slot.clone()),
+        OverlayState::sample(
+            overlay_self.clone(),
+            dismiss_cb_slot.clone(),
+            mute_cb_slot.clone(),
+        ),
     );
     let _ = overlay_self.set(overlay_handle.clone());
 
@@ -279,6 +256,8 @@ fn main() {
     {
         let ctrl_dismiss = controller.clone();
         let _ = dismiss_cb_slot.set(Arc::new(move || ctrl_dismiss.dismiss_alert()));
+        let ctrl_mute = controller.clone();
+        let _ = mute_cb_slot.set(Arc::new(move || ctrl_mute.toggle_alert_mute()));
     }
 
     let app_handle = app.handle();

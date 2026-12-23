@@ -1,8 +1,9 @@
 use chrono::{DateTime, TimeZone, Utc};
-use rune::{AppHandle, OverlayHandle, TextEdit};
+use rune::{AppHandle, OverlayHandle};
 use samt_core::{AppSettings, KnownLocations};
 use samt_ipc::{ActiveAlertSnapshot, StatusSnapshot, build_status_snapshot};
 
+use crate::autostart::AutostartState;
 use crate::i18n;
 use crate::overlay::OverlayState;
 use crate::rtl::Direction;
@@ -10,6 +11,7 @@ use crate::scheduler::RuntimeController;
 use crate::theme::{self, Palette, ThemePackage};
 use crate::ui::adhkar_view::AdhkarUiState;
 use crate::ui::calendar_view::CalendarUiState;
+use crate::ui::locations::LocationForm;
 use crate::updates::UpdateCheckState;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -36,12 +38,11 @@ pub(crate) struct State {
     pub(crate) cal: CalendarUiState,
     pub(crate) update_state: UpdateCheckState,
     pub(crate) update_banner_dismissed: bool,
-    // Add-location form inputs
-    pub(crate) loc_name: TextEdit,
-    pub(crate) loc_lat: TextEdit,
-    pub(crate) loc_lon: TextEdit,
-    pub(crate) loc_tz: TextEdit,
-    pub(crate) loc_error: Option<String>,
+    pub(crate) loc_form: LocationForm,
+    #[allow(dead_code)] // shown by the About card (task E)
+    pub(crate) autostart: AutostartState,
+    #[allow(dead_code)] // read by the muted overlay preview (task D)
+    pub(crate) preview_overlay_muted: bool,
     pub(crate) sound_error: Option<&'static str>,
     // Handles
     pub(crate) controller: Option<RuntimeController>,
@@ -94,11 +95,14 @@ impl State {
             cal,
             update_state: UpdateCheckState::Idle,
             update_banner_dismissed: false,
-            loc_name: TextEdit::new(""),
-            loc_lat: TextEdit::new(""),
-            loc_lon: TextEdit::new(""),
-            loc_tz: TextEdit::new("Africa/Algiers"),
-            loc_error: None,
+            loc_form: LocationForm::default(),
+            // Only a live app asks the system; snapshots stay reproducible.
+            autostart: if controller.is_some() {
+                AutostartState::probe()
+            } else {
+                AutostartState::default()
+            },
+            preview_overlay_muted: false,
             sound_error: None,
             controller,
             overlay_handle,

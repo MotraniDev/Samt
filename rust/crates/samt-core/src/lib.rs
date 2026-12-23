@@ -1,11 +1,14 @@
 pub mod adhkar;
+pub mod alert_rules;
 pub mod alerts;
 pub mod calculation;
 pub mod calendar;
 pub mod domain;
 pub mod formatting;
+pub mod location_form;
 pub mod locations;
 pub mod notifications;
+pub mod ramadan;
 pub mod storage;
 pub mod time;
 pub mod updates;
