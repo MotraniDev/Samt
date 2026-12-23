@@ -1161,6 +1161,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "geometry-rs"
+version = "0.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "794fbaf8ce24464265e001a7a1dc819e401a303127c0cb714538e21ebe077c77"
+dependencies = [
+ "rtree_rs",
+]
+
+[[package]]
 name = "gethostname"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2736,6 +2745,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "pqueue"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a2145d14f09d5fc7fe7134b556146599c2929af5b1f1e3a0ecc9d582a9b85e4d"
+
+[[package]]
 name = "presser"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2985,6 +3000,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "rtree_rs"
+version = "0.1.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7787960e978c1c675fd6b8eb7d56b9c7162aec55c41d368add6f3ff39251b96e"
+dependencies = [
+ "pqueue",
+]
+
+[[package]]
 name = "rune"
 version = "0.0.1"
 source = "git+https://github.com/anomalyco/rune?rev=59e7c017b968fdcfe289b6bdfc6eaffc09388b11#59e7c017b968fdcfe289b6bdfc6eaffc09388b11"
@@ -3170,6 +3194,7 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
+ "tzf-rs",
  "uuid",
 ]
 
@@ -3865,6 +3890,23 @@ dependencies = [
  "memchr",
  "nom 8.0.0",
  "petgraph",
+]
+
+[[package]]
+name = "tzf-dist"
+version = "0.0.2026-f-fix1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6b92f19933440988bf380b11c2bf097c11d26e8dd4ffc145a2f4b2600f193859"
+
+[[package]]
+name = "tzf-rs"
+version = "2.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f20ad5b1f4e2eb44bdae960464f345b5890d3b0963bd3cfca0250de7eac9e3f2"
+dependencies = [
+ "geometry-rs",
+ "rustc-hash 2.1.5",
+ "tzf-dist",
 ]
 
 [[package]]

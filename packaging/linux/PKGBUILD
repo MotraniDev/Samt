@@ -5,7 +5,8 @@ pkgrel=1
 pkgdesc="Offline prayer times, countdown, and adhan alerts (Rust/Rune standalone Linux app)"
 arch=('x86_64' 'aarch64')
 url="https://github.com/motranidev/Samt"
-license=('MIT')
+# ODbL-1.0: the time zone boundaries built into the binary.
+license=('MIT' 'ODbL-1.0')
 depends=('alsa-lib' 'dbus' 'libxkbcommon' 'wayland' 'vulkan-icd-loader')
 makedepends=('cargo' 'pkgconf')
 optdepends=('omarchy: live Omarchy theme tracking and optional shell bar widget')

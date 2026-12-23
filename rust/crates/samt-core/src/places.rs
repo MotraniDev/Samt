@@ -2,11 +2,13 @@
 //! requests, and saving a picked place. Ported from `NominatimPlaceSearchService`; the network
 //! itself lives in the app.
 
+use std::sync::LazyLock;
 use std::time::{Duration, Instant};
 
 use chrono_tz::Tz;
 use serde_json::Value;
 use thiserror::Error;
+use tzf_rs::EmbeddedFinder;
 use uuid::Uuid;
 
 use crate::domain::{AppSettings, LocationSource};
@@ -21,6 +23,10 @@ pub const MAX_NAME_CHARS: usize = 80;
 const ALGIERS: &str = "Africa/Algiers";
 const CASABLANCA: &str = "Africa/Casablanca";
 const UTC: &str = "Etc/UTC";
+
+/// Time zone boundaries built into the program (timezone-boundary-builder, ODbL 1.0), read
+/// in place from the executable.
+static BOUNDARIES: LazyLock<EmbeddedFinder> = LazyLock::new(EmbeddedFinder::new);
 
 /// One place the search found.
 #[derive(Clone, Debug, PartialEq)]
@@ -41,20 +47,18 @@ pub struct PlaceResult {
 pub struct PlaceParseError;
 
 /// Reads a `format=jsonv2` answer. Rows without usable coordinates are dropped.
-/// `zone_table` is what [`guess_time_zone`] takes.
 pub fn parse_search_response(
     body: &str,
     system_time_zone: &str,
-    zone_table: &str,
 ) -> Result<Vec<PlaceResult>, PlaceParseError> {
     let rows: Vec<Value> = serde_json::from_str(body).map_err(|_| PlaceParseError)?;
     Ok(rows
         .iter()
-        .filter_map(|row| place_from_row(row, system_time_zone, zone_table))
+        .filter_map(|row| place_from_row(row, system_time_zone))
         .collect())
 }
 
-fn place_from_row(row: &Value, system_time_zone: &str, zone_table: &str) -> Option<PlaceResult> {
+fn place_from_row(row: &Value, system_time_zone: &str) -> Option<PlaceResult> {
     let latitude = degrees(&row["lat"], 90.0)?;
     let longitude = degrees(&row["lon"], 180.0)?;
     let name = row["display_name"].as_str().unwrap_or_default().trim();
@@ -77,7 +81,6 @@ fn place_from_row(row: &Value, system_time_zone: &str, zone_table: &str) -> Opti
             latitude,
             longitude,
             system_time_zone,
-            zone_table,
         ),
         display_name,
         latitude,
@@ -114,95 +117,37 @@ pub fn short_name(display_name: &str) -> String {
     cut
 }
 
-/// The IANA zone of a found place, as the service does not send one. `zone_table` is the text
-/// of the system's `zone.tab`, empty when there is none.
-///
-/// A country in the table gets its zone, or with several the one whose listed city is nearest.
-/// Failing that, Algeria and Morocco get theirs, the Algeria box gets Algiers, and any other
-/// place gets the computer's zone.
+/// The IANA zone of a found place, as the service does not send one: the zone whose boundary
+/// holds it, looked up offline.
 pub fn guess_time_zone(
     country_code: Option<&str>,
     latitude: f64,
     longitude: f64,
     system_time_zone: &str,
-    zone_table: &str,
 ) -> String {
-    let country = country_code.map(str::to_ascii_uppercase);
-    let listed = country
-        .as_deref()
-        .and_then(|country| nearest_zone(zone_table, country, latitude, longitude));
-    let zone = match (listed, country.as_deref()) {
-        (Some(zone), _) => zone,
-        (None, Some("DZ")) => ALGIERS,
-        (None, Some("MA")) => CASABLANCA,
-        _ if (18.9..=37.5).contains(&latitude) && (-8.7..=12.0).contains(&longitude) => ALGIERS,
-        _ => system_time_zone,
-    };
-    zone.into()
+    let found = BOUNDARIES.get_tz_name(longitude, latitude);
+    zone_or_guess(found, country_code, latitude, longitude, system_time_zone).into()
 }
 
-/// The zone of `country` in a `zone.tab` table whose listed city is nearest to the place.
-/// Zones the prayer engine cannot read are passed over.
-fn nearest_zone<'a>(
-    zone_table: &'a str,
-    country: &str,
+/// The zone the boundaries `found`. When they name none, or one the prayer engine cannot read,
+/// Algeria and Morocco get theirs, the Algeria box gets Algiers and any other place gets the
+/// computer's zone.
+fn zone_or_guess<'a>(
+    found: &'a str,
+    country_code: Option<&str>,
     latitude: f64,
     longitude: f64,
-) -> Option<&'a str> {
-    zone_table
-        .lines()
-        .filter_map(|line| {
-            let mut columns = line.split('\t');
-            if columns.next()? != country {
-                return None;
-            }
-            let city = iso6709(columns.next()?)?;
-            let zone = columns.next()?.trim();
-            zone.parse::<Tz>().ok()?;
-            Some((remoteness((latitude, longitude), city), zone))
-        })
-        .min_by(|a, b| a.0.total_cmp(&b.0))
-        .map(|(_, zone)| zone)
-}
-
-/// A number that grows with the great-circle distance between two `(latitude, longitude)`.
-fn remoteness(from: (f64, f64), to: (f64, f64)) -> f64 {
-    let half_chord = |degrees: f64| (degrees.to_radians() / 2.0).sin().powi(2);
-    half_chord(to.0 - from.0)
-        + from.0.to_radians().cos() * to.0.to_radians().cos() * half_chord(to.1 - from.1)
-}
-
-/// ISO 6709 coordinates, `±DDMM±DDDMM` or `±DDMMSS±DDDMMSS`, as degrees.
-fn iso6709(text: &str) -> Option<(f64, f64)> {
-    let second_sign = text.get(1..)?.find(['+', '-'])? + 1;
-    let (latitude, longitude) = text.split_at(second_sign);
-    Some((angle(latitude, 2)?, angle(longitude, 3)?))
-}
-
-fn angle(text: &str, degree_digits: usize) -> Option<f64> {
-    let (sign, digits) = match text.split_at_checked(1)? {
-        ("+", digits) => (1.0, digits),
-        ("-", digits) => (-1.0, digits),
-        _ => return None,
-    };
-    let with_seconds = degree_digits + 4;
-    if ![degree_digits + 2, with_seconds].contains(&digits.len())
-        || !digits.bytes().all(|b| b.is_ascii_digit())
-    {
-        return None;
+    system_time_zone: &'a str,
+) -> &'a str {
+    if found.parse::<Tz>().is_ok() {
+        return found;
     }
-    let number: u32 = digits.parse().ok()?;
-    // Pad to DDDMMSS so both forms split the same way.
-    let number = if digits.len() == with_seconds {
-        number
-    } else {
-        number * 100
-    };
-    Some(
-        sign * (f64::from(number / 10_000)
-            + f64::from(number / 100 % 100) / 60.0
-            + f64::from(number % 100) / 3600.0),
-    )
+    match country_code.map(str::to_ascii_uppercase).as_deref() {
+        Some("DZ") => ALGIERS,
+        Some("MA") => CASABLANCA,
+        _ if (18.9..=37.5).contains(&latitude) && (-8.7..=12.0).contains(&longitude) => ALGIERS,
+        _ => system_time_zone,
+    }
 }
 
 /// The computer's IANA zone, from the `TZ` variable or the target of the `/etc/localtime`
@@ -253,4 +198,29 @@ pub fn add_place(
     let mut profile = draft.validate()?;
     profile.source = LocationSource::PlaceSearch;
     Ok(upsert_location(settings, None, profile))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_zone_the_prayer_engine_cannot_read_is_not_taken() {
+        for found in ["", "Mars/Olympus_Mons"] {
+            let zone = |country, lat, lon| zone_or_guess(found, country, lat, lon, "Asia/Tokyo");
+            assert_eq!(zone(Some("dz"), 0.0, 100.0), "Africa/Algiers");
+            // Morocco wins over the box it shares with Algeria.
+            assert_eq!(zone(Some("ma"), 34.0, -5.0), "Africa/Casablanca");
+            for (lat, lon) in [(18.9, -8.7), (37.5, 12.0)] {
+                assert_eq!(zone(None, lat, lon), "Africa/Algiers");
+            }
+            for (lat, lon) in [(18.8, 0.0), (37.6, 0.0), (30.0, -8.8), (30.0, 12.1)] {
+                assert_eq!(zone(None, lat, lon), "Asia/Tokyo");
+            }
+        }
+        assert_eq!(
+            zone_or_guess("Europe/Paris", Some("dz"), 36.0, 3.0, "Asia/Tokyo"),
+            "Europe/Paris"
+        );
+    }
 }

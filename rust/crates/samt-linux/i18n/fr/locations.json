@@ -64,5 +64,6 @@
   "locations.search_searching": "Recherche…",
   "locations.search_no_results": "Aucun résultat.",
   "locations.search_failed": "Recherche impossible. Vérifiez le réseau ou saisissez les coordonnées.",
-  "locations.search_attribution": "Recherche de lieux via des données ouvertes (Nominatim). © OpenStreetMap contributors"
+  "locations.search_attribution": "Recherche de lieux via des données ouvertes (Nominatim). © OpenStreetMap contributors",
+  "locations.timezone_attribution": "Limites des fuseaux horaires : timezone-boundary-builder, © OpenStreetMap contributors, ODbL 1.0 (opendatacommons.org/licenses/odbl)"
 }

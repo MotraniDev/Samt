@@ -3,8 +3,6 @@
 
 use std::time::{Duration, Instant};
 
-use chrono::{NaiveDate, Offset, TimeZone};
-use chrono_tz::Tz;
 use samt_core::places::{
     MAX_NAME_CHARS, MIN_REQUEST_INTERVAL, PlaceResult, RateLimiter, add_place, guess_time_zone,
     parse_search_response, short_name, system_time_zone_id,
@@ -16,21 +14,23 @@ const EMPTY: &str = include_str!("../../../../testdata/places/empty.json");
 const BROKEN: &str = include_str!("../../../../testdata/places/broken.json");
 const BAD_COORDINATES: &str = include_str!("../../../../testdata/places/bad_coordinates.json");
 
-const ZONE_TABLE: &str = include_str!("../../../../testdata/places/zone.tab");
-
-/// Not in the table fixture, so a zone taken from the computer is easy to tell apart.
+/// No real place has it here, so a zone taken from the computer is easy to tell apart.
 const SYSTEM_ZONE: &str = "Asia/Tokyo";
 
 fn parse(body: &str) -> Vec<PlaceResult> {
-    parse_search_response(body, SYSTEM_ZONE, ZONE_TABLE).unwrap()
-}
-
-fn zone_in(table: &str, country: Option<&str>, latitude: f64, longitude: f64) -> String {
-    guess_time_zone(country, latitude, longitude, SYSTEM_ZONE, table)
+    parse_search_response(body, SYSTEM_ZONE).unwrap()
 }
 
 fn zone(country: Option<&str>, latitude: f64, longitude: f64) -> String {
-    zone_in(ZONE_TABLE, country, latitude, longitude)
+    guess_time_zone(country, latitude, longitude, SYSTEM_ZONE)
+}
+
+fn assert_zones(country: &str, expected: &str, towns: &[(&str, f64, f64)]) {
+    for &(town, latitude, longitude) in towns {
+        assert_eq!(zone(Some(country), latitude, longitude), expected, "{town}");
+        // The boundaries, not the country code, decide.
+        assert_eq!(zone(None, latitude, longitude), expected, "{town}");
+    }
 }
 
 #[test]
@@ -62,10 +62,7 @@ fn an_empty_answer_has_no_places() {
 #[test]
 fn an_answer_that_is_not_a_list_is_an_error() {
     for body in [BROKEN, "", "<html></html>", r#"{"error":"blocked"}"#] {
-        assert!(
-            parse_search_response(body, SYSTEM_ZONE, ZONE_TABLE).is_err(),
-            "{body}"
-        );
+        assert!(parse_search_response(body, SYSTEM_ZONE).is_err(), "{body}");
     }
 }
 
@@ -114,96 +111,68 @@ fn a_long_name_is_cut_by_characters() {
 }
 
 #[test]
-fn a_country_with_one_zone_gets_it() {
-    // Oran and Tindouf.
-    assert_eq!(zone(Some("dz"), 35.6977, -0.6337), "Africa/Algiers");
-    assert_eq!(zone(Some("DZ"), 27.6711, -8.1474), "Africa/Algiers");
-    // Morocco wins over the box it shares with Algeria.
-    assert_eq!(zone(Some("ma"), 34.0, -5.0), "Africa/Casablanca");
-    assert_eq!(zone(Some("fr"), 43.2965, 5.3698), "Europe/Paris");
-}
-
-#[test]
-fn southern_spain_does_not_get_the_algerian_clock() {
-    // Seville, Malaga and Granada lie inside the Algeria box.
-    let july = NaiveDate::from_ymd_opt(2026, 7, 1)
-        .unwrap()
-        .and_hms_opt(12, 0, 0)
-        .unwrap();
-    for (lat, lon) in [(37.3891, -5.9845), (36.7213, -4.4214), (37.1773, -3.5986)] {
-        let found = zone(Some("es"), lat, lon);
-        assert_ne!(found, "Africa/Algiers");
-        let tz: Tz = found.parse().unwrap();
-        let offset = tz.offset_from_utc_datetime(&july).fix();
-        assert_eq!(offset.local_minus_utc(), 2 * 3600, "{found}");
-    }
-}
-
-#[test]
-fn a_country_with_several_zones_gets_the_one_with_the_nearest_city() {
-    assert_eq!(zone(Some("es"), 40.4168, -3.7038), "Europe/Madrid");
-    assert_eq!(zone(Some("es"), 28.4636, -16.2518), "Atlantic/Canary");
-    assert_eq!(zone(Some("us"), 34.05, -118.24), "America/Los_Angeles");
-    assert_eq!(zone(Some("us"), 42.36, -71.06), "America/New_York");
-    // Across the antimeridian, Attu is next to Adak and not to the other side of the map.
-    assert_eq!(zone(Some("us"), 52.9, 173.2), "America/Adak");
-
-    // Oran, Missouri.
-    let found = zone(Some("us"), 37.0856, -89.6562);
-    assert!(
-        ZONE_TABLE
-            .lines()
-            .any(|line| line.starts_with("US\t") && line.split('\t').nth(2) == Some(&found)),
-        "{found}"
+fn algeria_and_its_border_towns_keep_the_algerian_clock() {
+    assert_zones(
+        "dz",
+        "Africa/Algiers",
+        &[
+            ("Algiers", 36.7538, 3.0588),
+            ("Oran", 35.6977, -0.6337),
+            ("Tindouf", 27.6711, -8.1474),
+            ("Maghnia", 34.8614, -1.7306),
+            ("Ghazaouet", 35.0976, -1.8597),
+            ("Beni Ounif", 32.0489, -1.2529),
+            ("Bordj Badji Mokhtar", 21.3292, 0.9542),
+            ("In Guezzam", 19.5683, 5.7722),
+            ("In Amenas", 28.0390, 9.5630),
+            ("Debdeb", 29.9700, 9.4200),
+            ("El Kala", 36.8956, 8.4433),
+        ],
     );
 }
 
 #[test]
-fn a_zone_the_prayer_engine_cannot_read_is_passed_over() {
-    let table = "FR\t+4852+00220\tEurope/Nowhere\nFR\t+4342+00716\tEurope/Monaco\n";
-    assert_eq!(zone_in(table, Some("fr"), 48.85, 2.35), "Europe/Monaco");
-    let only_unknown = "FR\t+4852+00220\tEurope/Nowhere\n";
-    assert_eq!(zone_in(only_unknown, Some("fr"), 48.85, 2.35), SYSTEM_ZONE);
+fn towns_across_the_border_keep_their_own_clock() {
+    assert_zones(
+        "ma",
+        "Africa/Casablanca",
+        &[("Oujda", 34.6814, -1.9086), ("Figuig", 32.1089, -1.2286)],
+    );
+    assert_zones("tn", "Africa/Tunis", &[("Tabarka", 36.9544, 8.7580)]);
 }
 
 #[test]
-fn broken_table_rows_are_skipped() {
-    let table = "# FR\t+4852+00220\tEurope/London\n\
-                 FR\n\
-                 FR\tnowhere\tEurope/London\n\
-                 FR\t+48+002\tEurope/London\n\
-                 FR\t+4é52+00220\tEurope/London\n\
-                 FR\t+4852+00220\tEurope/Paris\n";
-    assert_eq!(zone_in(table, Some("fr"), 48.85, 2.35), "Europe/Paris");
+fn places_inside_the_algeria_box_get_their_own_country() {
+    assert_zones(
+        "es",
+        "Europe/Madrid",
+        &[
+            ("Seville", 37.3891, -5.9845),
+            ("Malaga", 36.7213, -4.4214),
+            ("Granada", 37.1773, -3.5986),
+        ],
+    );
 }
 
 #[test]
-fn seconds_in_the_table_coordinates_are_read() {
-    // London and New York are written to the second.
-    let table = "XX\t+513030-0000731\tEurope/London\nXX\t+404251-0740023\tAmerica/New_York\n";
-    assert_eq!(zone_in(table, Some("xx"), 41.0, -73.0), "America/New_York");
-    assert_eq!(zone_in(table, Some("xx"), 51.0, 0.0), "Europe/London");
-}
-
-#[test]
-fn without_a_country_the_algeria_box_decides_then_the_system() {
-    assert_eq!(zone(None, 36.75, 3.06), "Africa/Algiers");
-    for (lat, lon) in [(18.9, -8.7), (37.5, 12.0)] {
-        assert_eq!(zone(None, lat, lon), "Africa/Algiers");
-    }
-    for (lat, lon) in [(18.8, 0.0), (37.6, 0.0), (30.0, -8.8), (30.0, 12.1)] {
-        assert_eq!(zone(None, lat, lon), SYSTEM_ZONE);
-    }
-}
-
-#[test]
-fn without_the_table_or_the_country_in_it_the_old_guess_is_made() {
-    for table in ["", "FR\t+4852+00220\tEurope/Paris\n"] {
-        assert_eq!(zone_in(table, Some("dz"), 0.0, 100.0), "Africa/Algiers");
-        assert_eq!(zone_in(table, Some("ma"), 34.0, -5.0), "Africa/Casablanca");
-        assert_eq!(zone_in(table, Some("xx"), 36.75, 3.06), "Africa/Algiers");
-        assert_eq!(zone_in(table, Some("xx"), 51.5, -0.1), SYSTEM_ZONE);
-    }
+fn large_countries_are_split_at_their_real_boundaries() {
+    assert_zones(
+        "us",
+        "America/Chicago",
+        &[
+            ("Oran, Missouri", 37.0856, -89.6562),
+            ("Dallas", 32.7767, -96.7970),
+            ("St. Louis", 38.6270, -90.1994),
+            ("Pensacola", 30.4213, -87.2169),
+        ],
+    );
+    assert_zones("us", "America/Denver", &[("El Paso", 31.7619, -106.4850)]);
+    assert_zones(
+        "ru",
+        "Europe/Moscow",
+        &[("Kazan", 55.7961, 49.1064), ("Grozny", 43.3180, 45.6982)],
+    );
+    assert_zones("id", "Asia/Jakarta", &[("Jember", -8.1724, 113.7003)]);
 }
 
 #[test]
@@ -274,4 +243,15 @@ fn a_place_without_a_country_is_saved_without_one() {
     add_place(&mut settings, &place).unwrap();
 
     assert_eq!(settings.get_active_location().unwrap().country_code, None);
+}
+
+#[test]
+fn the_prayer_engine_reads_every_zone_the_boundaries_name() {
+    let finder = tzf_rs::EmbeddedFinder::new();
+    let unknown: Vec<&str> = finder
+        .timezonenames()
+        .into_iter()
+        .filter(|name| name.parse::<chrono_tz::Tz>().is_err())
+        .collect();
+    assert_eq!(unknown, Vec::<&str>::new());
 }

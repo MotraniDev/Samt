@@ -64,5 +64,6 @@
   "locations.search_searching": "جارٍ البحث…",
   "locations.search_no_results": "لا نتائج.",
   "locations.search_failed": "تعذّر البحث. تحقق من الشبكة أو أدخل الإحداثيات.",
-  "locations.search_attribution": "بحث الأماكن عبر بيانات مفتوحة (Nominatim). ⁦© OpenStreetMap contributors⁩"
+  "locations.search_attribution": "بحث الأماكن عبر بيانات مفتوحة (Nominatim). ⁦© OpenStreetMap contributors⁩",
+  "locations.timezone_attribution": "حدود المناطق الزمنية: ⁦timezone-boundary-builder⁩، ⁦© OpenStreetMap contributors⁩، برخصة ⁦ODbL 1.0⁩ (⁦opendatacommons.org/licenses/odbl⁩)"
 }

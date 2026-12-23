@@ -64,5 +64,6 @@
   "locations.search_searching": "Searching…",
   "locations.search_no_results": "No results.",
   "locations.search_failed": "Could not search. Check the network or enter coordinates.",
-  "locations.search_attribution": "Place search via open data (Nominatim). © OpenStreetMap contributors"
+  "locations.search_attribution": "Place search via open data (Nominatim). © OpenStreetMap contributors",
+  "locations.timezone_attribution": "Time zone boundaries: timezone-boundary-builder, © OpenStreetMap contributors, ODbL 1.0 (opendatacommons.org/licenses/odbl)"
 }
