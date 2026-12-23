@@ -73,7 +73,7 @@ cargo test --workspace --locked
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo check --workspace --no-default-features --locked
 cargo fmt --all --check                       # after Phase 0
-find crates/samt-linux/i18n -name '*.json' -exec python3 -m json.tool {} \; > /dev/null
+for f in crates/samt-linux/i18n/*/*.json; do python3 -m json.tool "$f" > /dev/null || exit 1; done
 bash -n ../packaging/linux/PKGBUILD
 # snapshot
 cargo run -p samt-linux -- --snap /tmp-dir/x.png --scene <name> --size 560x820
