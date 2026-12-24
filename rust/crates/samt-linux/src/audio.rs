@@ -2,13 +2,15 @@ use std::fs::File;
 use std::io::BufReader;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
 use std::thread;
 use std::time::Duration;
 
+use rodio::cpal::traits::{HostTrait, StreamTrait};
+use rodio::cpal::{self, Sample as CpalSample, SampleFormat};
 use rodio::source::{SineWave, Source};
-use rodio::{Decoder, OutputStream, Sink};
+use rodio::{Decoder, Device, DeviceTrait, Sink, SupportedStreamConfig, dynamic_mixer};
 use samt_core::{AppSettings, BuiltInSoundIds, SoundCatalogItem};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -32,6 +34,9 @@ enum AudioCmd {
     /// The current sink's playback and volume.
     #[cfg(test)]
     Volume(Sender<Option<(PlaybackId, f32)>>),
+    /// Simulate a backend stream error on the active playback.
+    #[cfg(test)]
+    SimulateStreamError,
 }
 
 /// Resolve runtime audio asset directories without embedding large MP3s into the binary.
@@ -136,13 +141,41 @@ pub type PlaybackId = u64;
 /// How often the audio thread checks whether the current track has finished.
 const END_POLL: Duration = Duration::from_millis(200);
 
-/// Dedicated audio thread owning `rodio::OutputStream` so playback can be stopped instantly.
+/// Dedicated audio thread that opens an output stream per playback and tears it
+/// down immediately when stopped, finished, or errored so stale ALSA/PipeWire
+/// handles can never spin in the background or leak file descriptors.
 #[derive(Clone)]
 pub struct AudioController {
     tx: Option<Sender<AudioCmd>>,
     /// Id of the playback in progress, 0 when silent.
     current: Arc<AtomicU64>,
     last_id: Arc<AtomicU64>,
+}
+
+struct ActivePlayback {
+    id: PlaybackId,
+    sink: Sink,
+    stream: Option<cpal::Stream>,
+    error_flag: Arc<AtomicBool>,
+}
+
+impl ActivePlayback {
+    fn should_finish(&self) -> bool {
+        should_finish_playback(self.error_flag.load(Ordering::SeqCst), self.sink.empty())
+    }
+}
+
+impl Drop for ActivePlayback {
+    fn drop(&mut self) {
+        // Stop first, then drop the stream so cpal's worker thread wakes via
+        // its self-pipe, joins, and releases any queued Decoder file handles.
+        self.sink.stop();
+        drop(self.stream.take());
+    }
+}
+
+fn should_finish_playback(stream_errored: bool, sink_empty: bool) -> bool {
+    stream_errored || sink_empty
 }
 
 impl AudioController {
@@ -162,9 +195,7 @@ impl AudioController {
         let spawned = thread::Builder::new()
             .name("samt-audio".into())
             .spawn(move || {
-                // Lazily open OutputStream so startup stays instant and headless hosts don't fail.
-                let mut stream: Option<(OutputStream, rodio::OutputStreamHandle)> = None;
-                let mut playing: Option<(PlaybackId, Sink)> = None;
+                let mut playing: Option<ActivePlayback> = None;
                 let finished = |playback: PlaybackId| {
                     let _ = current_thread.compare_exchange(
                         playback,
@@ -179,9 +210,11 @@ impl AudioController {
                         match rx.recv_timeout(END_POLL) {
                             Ok(cmd) => cmd,
                             Err(RecvTimeoutError::Timeout) => {
-                                if playing.as_ref().is_some_and(|(_, sink)| sink.empty())
-                                    && let Some((playback, _)) = playing.take()
+                                if playing.as_ref().is_some_and(ActivePlayback::should_finish)
+                                    && let Some(active) = playing.take()
                                 {
+                                    let playback = active.id;
+                                    drop(active);
                                     finished(playback);
                                 }
                                 continue;
@@ -197,15 +230,13 @@ impl AudioController {
 
                     match cmd {
                         AudioCmd::Stop => {
-                            if let Some((_, sink)) = playing.take() {
-                                sink.stop();
-                            }
+                            drop(playing.take());
                         }
                         AudioCmd::SetMuted { playback, muted } => {
-                            if let Some((current, sink)) = &playing
-                                && playback.is_none_or(|wanted| wanted == *current)
+                            if let Some(active) = &playing
+                                && playback.is_none_or(|wanted| wanted == active.id)
                             {
-                                sink.set_volume(if muted { 0.0 } else { 1.0 });
+                                active.sink.set_volume(if muted { 0.0 } else { 1.0 });
                             }
                         }
                         #[cfg(test)]
@@ -213,15 +244,20 @@ impl AudioController {
                             let _ = reply.send(
                                 playing
                                     .as_ref()
-                                    .map(|(current, sink)| (*current, sink.volume())),
+                                    .map(|active| (active.id, active.sink.volume())),
                             );
                         }
-                        AudioCmd::Play { playback, source } => {
-                            if let Some((_, sink)) = playing.take() {
-                                sink.stop();
+                        #[cfg(test)]
+                        AudioCmd::SimulateStreamError => {
+                            if let Some(active) = &playing {
+                                active.error_flag.store(true, Ordering::SeqCst);
                             }
-                            match open_sink(&mut stream, source) {
-                                Some(sink) => playing = Some((playback, sink)),
+                        }
+                        AudioCmd::Play { playback, source } => {
+                            // Always tear down the previous stream before opening a new one.
+                            drop(playing.take());
+                            match open_playback(playback, source) {
+                                Some(active) => playing = Some(active),
                                 None => finished(playback),
                             }
                         }
@@ -284,6 +320,13 @@ impl AudioController {
         answer.recv().ok()?
     }
 
+    #[cfg(test)]
+    pub(crate) fn simulate_stream_error(&self) {
+        if let Some(tx) = &self.tx {
+            let _ = tx.send(AudioCmd::SimulateStreamError);
+        }
+    }
+
     /// Stop `playback` only; a sound that has since replaced it keeps going.
     pub fn stop_playback(&self, playback: PlaybackId) {
         if self.is_playing(playback) {
@@ -299,30 +342,18 @@ impl AudioController {
     }
 }
 
-fn open_sink(
-    stream: &mut Option<(OutputStream, rodio::OutputStreamHandle)>,
-    source: ResolvedAudio,
-) -> Option<Sink> {
-    if stream.is_none() {
-        match OutputStream::try_default() {
-            Ok(pair) => *stream = Some(pair),
-            Err(err) => {
-                eprintln!("samt-linux: audio output unavailable ({err})");
-                return None;
-            }
-        }
-    }
-    let (_, handle) = stream.as_ref()?;
-    let sink = match Sink::try_new(handle) {
-        Ok(sink) => sink,
-        Err(err) => {
-            eprintln!("samt-linux: sink error ({err})");
-            return None;
-        }
-    };
+enum PreparedSource {
+    Tone(ToneKind),
+    File {
+        path: PathBuf,
+        decoder: Decoder<BufReader<File>>,
+    },
+}
+
+fn prepare_source(source: ResolvedAudio) -> Option<PreparedSource> {
     match source {
-        ResolvedAudio::Silent => return None,
-        ResolvedAudio::Tone(kind) => append_tone(&sink, kind),
+        ResolvedAudio::Silent => None,
+        ResolvedAudio::Tone(kind) => Some(PreparedSource::Tone(kind)),
         ResolvedAudio::File(path) => {
             let file = File::open(&path)
                 .inspect_err(|err| {
@@ -340,11 +371,140 @@ fn open_sink(
                     );
                 })
                 .ok()?;
+            Some(PreparedSource::File { path, decoder })
+        }
+    }
+}
+
+fn build_typed_stream(
+    device: &Device,
+    format: SupportedStreamConfig,
+    error_flag: Arc<AtomicBool>,
+) -> Result<
+    (
+        Arc<dynamic_mixer::DynamicMixerController<f32>>,
+        cpal::Stream,
+    ),
+    String,
+> {
+    let (mixer_tx, mut mixer_rx) =
+        dynamic_mixer::mixer::<f32>(format.channels(), format.sample_rate().0);
+    let error_callback = move |err: cpal::StreamError| {
+        // Latch and log once per stream so a broken ALSA handle never floods journald.
+        if !error_flag.swap(true, Ordering::SeqCst) {
+            eprintln!("samt-linux: audio output stream error ({err})");
+        }
+    };
+    let config = format.config();
+
+    macro_rules! build {
+        ($sample:ty, $conv:expr) => {
+            device.build_output_stream::<$sample, _, _>(
+                &config,
+                move |data, _| {
+                    for slot in data.iter_mut() {
+                        *slot = $conv(mixer_rx.next().unwrap_or(0.0f32));
+                    }
+                },
+                error_callback,
+                None,
+            )
+        };
+    }
+
+    let stream = match format.sample_format() {
+        SampleFormat::F32 => build!(f32, |s| s),
+        SampleFormat::F64 => build!(f64, CpalSample::from_sample),
+        SampleFormat::I8 => build!(i8, CpalSample::from_sample),
+        SampleFormat::I16 => build!(i16, CpalSample::from_sample),
+        SampleFormat::I32 => build!(i32, CpalSample::from_sample),
+        SampleFormat::I64 => build!(i64, CpalSample::from_sample),
+        SampleFormat::U8 => build!(u8, CpalSample::from_sample),
+        SampleFormat::U16 => build!(u16, CpalSample::from_sample),
+        SampleFormat::U32 => build!(u32, CpalSample::from_sample),
+        SampleFormat::U64 => build!(u64, CpalSample::from_sample),
+        other => return Err(format!("unsupported sample format: {other:?}")),
+    }
+    .map_err(|err| err.to_string())?;
+
+    stream.play().map_err(|err| err.to_string())?;
+    Ok((mixer_tx, stream))
+}
+
+fn open_device_stream(
+    device: &Device,
+    error_flag: Arc<AtomicBool>,
+) -> Result<
+    (
+        Arc<dynamic_mixer::DynamicMixerController<f32>>,
+        cpal::Stream,
+    ),
+    String,
+> {
+    let format = device
+        .default_output_config()
+        .map_err(|err| err.to_string())?;
+    build_typed_stream(device, format, error_flag)
+}
+
+fn open_default_stream(
+    error_flag: Arc<AtomicBool>,
+) -> Result<
+    (
+        Arc<dynamic_mixer::DynamicMixerController<f32>>,
+        cpal::Stream,
+    ),
+    String,
+> {
+    let host = cpal::default_host();
+    let default_device = host
+        .default_output_device()
+        .ok_or_else(|| "no default output device".to_string())?;
+    let default_err = match open_device_stream(&default_device, Arc::clone(&error_flag)) {
+        Ok(pair) => return Ok(pair),
+        Err(err) => err,
+    };
+
+    let Ok(devices) = host.output_devices() else {
+        return Err(default_err);
+    };
+    for device in devices {
+        if let Ok(pair) = open_device_stream(&device, Arc::clone(&error_flag)) {
+            return Ok(pair);
+        }
+    }
+    Err(default_err)
+}
+
+fn open_playback(id: PlaybackId, source: ResolvedAudio) -> Option<ActivePlayback> {
+    // Decode before opening the audio device so bad/missing files never touch ALSA.
+    let prepared = prepare_source(source)?;
+    let error_flag = Arc::new(AtomicBool::new(false));
+    let (mixer, stream) = match open_default_stream(Arc::clone(&error_flag)) {
+        Ok(pair) => pair,
+        Err(err) => {
+            eprintln!("samt-linux: audio output unavailable ({err})");
+            return None;
+        }
+    };
+
+    let (sink, queue_rx) = Sink::new_idle();
+    mixer.add(queue_rx);
+
+    match prepared {
+        PreparedSource::Tone(kind) => append_tone(&sink, kind),
+        PreparedSource::File { path, decoder } => {
             eprintln!("samt-linux: playing audio {}", path.display());
             sink.append(decoder);
         }
     }
-    Some(sink)
+
+    Some(ActivePlayback {
+        id,
+        sink,
+        stream: Some(stream),
+        error_flag,
+    })
 }
 
 fn append_tone(sink: &Sink, kind: ToneKind) {
@@ -409,8 +569,16 @@ mod tests {
     use std::time::Instant;
 
     #[test]
+    fn should_finish_on_stream_error_even_when_sink_not_empty() {
+        assert!(!should_finish_playback(false, false));
+        assert!(should_finish_playback(false, true));
+        assert!(should_finish_playback(true, false));
+        assert!(should_finish_playback(true, true));
+    }
+
+    #[test]
     fn playback_reports_its_real_end() {
-        if OutputStream::try_default().is_err() {
+        if rodio::OutputStream::try_default().is_err() {
             eprintln!("skipped: no audio output on this host");
             return;
         }
@@ -440,6 +608,59 @@ mod tests {
         assert!(
             started.elapsed() >= Duration::from_millis(900),
             "muting must not cut the 1 s track short"
+        );
+    }
+
+    #[test]
+    fn stream_error_tears_down_playback_and_next_playback_recovers() {
+        if rodio::OutputStream::try_default().is_err() {
+            eprintln!("skipped: no audio output on this host");
+            return;
+        }
+        let track =
+            std::env::temp_dir().join(format!("samt-audio-recover-{}.wav", std::process::id()));
+        write_silence(&track, Duration::from_secs(1));
+        let audio = AudioController::start();
+        let mut settings = samt_core::SettingsJson::create_default();
+        settings.user_sounds.push(UserSoundEntry {
+            id: "user-silence".into(),
+            display_name: "Silence".into(),
+            file_path: track.to_string_lossy().into_owned(),
+            extra: Default::default(),
+        });
+
+        // First playback fails mid-stream and must clear promptly instead of hanging.
+        let first = audio
+            .play_sound_id("user-silence", &settings)
+            .expect("first track plays");
+        audio.set_muted(true);
+        audio.simulate_stream_error();
+        let failed_at = Instant::now();
+        while audio.is_playing(first) && failed_at.elapsed() < Duration::from_secs(2) {
+            thread::sleep(Duration::from_millis(20));
+        }
+        assert!(
+            !audio.is_playing(first),
+            "stream error must terminate the active playback"
+        );
+
+        // Next playback opens a fresh stream and plays to its real end.
+        let started = Instant::now();
+        let second = audio
+            .play_sound_id("user-silence", &settings)
+            .expect("second track plays");
+        audio.set_muted(true);
+        while audio.is_playing(second) && started.elapsed() < Duration::from_secs(10) {
+            thread::sleep(Duration::from_millis(20));
+        }
+        let _ = std::fs::remove_file(&track);
+        assert!(
+            !audio.is_playing(second),
+            "recovered playback must finish cleanly"
+        );
+        assert!(
+            started.elapsed() >= Duration::from_millis(900),
+            "recovered playback must run the full 1 s track"
         );
     }
 
