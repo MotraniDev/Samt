@@ -3186,6 +3186,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "samt-android"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "chrono-tz",
+ "jni 0.21.1",
+ "samt-core",
+ "serde",
+ "serde_json",
+ "uuid",
+]
+
+[[package]]
 name = "samt-core"
 version = "0.1.0"
 dependencies = [
