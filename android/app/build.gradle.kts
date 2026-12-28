@@ -171,6 +171,34 @@ val copyAudio = tasks.register<CopyDesktopFiles>("copyAudio") {
     names.set(audio)
 }
 
+/** Builds the offline help pages of `android/help/` into the assets, one file per language. */
+abstract class BuildHelpTask @Inject constructor(private val exec: ExecOperations) : DefaultTask() {
+    @get:InputFiles abstract val sources: ConfigurableFileCollection
+    @get:Internal abstract val script: RegularFileProperty
+    @get:Internal abstract val helpDir: DirectoryProperty
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun build() {
+        exec.exec {
+            commandLine(
+                "python3", "-I", script.get().asFile.absolutePath, "build",
+                helpDir.get().asFile.absolutePath, outputDir.get().dir("help").asFile.absolutePath,
+            )
+        }
+        // Pages for a desktop's opener, which Android does not use.
+        outputDir.get().dir("help/open").asFile.deleteRecursively()
+    }
+}
+
+val buildHelp = tasks.register<BuildHelpTask>("buildHelp") {
+    val help = rootProject.layout.projectDirectory.dir("help")
+    val tool = rootProject.layout.projectDirectory.file("scripts/help.py")
+    sources.from(help, tool)
+    helpDir.set(help)
+    script.set(tool)
+}
+
 androidComponents {
     onVariants { variant ->
         val name = variant.name.replaceFirstChar(Char::uppercase)
@@ -190,6 +218,7 @@ androidComponents {
         variant.sources.res?.addGeneratedSourceDirectory(copyFonts, CopyDesktopFiles::outputDir)
         variant.sources.assets?.addGeneratedSourceDirectory(copyFontLicenses, CopyDesktopFiles::outputDir)
         variant.sources.assets?.addGeneratedSourceDirectory(copyAudio, CopyDesktopFiles::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(buildHelp, BuildHelpTask::outputDir)
     }
 }
 

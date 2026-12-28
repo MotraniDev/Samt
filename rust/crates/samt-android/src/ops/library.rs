@@ -17,6 +17,7 @@ use samt_core::{
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use super::backup::Refusal;
 use crate::reply::{self, OpError, OpResult};
 use crate::store;
 
@@ -74,8 +75,20 @@ struct Progress {
 /// One writer at a time.
 static SHELF: Mutex<()> = Mutex::new(());
 
+pub(super) const SHELF_FILE: &str = "adhkar.json";
+
 fn shelf_file(settings_path: &str) -> PathBuf {
-    PathBuf::from(settings_path).with_file_name("adhkar.json")
+    PathBuf::from(settings_path).with_file_name(SHELF_FILE)
+}
+
+/// Whether a text of a backup can become `adhkar.json`.
+pub(super) fn check_shelf(text: &str) -> Result<(), Refusal> {
+    // An object: serde would also read a struct from a list.
+    let object: serde_json::Map<String, Value> =
+        serde_json::from_str(text).map_err(|_| Refusal::Damaged)?;
+    serde_json::from_value::<Shelf>(Value::Object(object))
+        .map(drop)
+        .map_err(|_| Refusal::Damaged)
 }
 
 /// A missing or damaged file is an empty one: only a day's counting and the text size

@@ -20,6 +20,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import com.motranisoft.samt.core.AppLog
 import com.motranisoft.samt.R
 import com.motranisoft.samt.i18n.AppLanguage
 import com.motranisoft.samt.i18n.localized
@@ -86,6 +87,7 @@ class AdhanService : Service() {
             )
         } catch (e: Exception) {
             Log.w(TAG, "the player may not run now", e)
+            AppLog.failure("adhan may not run now", e)
             keepNotification(next, AlertNotifications.FALLBACK)
             stopSelf()
             return START_NOT_STICKY
@@ -169,6 +171,7 @@ class AdhanService : Service() {
             true
         } catch (e: Exception) {
             Log.w(TAG, "the sound could not be read", e)
+            AppLog.failure("adhan sound not read", e)
             false
         }
     }
@@ -257,6 +260,7 @@ class AdhanService : Service() {
             true
         } catch (e: Exception) {
             Log.w(TAG, "the player could not start", e)
+            AppLog.failure("adhan did not start", e)
             false
         }
 

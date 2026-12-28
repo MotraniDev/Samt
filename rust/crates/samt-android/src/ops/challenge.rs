@@ -23,11 +23,12 @@ use samt_core::{KnownLocations, LatinDigits, PrayerEngine, PrayerEvent};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
+use super::backup::Refusal;
 use crate::reply::{self, OpError, OpResult};
 use crate::store;
 
-const STATE_FILE: &str = "challenge.json";
-const LOCAL_FILE: &str = "challenge-local.json";
+pub(super) const STATE_FILE: &str = "challenge.json";
+pub(super) const LOCAL_FILE: &str = "challenge-local.json";
 /// Days of the path the screen draws.
 const PATH_DAYS: u32 = 30;
 const UNREADABLE: &str = "challenge_unreadable";
@@ -366,6 +367,36 @@ impl Mode {
             Mode::Free => None,
         }
     }
+}
+
+/// The most days and pauses a real history holds, many times over.
+const MAX_HISTORY_DAYS: usize = 40_000;
+const MAX_PAUSES: usize = 1_000;
+
+/// Whether a text of a backup can become the history. Every streak is replayed over all
+/// days and pauses, so their number is limited.
+pub(super) fn check_state(text: &str) -> Result<(), Refusal> {
+    match ChallengeState::from_json(text) {
+        Ok(_) => {}
+        Err(Error::UnsupportedVersion { .. }) => return Err(Refusal::Newer),
+        Err(_) => return Err(Refusal::Damaged),
+    }
+    let document: Value = serde_json::from_str(text).map_err(|_| Refusal::Damaged)?;
+    let days = document["days"].as_object().map_or(0, Map::len);
+    let pauses = document["pauses"].as_array().map_or(0, Vec::len);
+    if days > MAX_HISTORY_DAYS || pauses > MAX_PAUSES {
+        return Err(Refusal::Damaged);
+    }
+    Ok(())
+}
+
+/// Whether a text of a backup can become `challenge-local.json`.
+pub(super) fn check_local(text: &str) -> Result<(), Refusal> {
+    // An object: serde would also read a struct from a list.
+    let object: Map<String, Value> = serde_json::from_str(text).map_err(|_| Refusal::Damaged)?;
+    serde_json::from_value::<Local>(Value::Object(object))
+        .map(drop)
+        .map_err(|_| Refusal::Damaged)
 }
 
 /// The codes the screens react to.

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Checks `just check` makes on resources and on the built APK.
 
-Usage: check.py resources <res dir> <kotlin dir> | check.py apk <apk> <aapt2>
+Usage: check.py resources <res dir> <kotlin dir> | check.py help <help dir> <kotlin dir>
+     | check.py apk <apk> <aapt2>
 """
 import re
 import subprocess
 import sys
+import tomllib
 import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -56,6 +58,22 @@ def resources(res, kotlin):
     return problems
 
 
+def help_pages(folder, kotlin):
+    """Every screen has a help page, and the pages use 0-9. help.py checks the rest."""
+    screens = set(tomllib.loads((folder / "help.toml").read_text(encoding="utf-8"))["screens"])
+    routes = set()
+    for file in kotlin.rglob("*.kt"):
+        text = file.read_text(encoding="utf-8")
+        # A More entry, or one of the tabs.
+        routes.update(re.findall(r'\bMoreEntry\(\s*(?:route\s*=\s*)?"([a-z0-9-]+)"', text))
+        routes.update(re.findall(r'\("([a-z]+)", R\.string\.tab_', text))
+    problems = [f"help.toml: no page for the screen '{r}'" for r in sorted(routes - screens - {"help", "more"})]
+    for file in sorted((folder / "pages").glob("*.md")):
+        if INDIC.search(file.read_text(encoding="utf-8")):
+            problems.append(f"{file}: Arabic-Indic digits")
+    return problems
+
+
 def apk(path, aapt2):
     problems = []
     with zipfile.ZipFile(path) as archive:
@@ -75,6 +93,8 @@ def main():
     what, *args = sys.argv[1:]
     if what == "resources":
         problems = resources(Path(args[0]), Path(args[1]))
+    elif what == "help":
+        problems = help_pages(Path(args[0]), Path(args[1]))
     elif what == "apk":
         problems = apk(Path(args[0]), args[1])
     else:

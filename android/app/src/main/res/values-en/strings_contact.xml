@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contact_title">Contact us</string>
+    <string name="contact_kind">What is it about?</string>
+    <string name="contact_kind_problem">A problem</string>
+    <string name="contact_kind_feature">A feature request</string>
+    <string name="contact_kind_question">A question</string>
+    <string name="contact_kind_support">Support</string>
+    <string name="contact_message">Your message</string>
+    <string name="contact_reply_to">How to reply to you (optional)</string>
+    <string name="contact_attach">Attachments</string>
+    <string name="contact_attach_log">Attach the app’s log</string>
+    <string name="contact_attach_log_hint">A short record of what the app did, with no place names or coordinates. The preview shows all of it.</string>
+    <string name="contact_attach_crash">Attach the report of the last crash</string>
+    <string name="contact_delete_crash">Delete the crash report</string>
+    <string name="contact_preview">Exactly what will be sent</string>
+    <string name="contact_send">Send</string>
+    <string name="contact_send_hint">The app sends nothing by itself: it opens your own app with the message written, and you press send.</string>
+    <string name="contact_write_first">Write your message first.</string>
+    <string name="contact_by_email">By email</string>
+    <string name="contact_by_whatsapp">By WhatsApp</string>
+    <string name="contact_share">Share as text</string>
+    <string name="contact_save">Save as a file</string>
+    <string name="contact_no_app">No app on this phone can open this. Try sharing or saving as a file.</string>
+    <string name="contact_saved">The file is saved.</string>
+    <string name="contact_save_failed">The file could not be saved.</string>
+    <string name="contact_crash_title">The app stopped unexpectedly</string>
+    <string name="contact_crash_body">SAMT crashed last time. Do you want to send a report? You see it before it is sent.</string>
+    <string name="contact_crash_review">Show the report</string>
+    <string name="contact_crash_discard">No, delete it</string>
+</resources>

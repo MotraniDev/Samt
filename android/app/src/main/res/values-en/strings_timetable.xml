@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="timetable_title">Monthly timetable</string>
+    <string name="timetable_month">%1$s %2$s</string>
+    <string name="timetable_previous">Previous month</string>
+    <string name="timetable_next">Next month</string>
+    <string name="timetable_this_month">This month</string>
+    <string name="timetable_print">Print or save as PDF</string>
+    <string name="timetable_print_failed">This phone could not print.</string>
+    <string name="timetable_sheet_title">Prayer times — %s</string>
+    <string name="timetable_method">Calculation method: %s</string>
+    <string name="timetable_asr">Asr madhab: %s</string>
+    <string name="timetable_weekday">Day</string>
+    <string name="timetable_civil_day">Date</string>
+    <string name="timetable_hijri_day">Hijri</string>
+    <string name="timetable_hijri_short">AH</string>
+    <string name="timetable_note_friday">* The fixed time of the Friday prayer.</string>
+    <string name="timetable_note_adjusted">The times include your minute adjustments.</string>
+    <string name="timetable_made_by">SAMT — MotraniSoft</string>
+</resources>

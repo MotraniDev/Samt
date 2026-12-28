@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="timetable_title">الجدول الشهري</string>
+    <string name="timetable_month">%1$s %2$s</string>
+    <string name="timetable_previous">الشهر السابق</string>
+    <string name="timetable_next">الشهر التالي</string>
+    <string name="timetable_this_month">هذا الشهر</string>
+    <string name="timetable_print">طباعة أو حفظ PDF</string>
+    <string name="timetable_print_failed">تعذّرت الطباعة على هذا الهاتف.</string>
+    <string name="timetable_sheet_title">مواقيت الصلاة — %s</string>
+    <string name="timetable_method">طريقة الحساب: %s</string>
+    <string name="timetable_asr">مذهب العصر: %s</string>
+    <string name="timetable_weekday">اليوم</string>
+    <string name="timetable_civil_day">الميلادي</string>
+    <string name="timetable_hijri_day">الهجري</string>
+    <string name="timetable_hijri_short">هـ</string>
+    <string name="timetable_note_friday">* وقت صلاة الجمعة الثابت.</string>
+    <string name="timetable_note_adjusted">المواقيت تتضمن تعديلاتك بالدقائق.</string>
+    <string name="timetable_made_by">سَمت — MotraniSoft</string>
+</resources>
