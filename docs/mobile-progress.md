@@ -8,9 +8,10 @@ Branch `android-v1` (worktree `~/Projects/Samt-android`). Plan: [mobile-plan.md]
 | Core and prayer times | running |
 | Screens | not started |
 | Alerts and Adhan | not started |
-| Challenge mode | running (rules) |
+| Challenge mode | rules done and merged (40 tests); screens not started |
 | Tests on emulator | emulator installing |
 
 ## Log
 
 - 2026-12-28: plan and questions written. Emulator download started. No phone use.
+- 2026-12-28: challenge rules (`rust/crates/samt-challenge`) reviewed and merged.
