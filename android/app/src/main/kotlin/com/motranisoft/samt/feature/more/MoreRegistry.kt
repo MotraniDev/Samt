@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import com.motranisoft.samt.feature.settings.settingsMoreEntry
+import com.motranisoft.samt.feature.tasbih.tasbihMoreEntry
 
 /**
  * A page of the More tab. A feature declares its entry in its own package and adds one
@@ -20,5 +21,6 @@ class MoreEntry(
 // KNOWN GAP: tasbih, hijri calendar, qibla, monthly timetable, backup, help, contact and
 // alerts have no entry until they are built.
 val moreEntries: List<MoreEntry> = listOf(
+    tasbihMoreEntry,
     settingsMoreEntry,
 )

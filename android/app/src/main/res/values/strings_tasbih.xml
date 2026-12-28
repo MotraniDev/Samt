@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasbih_title">عدّاد التسبيح</string>
+    <string name="tasbih_mode_tasbih">تسبيح</string>
+    <string name="tasbih_mode_istighfar">استغفار</string>
+    <string name="tasbih_mode_free">حرّ</string>
+    <string name="tasbih_phrase">سُبْحَانَ اللَّه</string>
+    <string name="tasbih_istighfar_phrase">أَسْتَغْفِرُ اللَّه</string>
+    <string name="tasbih_free_note">لا يُحسب في المهام</string>
+    <string name="tasbih_today">مهمة اليوم: %1$s من %2$s</string>
+    <string name="tasbih_hint">المس أي موضع هنا للعدّ</string>
+    <string name="tasbih_count_action">عدّ</string>
+    <string name="tasbih_undo">تراجع</string>
+    <string name="tasbih_reset">تصفير</string>
+    <string name="tasbih_reset_title">تصفير العدّاد؟</string>
+    <string name="tasbih_reset_body">يعود العدّاد إلى 0، ويبقى ما عددته محسوبًا في مهمة اليوم.</string>
+    <string name="tasbih_reset_body_free">يعود العدّاد إلى 0.</string>
+    <string name="tasbih_reset_confirm">تصفير العدّاد</string>
+    <string name="tasbih_unreadable">تعذّرت قراءة سجل الدرب، فلا يعمل الآن إلا العدّاد الحرّ. التفاصيل في تبويب الدرب.</string>
+</resources>

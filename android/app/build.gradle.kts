@@ -81,6 +81,10 @@ android {
 abstract class CargoNdkTask @Inject constructor(private val exec: ExecOperations) : DefaultTask() {
     @get:Input abstract val abis: ListProperty<String>
     @get:Input abstract val minSdk: Property<Int>
+    /** Cargo features of the library, such as the sample data of debug builds. */
+    @get:Input abstract val features: ListProperty<String>
+    /** Where cargo builds. A build with features keeps its own, so no other can ship it. */
+    @get:Input abstract val targetDir: Property<String>
     @get:Internal abstract val rustDir: DirectoryProperty
     @get:Internal abstract val ndkDir: DirectoryProperty
     @get:OutputDirectory abstract val outputDir: DirectoryProperty
@@ -91,10 +95,12 @@ abstract class CargoNdkTask @Inject constructor(private val exec: ExecOperations
         exec.exec {
             workingDir = rustDir.get().asFile
             environment("ANDROID_NDK_HOME", ndkDir.get().asFile.absolutePath)
+            environment("CARGO_TARGET_DIR", targetDir.get())
             commandLine(
                 listOf("cargo", "ndk") + targets +
                     listOf("--platform", minSdk.get().toString(), "-o", outputDir.get().asFile.absolutePath) +
-                    listOf("build", "--release", "--locked", "-p", "samt-android"),
+                    listOf("build", "--release", "--locked", "-p", "samt-android") +
+                    features.get().flatMap { listOf("--features", it) },
             )
         }
     }
@@ -154,6 +160,10 @@ androidComponents {
         val cargo = tasks.register<CargoNdkTask>("cargoNdk$name") {
             this.abis.set(appAbis)
             minSdk.set(26)
+            // Debug builds may seed a sample history; a release does not contain the code.
+            val sample = variant.buildType == "debug"
+            features.set(if (sample) listOf("sample-data") else emptyList())
+            targetDir.set(File(cargoWorkspace, if (sample) "target/android-debug" else "target").absolutePath)
             this.rustDir.set(cargoWorkspace)
             ndkDir.set(sdkComponents.sdkDirectory.map { it.dir("ndk/27.3.13750724") })
             // Cargo knows what changed; Gradle does not see the Rust sources.
