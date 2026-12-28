@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.motranisoft.samt.core.Core
 import com.motranisoft.samt.core.SettingsRepository
+import com.motranisoft.samt.feature.alerts.AlertsStartup
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +20,11 @@ class AppGraph(context: Context) {
 
 class SamtApp : Application() {
     val graph by lazy { AppGraph(this) }
+
+    override fun onCreate() {
+        super.onCreate()
+        AlertsStartup.start(this)
+    }
 }
 
 val LocalAppGraph = staticCompositionLocalOf<AppGraph> { error("no AppGraph") }

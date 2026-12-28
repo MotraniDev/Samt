@@ -4,6 +4,6 @@
     <string name="setup_language_title">Choose a language</string>
     <string name="setup_language_hint">You can change it later in Settings.</string>
     <string name="setup_method_title">Calculation method</string>
-    <string name="setup_method_hint">In Algeria keep the Ministry of Religious Affairs. Check today\'s times, then press Start.</string>
+    <string name="setup_method_hint">In Algeria keep the Ministry of Religious Affairs. Check today\'s times, then press Next.</string>
     <string name="setup_preview_title">Today\'s times</string>
 </resources>

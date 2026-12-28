@@ -33,6 +33,7 @@ import com.motranisoft.samt.R
 import com.motranisoft.samt.core.PrayerDay
 import com.motranisoft.samt.core.Settings
 import com.motranisoft.samt.core.prayerDay
+import com.motranisoft.samt.feature.alerts.NotificationStep
 import com.motranisoft.samt.feature.location.LocationChooser
 import com.motranisoft.samt.feature.settings.AsrChoice
 import com.motranisoft.samt.feature.settings.MethodList
@@ -46,9 +47,9 @@ import com.motranisoft.samt.ui.PageHeader
 import com.motranisoft.samt.ui.SectionCard
 import com.motranisoft.samt.ui.rememberSaver
 
-private const val STEPS = 3
+private const val STEPS = 4
 
-/** The first run: language, place, method. Every choice is saved as it is made. */
+/** The first run: language, place, method, notifications. Every choice is saved as it is made. */
 @Composable
 fun SetupScreen(settings: Settings, firstStep: Int = 0) {
     val repository = LocalAppGraph.current.settings
@@ -76,11 +77,12 @@ fun SetupScreen(settings: Settings, firstStep: Int = 0) {
                         Heading(R.string.location_title, R.string.location_hint)
                         LocationChooser(settings)
                     }
-                    else -> MethodStep(settings, onMethod = { id ->
+                    2 -> MethodStep(settings, onMethod = { id ->
                         saver.run { repository.update { put("method", id) } }
                     }, onAsr = { madhab ->
                         saver.run { repository.update { put("asrMadhab", madhab) } }
                     })
+                    else -> NotificationStep()
                 }
             }
         }
