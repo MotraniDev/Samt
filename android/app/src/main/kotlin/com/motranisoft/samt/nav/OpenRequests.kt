@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * A screen asked for from outside, such as by a tapped notification. Put [EXTRA] on the
- * intent that starts MainActivity: `today`, `adhkar` or `adhkar/<collection slug>`.
+ * intent that starts MainActivity: `today`, `more/<page>`, `adhkar` or `adhkar/<collection slug>`.
  * The shell opens the tab; the screen of that tab reads the rest and then calls [done].
  */
 object OpenRequests {

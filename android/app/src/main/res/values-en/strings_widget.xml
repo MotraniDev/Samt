@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_prayers_label">Prayer times</string>
+    <string name="widget_prayers_description">Today’s five prayers, with the next one marked</string>
+    <string name="widget_calendar_label">Hijri calendar</string>
+    <string name="widget_calendar_description">The current Hijri month with civil dates</string>
+    <string name="widget_setup">Open Samt to finish the setup</string>
+    <string name="widget_next">(next)</string>
+</resources>

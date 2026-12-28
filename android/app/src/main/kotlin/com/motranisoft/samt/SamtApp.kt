@@ -7,6 +7,7 @@ import com.motranisoft.samt.core.Core
 import com.motranisoft.samt.core.SettingsRepository
 import com.motranisoft.samt.feature.alerts.AlertsStartup
 import com.motranisoft.samt.feature.contact.startSupport
+import com.motranisoft.samt.feature.widget.Widgets
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,6 +27,7 @@ class SamtApp : Application() {
         super.onCreate()
         startSupport(this)
         AlertsStartup.start(this)
+        Widgets.start(this)
     }
 }
 

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_day"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_weight="1"
+    android:gravity="center"
+    android:includeFontPadding="false"
+    android:lineSpacingMultiplier="0.9"
+    android:maxLines="2"
+    android:textColor="@color/widget_text"
+    android:textSize="14sp" />

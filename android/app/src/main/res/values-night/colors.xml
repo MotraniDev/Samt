@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="window_background">#071525</color>
+    <color name="widget_card">#0D2135</color>
+    <color name="widget_text">#F4EFE4</color>
+    <color name="widget_muted">#C9C2B3</color>
+    <color name="widget_accent">#E0C989</color>
+    <color name="widget_highlight">#3A3420</color>
+    <color name="widget_on_highlight">#F1DFAE</color>
+    <color name="widget_today">#C4A35A</color>
+    <color name="widget_on_today">#071525</color>
 </resources>

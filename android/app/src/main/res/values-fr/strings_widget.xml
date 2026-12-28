@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_prayers_label">Horaires de prière</string>
+    <string name="widget_prayers_description">Les cinq prières du jour, la prochaine mise en évidence</string>
+    <string name="widget_calendar_label">Calendrier hégirien</string>
+    <string name="widget_calendar_description">Le mois hégirien en cours avec les dates civiles</string>
+    <string name="widget_setup">Ouvrez Samt pour terminer la configuration</string>
+    <string name="widget_next">(prochaine)</string>
+</resources>

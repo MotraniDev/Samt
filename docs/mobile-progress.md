@@ -11,7 +11,7 @@ Branch `android-v1` (worktree `~/Projects/Samt-android`). Plan: [mobile-plan.md]
 | Challenge mode | done, tested on an emulator |
 | Tests on emulator | done (Android 15); not tried on a real phone |
 
-Test APK: `android/dist/samt-0.1.0-test.apk` (release build, signed with this PC's debug key; not for publishing).
+Test APK: `android/dist/samt-0.2.0-test.apk` (release build, signed with this PC's debug key; not for publishing).
 
 ## Seen working on the emulator
 
@@ -44,3 +44,4 @@ Found there and fixed: no Adhan from the background (sound focus refused), finis
 - 2026-12-28 19:08: print, backup, help and contact reviewed and merged; `just check` passes with no KNOWN GAP. All features are in. Waiting for the emulator image to finish downloading, then device tests.
 - 2026-12-28 20:00: emulator tests done, three faults fixed, test APK built. Nothing pushed, phone not touched.
 - 2026-12-28: the master session installed the test APK on the user's phone (SM-A137F, Android 14) at the user's request. Installed only, not launched.
+- 2026-12-28: two home screen widgets added (version 0.2.0): the five prayer times and the Hijri month. Seen on the emulator: Arabic and French, light and dark, large text, a tap opens the app, midnight, restart. Not tried on a real phone. Test APK: `android/dist/samt-0.2.0-test.apk` (same test key as 0.1.0, so it installs over it and keeps the data).

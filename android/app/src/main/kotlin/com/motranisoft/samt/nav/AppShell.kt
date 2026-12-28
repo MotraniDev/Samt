@@ -65,8 +65,11 @@ fun AppShell(navigation: NavHostController = rememberNavController()) {
         val asked = request ?: return@LaunchedEffect
         val tab = Tab.entries.firstOrNull { it.route == asked.substringBefore('/') }
         if (tab != null && tab != current) open(tab)
-        // Today needs nothing more; other screens read the request and call done().
-        if (tab == null || tab == Tab.Today) OpenRequests.done()
+        // A page of the More tab, such as the calendar asked for by its widget.
+        val page = asked.startsWith("${Tab.More.route}/")
+        if (page) navigation.navigate(asked) { launchSingleTop = true }
+        // Today needs nothing more either; other screens read the request and call done().
+        if (tab == null || tab == Tab.Today || page) OpenRequests.done()
     }
 
     CrashPrompt(

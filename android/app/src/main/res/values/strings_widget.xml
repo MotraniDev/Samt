@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_prayers_label">مواقيت الصلاة</string>
+    <string name="widget_prayers_description">الصلوات الخمس لليوم، مع إبراز القادمة</string>
+    <string name="widget_calendar_label">التقويم الهجري</string>
+    <string name="widget_calendar_description">الشهر الهجري الحالي مع التاريخ الميلادي</string>
+    <string name="widget_setup">افتح «سَمت» لإكمال الإعداد</string>
+    <string name="widget_next">(القادمة)</string>
+</resources>

@@ -2,4 +2,12 @@
 <resources>
     <color name="window_background">#F0F4F9</color>
     <color name="night_navy">#071525</color>
+    <color name="widget_card">#FBF9F3</color>
+    <color name="widget_text">#14202E</color>
+    <color name="widget_muted">#3D4754</color>
+    <color name="widget_accent">#6E5210</color>
+    <color name="widget_highlight">#F2E3B8</color>
+    <color name="widget_on_highlight">#3F2E02</color>
+    <color name="widget_today">#6E5210</color>
+    <color name="widget_on_today">#FFFFFF</color>
 </resources>

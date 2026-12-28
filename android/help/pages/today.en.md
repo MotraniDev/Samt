@@ -4,3 +4,9 @@
 - **Adjusted** next to a time means you added or removed minutes in Settings.
 - Touch the place name at the top to change your location.
 - At the bottom is today’s progress on the Path.
+
+## Home screen widgets
+- **Prayer times**: today’s five prayers, with the next one marked. After Isha, tomorrow’s Fajr is shown.
+- **Hijri calendar**: the current month with civil dates. A dot marks a special day.
+- To add one: touch and hold an empty spot of the home screen, then **Widgets**, then **Samt**.
+- Touching a widget opens the app.

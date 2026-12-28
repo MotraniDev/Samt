@@ -62,6 +62,31 @@
             </intent-filter>
         </receiver>
 
+        <!-- Home screen widgets. -->
+        <receiver
+            android:name=".feature.widget.PrayerWidget"
+            android:exported="false"
+            android:label="@string/widget_prayers_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_prayers_info" />
+        </receiver>
+
+        <receiver
+            android:name=".feature.widget.CalendarWidget"
+            android:exported="false"
+            android:label="@string/widget_calendar_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_calendar_info" />
+        </receiver>
+
         <!-- Keeps the chosen language before Android 13. -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
