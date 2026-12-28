@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Sauvegarde</string>
+    <string name="backup_save_title">Enregistrer une sauvegarde</string>
+    <string name="backup_save_body">Un seul fichier avec vos réglages et lieux enregistrés, l’historique du Parcours, le compteur et la progression des adhkar.</string>
+    <string name="backup_save_private">Le fichier n’est pas chiffré et contient vos lieux enregistrés. Gardez-le en lieu sûr.</string>
+    <string name="backup_save_action">Enregistrer la sauvegarde</string>
+    <string name="backup_restore_title">Restaurer une sauvegarde</string>
+    <string name="backup_restore_body">Choisissez un fichier enregistré par SAMT. Il est vérifié en entier avant tout changement, et une confirmation vous est demandée.</string>
+    <string name="backup_restore_action">Choisir un fichier</string>
+    <string name="backup_previous_title">Données d’avant la restauration</string>
+    <string name="backup_previous_body">Une copie de vos données d’avant la dernière restauration a été gardée, datée du %s.</string>
+    <string name="backup_previous_action">Y revenir</string>
+    <string name="backup_saved">La sauvegarde est enregistrée.</string>
+    <string name="backup_saved_without">Ces données sont illisibles et ne sont pas dans la sauvegarde : %s.</string>
+    <string name="backup_restored">Les données sont restaurées et les alertes reprogrammées.</string>
+    <string name="backup_confirm_title">Remplacer les données de ce téléphone ?</string>
+    <string name="backup_confirm_date">Sauvegarde du %s</string>
+    <string name="backup_confirm_replace">Sera remplacé : %s.</string>
+    <string name="backup_confirm_erase">Sera effacé, absent de la sauvegarde : %s.</string>
+    <string name="backup_confirm_keep">Reste tel quel : %s.</string>
+    <string name="backup_confirm_copy">Une copie de vos données actuelles est d’abord gardée sur le téléphone.</string>
+    <string name="backup_confirm_action">Remplacer les données</string>
+    <string name="backup_data_settings">réglages et lieux</string>
+    <string name="backup_data_path">l’historique du Parcours</string>
+    <string name="backup_data_counter">le compteur et les choix du Parcours</string>
+    <string name="backup_data_adhkar">la progression des adhkar</string>
+    <string name="backup_list_separator">", "</string>
+    <string name="backup_error_damaged">Le fichier est endommagé ou incomplet.</string>
+    <string name="backup_error_part">Partie endommagée : %s.</string>
+    <string name="backup_error_newer">Le fichier vient d’une version plus récente. Mettez l’application à jour et réessayez.</string>
+    <string name="backup_error_not_samt">Ce n’est pas un fichier de sauvegarde SAMT.</string>
+    <string name="backup_error_too_large">Le fichier est bien plus grand qu’une sauvegarde.</string>
+    <string name="backup_error_failed">Les données n’ont pas pu être remplacées. Vérifiez l’espace libre.</string>
+    <string name="backup_error_file">Le fichier n’a pas pu être lu ou écrit.</string>
+    <string name="backup_error_unchanged">Rien n’a été modifié.</string>
+</resources>

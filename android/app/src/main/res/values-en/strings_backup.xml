@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Backup</string>
+    <string name="backup_save_title">Save a backup</string>
+    <string name="backup_save_body">One file with your settings and saved places, the Path history, the counter and the Adhkar progress.</string>
+    <string name="backup_save_private">The file is not encrypted and holds your saved places. Keep it somewhere safe.</string>
+    <string name="backup_save_action">Save the backup</string>
+    <string name="backup_restore_title">Restore a backup</string>
+    <string name="backup_restore_body">Pick a file SAMT saved. The whole file is checked before anything changes, and you are asked before your data is replaced.</string>
+    <string name="backup_restore_action">Choose a file</string>
+    <string name="backup_previous_title">Data from before the restore</string>
+    <string name="backup_previous_body">A copy of your data from before the last restore was kept, dated %s.</string>
+    <string name="backup_previous_action">Go back to it</string>
+    <string name="backup_saved">The backup is saved.</string>
+    <string name="backup_saved_without">This data could not be read, so it is not in the backup: %s.</string>
+    <string name="backup_restored">The data is restored and the alerts are set again.</string>
+    <string name="backup_confirm_title">Replace the data of this phone?</string>
+    <string name="backup_confirm_date">Backup made on %s</string>
+    <string name="backup_confirm_replace">Will be replaced: %s.</string>
+    <string name="backup_confirm_erase">Will be erased, as the backup has none: %s.</string>
+    <string name="backup_confirm_keep">Stays as it is: %s.</string>
+    <string name="backup_confirm_copy">A copy of your current data is kept on the phone first.</string>
+    <string name="backup_confirm_action">Replace the data</string>
+    <string name="backup_data_settings">settings and places</string>
+    <string name="backup_data_path">the Path history</string>
+    <string name="backup_data_counter">the counter and Path choices</string>
+    <string name="backup_data_adhkar">Adhkar progress</string>
+    <string name="backup_list_separator">", "</string>
+    <string name="backup_error_damaged">The file is damaged or incomplete.</string>
+    <string name="backup_error_part">Damaged part: %s.</string>
+    <string name="backup_error_newer">The file was written by a newer app. Update the app and try again.</string>
+    <string name="backup_error_not_samt">This is not a SAMT backup file.</string>
+    <string name="backup_error_too_large">The file is far larger than any backup.</string>
+    <string name="backup_error_failed">The data could not be replaced. Check the free space.</string>
+    <string name="backup_error_file">The file could not be read or written.</string>
+    <string name="backup_error_unchanged">Nothing was changed.</string>
+</resources>

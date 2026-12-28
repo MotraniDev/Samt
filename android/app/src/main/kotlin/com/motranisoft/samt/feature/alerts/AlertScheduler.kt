@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.Build
 import android.util.Log
 import com.motranisoft.samt.SamtApp
+import com.motranisoft.samt.core.AppLog
 import java.util.concurrent.Executors
 
 private const val TAG = "SamtAlerts"
@@ -33,6 +34,23 @@ object AlertScheduler {
     }
 
     /**
+     * After the data was replaced whole: what was armed belongs to the old data, and must
+     * not ring or be reported missed. Then a run as usual.
+     */
+    @SuppressLint("ApplySharedPref")
+    fun rearm(context: Context) {
+        val app = context.applicationContext as Application
+        executor.execute {
+            synchronized(lock) {
+                val preferences = app.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+                val memory = AlarmMemory.fromJson(preferences.getString(MEMORY, null))
+                preferences.edit().putString(MEMORY, memory.disarmed().toJson()).commit()
+            }
+            run(app)
+        }
+    }
+
+    /**
      * Rings what is due, then sets the alarms ahead. Safe to call at any time and more
      * than once. [mayPlay] is false after a boot: Android does not let audio start there.
      * Blocking.
@@ -51,8 +69,16 @@ object AlertScheduler {
                 preferences.edit().putString(MEMORY, decision.memory.toJson()).commit()
                 setAlarms(app, decision)
                 AlertDelivery.deliver(app, plan, decision.ring, decision.missed, mayPlay)
+                // Runs often: only what rang or was missed is worth a line.
+                if (decision.ring.isNotEmpty() || decision.missed.isNotEmpty()) {
+                    AppLog.line(
+                        "alerts: ring=${decision.ring.size} missed=${decision.missed.size} " +
+                            "set=${decision.set.size} exact=${app.canScheduleExact()} mayPlay=$mayPlay",
+                    )
+                }
             } catch (e: Exception) {
                 Log.e(TAG, "the alerts could not be scheduled", e)
+                AppLog.failure("alerts not scheduled", e)
             }
         }
     }

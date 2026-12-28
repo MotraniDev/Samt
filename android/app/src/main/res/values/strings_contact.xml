@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contact_title">اتصل بنا</string>
+    <string name="contact_kind">نوع الرسالة</string>
+    <string name="contact_kind_problem">مشكلة</string>
+    <string name="contact_kind_feature">اقتراح ميزة</string>
+    <string name="contact_kind_question">سؤال</string>
+    <string name="contact_kind_support">طلب دعم</string>
+    <string name="contact_message">رسالتك</string>
+    <string name="contact_reply_to">كيف نردّ عليك (اختياري)</string>
+    <string name="contact_attach">مرفقات</string>
+    <string name="contact_attach_log">إرفاق سجل التطبيق</string>
+    <string name="contact_attach_log_hint">سجل قصير بما فعله التطبيق، دون أسماء أماكن ولا إحداثيات. تراه كاملًا في المعاينة.</string>
+    <string name="contact_attach_crash">إرفاق تقرير آخر توقف مفاجئ</string>
+    <string name="contact_delete_crash">حذف تقرير التوقف</string>
+    <string name="contact_preview">ما سيُرسل بالضبط</string>
+    <string name="contact_send">الإرسال</string>
+    <string name="contact_send_hint">لا يرسل التطبيق شيئًا بنفسه: يفتح تطبيقك والرسالة مكتوبة، وأنت من يضغط الإرسال.</string>
+    <string name="contact_write_first">اكتب رسالتك أولًا.</string>
+    <string name="contact_by_email">بالبريد الإلكتروني</string>
+    <string name="contact_by_whatsapp">عبر واتساب</string>
+    <string name="contact_share">مشاركة كنص</string>
+    <string name="contact_save">حفظ في ملف</string>
+    <string name="contact_no_app">لا يوجد في الهاتف تطبيق يفتح هذا. جرّب المشاركة أو الحفظ في ملف.</string>
+    <string name="contact_saved">حُفظ الملف.</string>
+    <string name="contact_save_failed">تعذّر حفظ الملف.</string>
+    <string name="contact_crash_title">توقّف التطبيق فجأة</string>
+    <string name="contact_crash_body">توقّف «سَمت» دون قصد في المرة السابقة. هل تريد إرسال تقرير؟ ستراه قبل إرساله.</string>
+    <string name="contact_crash_review">عرض التقرير</string>
+    <string name="contact_crash_discard">لا، احذفه</string>
+</resources>

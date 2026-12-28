@@ -27,7 +27,11 @@ class Core(val settingsPath: String, private val bridge: CoreBridge = NativeCore
     fun request(op: String, args: JSONObject = JSONObject()): Any {
         args.put("path", settingsPath)
         val answer = JSONObject(bridge.call(JSONObject().put("op", op).put("args", args).toString()))
-        if (!answer.getBoolean("ok")) throw CoreException(answer.getString("error"))
+        if (!answer.getBoolean("ok")) {
+            val error = answer.getString("error")
+            AppLog.line("$op refused: ${safeCode(error)}")
+            throw CoreException(error)
+        }
         return answer.get("data")
     }
 }

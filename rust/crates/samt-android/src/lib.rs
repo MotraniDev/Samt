@@ -9,6 +9,10 @@ mod ops;
 pub mod reply;
 pub mod store;
 
+/// For tests that build a backup by hand.
+#[doc(hidden)]
+pub use ops::backup::checksum as backup_checksum;
+
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use serde::Deserialize;
@@ -33,5 +37,6 @@ fn route(request: &str) -> OpResult {
         serde_json::from_str(request).map_err(|e| OpError::new(format!("bad request: {e}")))?;
     let unknown = || OpError::new(format!("unknown op: {}", request.op));
     let (module, name) = request.op.split_once('.').ok_or_else(unknown)?;
+    let _pass = ops::backup::enter(&request.op, &request.args);
     ops::run(module, name, request.args).unwrap_or_else(|| Err(unknown()))
 }

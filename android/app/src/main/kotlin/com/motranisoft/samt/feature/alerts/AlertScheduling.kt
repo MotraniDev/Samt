@@ -13,6 +13,9 @@ data class AlarmMemory(
     /** Alerts that rang or were given up, with their time. They never come again. */
     val handled: Map<String, Long> = emptyMap(),
 ) {
+    /** Nothing set counts any more; what already rang stays rung. */
+    fun disarmed() = copy(armed = emptyList())
+
     fun toJson(): String = JSONObject()
         .put("armed", JSONArray(armed.map { JSONObject().put("key", it.key).put("atMs", it.atMs) }))
         .put("handled", JSONObject().also { json -> handled.forEach { (key, at) -> json.put(key, at) } })

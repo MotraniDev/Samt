@@ -31,6 +31,8 @@ check:
     (cd ../rust && cargo test --locked -p samt-android --features sample-data)
     (cd ../rust && cargo clippy --locked -p samt-android --features sample-data --all-targets -- -D warnings)
     python3 -I scripts/check.py resources app/src/main/res app/src/main/kotlin
+    python3 -I scripts/help.py check help
+    python3 -I scripts/check.py help help app/src/main/kotlin
     {{gradle}} :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
     python3 -I scripts/check.py apk {{debug_apk}} "$ANDROID_HOME/build-tools/35.0.0/aapt2"
     echo "--- KNOWN GAP markers"

@@ -26,6 +26,8 @@ import androidx.navigation.compose.rememberNavController
 import com.motranisoft.samt.R
 import com.motranisoft.samt.feature.adhkar.AdhkarScreen
 import com.motranisoft.samt.feature.challenge.ChallengeScreen
+import com.motranisoft.samt.feature.contact.CrashPrompt
+import com.motranisoft.samt.feature.contact.contactMoreEntry
 import com.motranisoft.samt.feature.more.MoreScreen
 import com.motranisoft.samt.feature.more.moreEntries
 import com.motranisoft.samt.feature.settings.settingsMoreEntry
@@ -66,6 +68,13 @@ fun AppShell(navigation: NavHostController = rememberNavController()) {
         // Today needs nothing more; other screens read the request and call done().
         if (tab == null || tab == Tab.Today) OpenRequests.done()
     }
+
+    CrashPrompt(
+        onReview = {
+            open(Tab.More)
+            navigation.navigate("more/${contactMoreEntry.route}") { launchSingleTop = true }
+        },
+    )
 
     Scaffold(
         bottomBar = {

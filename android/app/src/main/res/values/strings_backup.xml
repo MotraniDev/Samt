@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">النسخ الاحتياطي</string>
+    <string name="backup_save_title">حفظ نسخة</string>
+    <string name="backup_save_body">ملف واحد فيه: الإعدادات والمواقع المحفوظة، وسجل الدرب، والعدّاد، وتقدّم الأذكار.</string>
+    <string name="backup_save_private">الملف غير مشفّر وفيه مواقعك المحفوظة، فاحفظه في مكان آمن.</string>
+    <string name="backup_save_action">حفظ النسخة</string>
+    <string name="backup_restore_title">استرجاع نسخة</string>
+    <string name="backup_restore_body">اختر ملفًا حفظه «سَمت». يُفحص الملف كله قبل أي تغيير، ثم نسألك قبل الاستبدال.</string>
+    <string name="backup_restore_action">اختيار ملف</string>
+    <string name="backup_previous_title">بيانات ما قبل الاسترجاع</string>
+    <string name="backup_previous_body">احتفظنا بنسخة من بياناتك قبل آخر استرجاع، بتاريخ %s.</string>
+    <string name="backup_previous_action">الرجوع إليها</string>
+    <string name="backup_saved">حُفظت النسخة.</string>
+    <string name="backup_saved_without">تعذّرت قراءة هذه البيانات فلم تدخل في النسخة: %s.</string>
+    <string name="backup_restored">استُرجعت البيانات، وأُعيد ضبط التنبيهات.</string>
+    <string name="backup_confirm_title">استبدال بيانات هذا الهاتف؟</string>
+    <string name="backup_confirm_date">تاريخ النسخة: %s</string>
+    <string name="backup_confirm_replace">سيُستبدل: %s.</string>
+    <string name="backup_confirm_erase">سيُمحى لأنه غير موجود في النسخة: %s.</string>
+    <string name="backup_confirm_keep">سيبقى كما هو: %s.</string>
+    <string name="backup_confirm_copy">تُحفظ قبل ذلك نسخة من بياناتك الحالية داخل الهاتف.</string>
+    <string name="backup_confirm_action">استبدال البيانات</string>
+    <string name="backup_data_settings">الإعدادات والمواقع</string>
+    <string name="backup_data_path">سجل الدرب</string>
+    <string name="backup_data_counter">العدّاد وخيارات الدرب</string>
+    <string name="backup_data_adhkar">تقدّم الأذكار</string>
+    <string name="backup_list_separator">"، "</string>
+    <string name="backup_error_damaged">الملف تالف أو ناقص.</string>
+    <string name="backup_error_part">الجزء التالف: %s.</string>
+    <string name="backup_error_newer">كُتب الملف بإصدار أحدث من التطبيق. حدّث التطبيق ثم أعد المحاولة.</string>
+    <string name="backup_error_not_samt">ليس هذا ملف نسخة احتياطية من «سَمت».</string>
+    <string name="backup_error_too_large">الملف أكبر بكثير من أي نسخة احتياطية.</string>
+    <string name="backup_error_failed">تعذّر استبدال البيانات. تحقّق من المساحة المتاحة.</string>
+    <string name="backup_error_file">تعذّرت قراءة الملف أو الكتابة فيه.</string>
+    <string name="backup_error_unchanged">لم يتغيّر شيء.</string>
+</resources>

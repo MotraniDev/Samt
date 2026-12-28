@@ -41,7 +41,27 @@ into generated resources. Do the same for audio (`CopyDesktopFiles` in
 
 Ops today: `prayer.methods`, `prayer.day {nowMs?}`, `prayer.times {date, days?}`,
 `settings.get`, `settings.update`, `settings.saveLocation`, `settings.useGps`,
-`settings.selectLocation`, `settings.deleteLocation`.
+`settings.selectLocation`, `settings.deleteLocation`, `backup.export`, `backup.inspect`,
+`backup.restore`, `backup.previous`.
+
+## Backup
+
+`src/ops/backup.rs` owns the file format (`samt.backup`, version 1). A new data file the app
+writes must be added there, with a check of its content; a change that older versions cannot
+read raises the version. Every op passes its gate, so a restore never runs beside a write.
+Code outside the bridge must not write these files.
+
+## Help
+
+Pages are `android/help/pages/<screen>.<lang>.md`, built into assets by the Gradle task
+`buildHelp` with `scripts/help.py` (a copy of the shared help kit). A new tab or More entry
+needs its screen in `help/help.toml`, or `just check` fails.
+
+## Log and crash note
+
+`AppLog` keeps a small log in `filesDir/logs`, attached to a message only when the user ticks
+its box. Write fixed words, numbers and class names only: never a name, a place,
+coordinates, a file name or the text of an exception.
 
 ## Add an op
 

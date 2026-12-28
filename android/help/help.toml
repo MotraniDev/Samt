@@ -1,0 +1,12 @@
+# The help of the Android app, built by scripts/help.py (see the Gradle task buildHelp).
+# A screen id is the route of its More entry or tab; `just check` compares them.
+languages = ["ar", "fr", "en"]
+screens = [
+    "start", "today", "times", "alerts", "adhan", "challenge", "tasbih", "adhkar",
+    "calendar", "qibla", "timetable", "settings", "backup", "contact",
+]
+
+[title]
+ar = "المساعدة"
+fr = "Aide"
+en = "Help"
