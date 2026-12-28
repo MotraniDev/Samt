@@ -1,6 +1,7 @@
 package com.motranisoft.samt.feature.help
 
 import android.annotation.SuppressLint
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -12,7 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -66,7 +70,13 @@ fun HelpScreen(onBack: () -> Unit) {
         if (page == null) {
             ErrorView(onBack)
         } else {
-            HelpView(page, zoom, scheme.background.toArgb(), Modifier.weight(1f).fillMaxWidth())
+            // A new web view takes the place of one whose engine Android took away.
+            var engine by remember { mutableIntStateOf(0) }
+            key(engine) {
+                HelpView(page, zoom, scheme.background.toArgb(), Modifier.weight(1f).fillMaxWidth()) {
+                    engine++
+                }
+            }
         }
     }
 }
@@ -74,7 +84,7 @@ fun HelpScreen(onBack: () -> Unit) {
 // JavaScript runs the search box of our own page; nothing else is ever loaded.
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun HelpView(page: String, zoom: Int, background: Int, modifier: Modifier) {
+private fun HelpView(page: String, zoom: Int, background: Int, modifier: Modifier, onGone: () -> Unit) {
     AndroidView(
         modifier = modifier,
         factory = { context ->
@@ -86,6 +96,12 @@ private fun HelpView(page: String, zoom: Int, background: Int, modifier: Modifie
                 webViewClient = object : WebViewClient() {
                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
                         request.url.toString().substringBefore('#') != BASE
+
+                    // Without this Android ends the app when it reclaims the engine.
+                    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                        onGone()
+                        return true
+                    }
                 }
             }
         },

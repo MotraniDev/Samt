@@ -7,6 +7,7 @@ import android.content.ContextWrapper
 import android.print.PrintAttributes
 import android.print.PrintManager
 import android.util.Base64
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.annotation.FontRes
@@ -38,6 +39,8 @@ class TimetablePrinter {
     fun print(context: Context, html: String, jobName: String): Boolean = runCatching {
         val activity = checkNotNull(context.activity())
         val manager = checkNotNull(activity.getSystemService(PrintManager::class.java))
+        // The sheet printed before is done with.
+        page?.destroy()
         val view = WebView(activity)
         view.settings.javaScriptEnabled = false
         view.settings.blockNetworkLoads = true
@@ -51,6 +54,13 @@ class TimetablePrinter {
                         PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build(),
                     )
                 }.onFailure { AppLog.failure("print", it) }
+            }
+
+            // Without this Android ends the app when it reclaims the engine.
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                if (page === view) page = null
+                view.destroy()
+                return true
             }
         }
         view.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
