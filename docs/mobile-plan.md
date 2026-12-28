@@ -44,7 +44,7 @@ The physical phone is not touched.
 
 The work goes on with the default in brackets until you answer.
 
-1. Board of "those walking the path": none in version 1 **(default)**, or an online one (server, accounts, privacy policy)?
+1. ~~Board of "those walking the path"~~ **Answered 2026-12-28: none for now.**
 2. Where will people get the app: a direct APK **(default)** or Google Play?
 3. The 5 Adhan recordings are marked "re-check rights before any public release". Keep them for your own tests **(default)**, or do you have licensed ones? They must be settled before you publish an APK.
 4. Contact us: which email or WhatsApp number? (Until then: the user shares a report with any app.)

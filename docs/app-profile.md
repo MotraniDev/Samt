@@ -19,7 +19,7 @@ Answers marked **(assumed)** are defaults waiting for the user's yes. Change the
 - Plans and prices: none
 
 ## Data and users
-- Accounts: none (assumed: first version has no server)
+- Accounts: none (first version has no server)
 - Data: one device
 - Personal data held: saved places (name and coordinates), worship progress. It stays on the phone. No internet permission.
 
@@ -27,4 +27,4 @@ Answers marked **(assumed)** are defaults waiting for the user's yes. Change the
 - Licence, paywall, shield: the app is free.
 - Update check: waits for a choice of where the APK is published. Adding it would add the internet permission.
 - Sending crash reports to a server: there is no server. The app keeps a local log and lets the user share a report they can read first.
-- Online board: needs a server, accounts and a privacy policy. Not in the first version (assumed).
+- Online board: needs a server, accounts and a privacy policy. Not in the first version (the user's choice, 2026-12-28).

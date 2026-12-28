@@ -15,3 +15,4 @@ Branch `android-v1` (worktree `~/Projects/Samt-android`). Plan: [mobile-plan.md]
 
 - 2026-12-28: plan and questions written. Emulator download started. No phone use.
 - 2026-12-28: challenge rules (`rust/crates/samt-challenge`) reviewed and merged.
+- 2026-12-28: the user answered question 1: no board for now.
