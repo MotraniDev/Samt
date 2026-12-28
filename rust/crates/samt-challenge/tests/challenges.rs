@@ -181,3 +181,17 @@ fn a_challenge_cannot_be_started_for_a_switched_off_task() {
         Err(Error::TaskDisabled { task: TaskId::Wird })
     );
 }
+
+#[test]
+fn days_after_a_challenge_is_complete_are_not_counted() {
+    let mut state = ChallengeState::new();
+    start(&mut state, 0, ChallengeId::Fajr7).unwrap();
+    for n in 0..10 {
+        add(&mut state, n, TaskId::Fajr, 1);
+    }
+
+    let seen = view(&state, 9, ChallengeId::Fajr7);
+
+    assert_eq!(seen.status, ChallengeStatus::Completed);
+    assert_eq!((seen.days_done, seen.days_needed), (7, 7));
+}

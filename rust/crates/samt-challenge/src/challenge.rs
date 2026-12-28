@@ -115,7 +115,8 @@ impl ChallengeState {
         let task = challenge.task();
         let (mut done, mut used) = (0, 0);
         for date in start.iter_days().take(MAX_SPAN_DAYS) {
-            if date > today || used == challenge.window_days() {
+            // Over once the window is full or the days are all there.
+            if date > today || used == challenge.window_days() || done == challenge.days_needed() {
                 break;
             }
             let excused = self.is_excused(date);
