@@ -4,12 +4,33 @@ Branch `android-v1` (worktree `~/Projects/Samt-android`). Plan: [mobile-plan.md]
 
 | Milestone | State |
 |---|---|
-| Plan | done 2026-12-28 |
-| Core and prayer times | done and merged; `just check` passes |
-| Screens | Today, setup, settings, Adhkar, Hijri calendar, Qibla merged (not yet seen on a device); print, backup, help, contact merged |
-| Alerts and Adhan | merged; needs emulator tests |
-| Challenge mode | rules, screens and Tasbih merged; needs emulator tests |
-| Tests on emulator | emulator installing |
+| Plan | done |
+| Core and prayer times | done |
+| Screens | done, seen on an emulator |
+| Alerts and Adhan | done, tested on an emulator |
+| Challenge mode | done, tested on an emulator |
+| Tests on emulator | done (Android 15); not tried on a real phone |
+
+Test APK: `android/dist/samt-0.1.0-test.apk` (release build, signed with this PC's debug key; not for publishing).
+
+## Seen working on the emulator
+
+- Setup, Today, dark and light, Arabic, French, very large text.
+- A real Isha alarm; a Fajr alarm with the screen off; Stop; a phone call stops the Adhan; "missed" notice; alarms return after a reboot.
+- Challenge: tick tasks, Tasbih to 100, evening Adhkar ticks its task, daily-goal reward.
+- Adhkar, calendar, Qibla screen, timetable print preview, backup and restore, help, crash question.
+
+Found there and fixed: no Adhan from the background (sound focus refused), finished challenges kept counting, the app closed when Android took back the web view.
+
+## Not tried yet
+
+- A real phone: sound you can hear, vibration, compass, battery saving overnight.
+- Sending from "Contact us" (email, WhatsApp), excused days, English, a small screen.
+
+## Before publishing
+
+- Check the rights of the 5 Adhan recordings (`src/Samt.App/Assets/Audio/library/SOURCES.md`).
+- Make a release signing key and keep it outside git.
 
 ## Log
 
@@ -21,3 +42,4 @@ Branch `android-v1` (worktree `~/Projects/Samt-android`). Plan: [mobile-plan.md]
 - 2026-12-28 evening: foundation merged (Rust bridge, Today, setup, settings, ar/fr/en, debug APK for 3 ABIs). Wave 2 started: alerts, challenge screens, Adhkar/calendar/Qibla. Nothing has run on an emulator yet.
 - 2026-12-28 about 18:40: alerts, challenge screens and Adhkar/calendar/Qibla reviewed and merged; `just check` passes. Wave 3 started (print, backup, help, contact). Emulator image still downloading.
 - 2026-12-28 19:08: print, backup, help and contact reviewed and merged; `just check` passes with no KNOWN GAP. All features are in. Waiting for the emulator image to finish downloading, then device tests.
+- 2026-12-28 20:00: emulator tests done, three faults fixed, test APK built. Nothing pushed, phone not touched.
