@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_title">Hijri calendar</string>
+    <string name="calendar_month_of_year">%1$s %2$s</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_back_to_today">Back to today</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_special_days">Special days this month</string>
+    <string name="calendar_no_special_month">No special days this month.</string>
+    <string name="calendar_no_special_day">No special day on this date.</string>
+    <string name="calendar_both_dates">%1$s · %2$s</string>
+    <string name="calendar_source_islamic">Islamic</string>
+    <string name="calendar_source_national">National (Algeria)</string>
+    <string name="calendar_source_common">%s · commonly observed</string>
+    <string name="calendar_offset">Hijri day offset</string>
+    <string name="calendar_offset_hint">Applies to every Hijri date in the app.</string>
+    <string name="calendar_notice">A calculated Hijri calendar with your day offset. It is not an official moon sighting or a religious ruling. Follow your country’s official announcement.</string>
+    <string name="calendar_day_new_year">Islamic New Year</string>
+    <string name="calendar_day_ashura">Ashura</string>
+    <string name="calendar_day_mawlid">Mawlid an-Nabi</string>
+    <string name="calendar_day_isra_miraj">Isra and Mi’raj</string>
+    <string name="calendar_day_mid_shaban">Mid-Sha’ban</string>
+    <string name="calendar_day_ramadan_start">Start of Ramadan</string>
+    <string name="calendar_day_ramadan_27">27th of Ramadan</string>
+    <string name="calendar_day_eid_fitr">Eid al-Fitr</string>
+    <string name="calendar_day_arafah">Day of Arafah</string>
+    <string name="calendar_day_eid_adha">Eid al-Adha</string>
+    <string name="calendar_day_tashreeq_11">Tashreeq (11)</string>
+    <string name="calendar_day_tashreeq_12">Tashreeq (12)</string>
+    <string name="calendar_day_tashreeq_13">Tashreeq (13)</string>
+    <string name="calendar_day_dz_new_year">New Year’s Day</string>
+    <string name="calendar_day_dz_yennayer">Yennayer (Amazigh New Year)</string>
+    <string name="calendar_day_dz_labour">Labour Day</string>
+    <string name="calendar_day_dz_independence">Independence Day</string>
+    <string name="calendar_day_dz_revolution">Revolution Day</string>
+    <string-array name="calendar_weekdays_short">
+        <item>Su</item><item>Mo</item><item>Tu</item><item>We</item><item>Th</item><item>Fr</item><item>Sa</item>
+    </string-array>
+</resources>

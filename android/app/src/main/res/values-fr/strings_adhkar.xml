@@ -1,4 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="adhkar_soon">En construction : les recueils d\'adhkar et le lecteur.</string>
+    <string name="adhkar_group_daily">Quotidien</string>
+    <string name="adhkar_group_prayer">Prière</string>
+    <string name="adhkar_group_praise">Louanges et invocations</string>
+    <string name="adhkar_group_life">Vie courante</string>
+    <string name="adhkar_morning">Adhkar du matin</string>
+    <string name="adhkar_evening">Adhkar du soir</string>
+    <string name="adhkar_sleep">Adhkar du coucher</string>
+    <string name="adhkar_wake_up">Au réveil</string>
+    <string name="adhkar_after_prayer">Après la prière</string>
+    <string name="adhkar_prayer">Invocations de la prière</string>
+    <string name="adhkar_adhan">À l’Adhan</string>
+    <string name="adhkar_mosque">Mosquée</string>
+    <string name="adhkar_tasbeeh">Tasbih</string>
+    <string name="adhkar_istighfar">Demande de pardon</string>
+    <string name="adhkar_salawat">Salawat</string>
+    <string name="adhkar_general_duas">Invocations générales</string>
+    <string name="adhkar_quran_duas">Invocations du Coran</string>
+    <string name="adhkar_sunnah_duas">Invocations de la Sunna</string>
+    <string name="adhkar_home">Maison</string>
+    <string name="adhkar_travel">Voyage</string>
+    <string name="adhkar_food">Repas</string>
+    <string name="adhkar_clothing">Vêtements</string>
+    <string name="adhkar_sickness">Maladie</string>
+    <string name="adhkar_distress">Détresse</string>
+    <string name="adhkar_misc">Divers</string>
+    <string name="adhkar_done_today">Lus aujourd’hui</string>
+    <string name="adhkar_read_of">%1$s sur %2$s lus</string>
+    <string name="adhkar_item_of">Invocation %1$s sur %2$s</string>
+    <string name="adhkar_tap_to_count">Touchez pour compter</string>
+    <string name="adhkar_item_done">Terminé ✓</string>
+    <string name="adhkar_finish_item">Terminer</string>
+    <string name="adhkar_previous">Préc.</string>
+    <string name="adhkar_text_smaller_mark">A−</string>
+    <string name="adhkar_text_larger_mark">A+</string>
+    <string name="adhkar_text_smaller">Réduire le texte</string>
+    <string name="adhkar_text_larger">Agrandir le texte</string>
+    <string name="adhkar_more_options">Plus d’options</string>
+    <string name="adhkar_auto_advance">Passer automatiquement</string>
+    <string name="adhkar_reset">Recommencer</string>
+    <string name="adhkar_reset_title">Recommencer le compte ?</string>
+    <string name="adhkar_reset_body">Le compte du jour de « %s » sera effacé.</string>
+    <string name="adhkar_reset_confirm">Effacer le compte</string>
+    <string name="adhkar_collection_done">Vous avez lu tout ce recueil</string>
+    <string name="adhkar_back_to_library">Retour aux adhkar</string>
+    <plurals name="adhkar_items">
+        <item quantity="one">%s invocation</item>
+        <item quantity="many">%s invocations</item>
+        <item quantity="other">%s invocations</item>
+    </plurals>
 </resources>

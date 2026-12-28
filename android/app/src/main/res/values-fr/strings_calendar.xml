@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_title">Calendrier hégirien</string>
+    <string name="calendar_month_of_year">%1$s %2$s</string>
+    <string name="calendar_previous_month">Mois précédent</string>
+    <string name="calendar_next_month">Mois suivant</string>
+    <string name="calendar_back_to_today">Revenir à aujourd’hui</string>
+    <string name="calendar_today">Aujourd’hui</string>
+    <string name="calendar_special_days">Jours particuliers du mois</string>
+    <string name="calendar_no_special_month">Aucun jour particulier ce mois-ci.</string>
+    <string name="calendar_no_special_day">Aucun jour particulier à cette date.</string>
+    <string name="calendar_both_dates">%1$s · %2$s</string>
+    <string name="calendar_source_islamic">Islamique</string>
+    <string name="calendar_source_national">Nationale (Algérie)</string>
+    <string name="calendar_source_common">%s · souvent célébrée</string>
+    <string name="calendar_offset">Décalage hégirien (jours)</string>
+    <string name="calendar_offset_hint">S’applique à toutes les dates hégiriennes de l’application.</string>
+    <string name="calendar_notice">Calendrier hégirien calculé, avec votre décalage en jours. Ce n’est ni une observation officielle du croissant ni un avis religieux. Suivez l’annonce officielle de votre pays.</string>
+    <string name="calendar_day_new_year">Nouvel an hégirien</string>
+    <string name="calendar_day_ashura">Achoura</string>
+    <string name="calendar_day_mawlid">Mawlid</string>
+    <string name="calendar_day_isra_miraj">Isra et Miraj</string>
+    <string name="calendar_day_mid_shaban">Mi-Cha’bane</string>
+    <string name="calendar_day_ramadan_start">Début du Ramadan</string>
+    <string name="calendar_day_ramadan_27">27 Ramadan</string>
+    <string name="calendar_day_eid_fitr">Aïd al-Fitr</string>
+    <string name="calendar_day_arafah">Jour d’Arafat</string>
+    <string name="calendar_day_eid_adha">Aïd al-Adha</string>
+    <string name="calendar_day_tashreeq_11">Jours de Tachriq (11)</string>
+    <string name="calendar_day_tashreeq_12">Jours de Tachriq (12)</string>
+    <string name="calendar_day_tashreeq_13">Jours de Tachriq (13)</string>
+    <string name="calendar_day_dz_new_year">Jour de l’an</string>
+    <string name="calendar_day_dz_yennayer">Yennayer (nouvel an amazigh)</string>
+    <string name="calendar_day_dz_labour">Fête du Travail</string>
+    <string name="calendar_day_dz_independence">Fête de l’Indépendance</string>
+    <string name="calendar_day_dz_revolution">Fête de la Révolution</string>
+    <string-array name="calendar_weekdays_short">
+        <item>Di</item><item>Lu</item><item>Ma</item><item>Me</item><item>Je</item><item>Ve</item><item>Sa</item>
+    </string-array>
+</resources>

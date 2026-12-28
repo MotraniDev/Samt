@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_title">التقويم الهجري</string>
+    <string name="calendar_month_of_year">%1$s %2$s</string>
+    <string name="calendar_previous_month">الشهر السابق</string>
+    <string name="calendar_next_month">الشهر التالي</string>
+    <string name="calendar_back_to_today">العودة إلى اليوم</string>
+    <string name="calendar_today">اليوم</string>
+    <string name="calendar_special_days">مناسبات هذا الشهر</string>
+    <string name="calendar_no_special_month">لا توجد مناسبات في هذا الشهر.</string>
+    <string name="calendar_no_special_day">لا توجد مناسبة في هذا اليوم.</string>
+    <string name="calendar_both_dates">%1$s · %2$s</string>
+    <string name="calendar_source_islamic">إسلامية</string>
+    <string name="calendar_source_national">وطنية (الجزائر)</string>
+    <string name="calendar_source_common">%s · مناسبة شائعة</string>
+    <string name="calendar_offset">تصحيح الهجري بالأيام</string>
+    <string name="calendar_offset_hint">يُطبَّق على كل التواريخ الهجرية في التطبيق.</string>
+    <string name="calendar_notice">تقويم هجري حسابي مع تصحيحك بالأيام، وليس إعلانًا رسميًا لرؤية الهلال ولا فتوى. اتّبع الإعلان الرسمي في بلدك.</string>
+    <string name="calendar_day_new_year">رأس السنة الهجرية</string>
+    <string name="calendar_day_ashura">عاشوراء</string>
+    <string name="calendar_day_mawlid">المولد النبوي الشريف</string>
+    <string name="calendar_day_isra_miraj">الإسراء والمعراج</string>
+    <string name="calendar_day_mid_shaban">ليلة النصف من شعبان</string>
+    <string name="calendar_day_ramadan_start">بداية شهر رمضان</string>
+    <string name="calendar_day_ramadan_27">ليلة 27 رمضان</string>
+    <string name="calendar_day_eid_fitr">عيد الفطر</string>
+    <string name="calendar_day_arafah">يوم عرفة</string>
+    <string name="calendar_day_eid_adha">عيد الأضحى</string>
+    <string name="calendar_day_tashreeq_11">أيام التشريق (11)</string>
+    <string name="calendar_day_tashreeq_12">أيام التشريق (12)</string>
+    <string name="calendar_day_tashreeq_13">أيام التشريق (13)</string>
+    <string name="calendar_day_dz_new_year">رأس السنة الميلادية</string>
+    <string name="calendar_day_dz_yennayer">يناير (رأس السنة الأمازيغية)</string>
+    <string name="calendar_day_dz_labour">عيد العمال</string>
+    <string name="calendar_day_dz_independence">عيد الاستقلال</string>
+    <string name="calendar_day_dz_revolution">عيد الثورة</string>
+    <string-array name="calendar_weekdays_short">
+        <item>أح</item><item>إث</item><item>ثل</item><item>أر</item><item>خم</item><item>جم</item><item>سب</item>
+    </string-array>
+</resources>

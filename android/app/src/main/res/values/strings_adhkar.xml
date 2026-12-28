@@ -1,4 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="adhkar_soon">يُبنى الآن: مجموعات الأذكار والقارئ.</string>
+    <string name="adhkar_group_daily">اليومية</string>
+    <string name="adhkar_group_prayer">الصلاة</string>
+    <string name="adhkar_group_praise">التسبيح والدعاء</string>
+    <string name="adhkar_group_life">المناسبات اليومية</string>
+    <string name="adhkar_morning">أذكار الصباح</string>
+    <string name="adhkar_evening">أذكار المساء</string>
+    <string name="adhkar_sleep">أذكار النوم</string>
+    <string name="adhkar_wake_up">أذكار الاستيقاظ</string>
+    <string name="adhkar_after_prayer">أذكار بعد الصلاة</string>
+    <string name="adhkar_prayer">أذكار الصلاة</string>
+    <string name="adhkar_adhan">أذكار الأذان</string>
+    <string name="adhkar_mosque">أذكار المسجد</string>
+    <string name="adhkar_tasbeeh">التسبيح والتهليل</string>
+    <string name="adhkar_istighfar">الاستغفار</string>
+    <string name="adhkar_salawat">الصلاة على النبي ﷺ</string>
+    <string name="adhkar_general_duas">أدعية جامعة</string>
+    <string name="adhkar_quran_duas">أدعية قرآنية</string>
+    <string name="adhkar_sunnah_duas">أدعية نبوية</string>
+    <string name="adhkar_home">أذكار المنزل</string>
+    <string name="adhkar_travel">أذكار السفر</string>
+    <string name="adhkar_food">أذكار الطعام</string>
+    <string name="adhkar_clothing">أذكار اللباس</string>
+    <string name="adhkar_sickness">المرض والرقية</string>
+    <string name="adhkar_distress">الهم والكرب</string>
+    <string name="adhkar_misc">أذكار متفرقة</string>
+    <string name="adhkar_done_today">اكتملت اليوم</string>
+    <string name="adhkar_read_of">مكتمل %1$s من %2$s</string>
+    <string name="adhkar_item_of">الذكر %1$s من %2$s</string>
+    <string name="adhkar_tap_to_count">اضغط للعد</string>
+    <string name="adhkar_item_done">تم ✓</string>
+    <string name="adhkar_finish_item">إتمام</string>
+    <string name="adhkar_previous">السابق</string>
+    <string name="adhkar_text_smaller_mark">أ−</string>
+    <string name="adhkar_text_larger_mark">أ+</string>
+    <string name="adhkar_text_smaller">تصغير الخط</string>
+    <string name="adhkar_text_larger">تكبير الخط</string>
+    <string name="adhkar_more_options">خيارات أخرى</string>
+    <string name="adhkar_auto_advance">الانتقال التلقائي</string>
+    <string name="adhkar_reset">إعادة العد</string>
+    <string name="adhkar_reset_title">إعادة العد من البداية؟</string>
+    <string name="adhkar_reset_body">سيُصفَّر ما عددته اليوم في «%s».</string>
+    <string name="adhkar_reset_confirm">تصفير العد</string>
+    <string name="adhkar_collection_done">أكملت قراءة هذه المجموعة</string>
+    <string name="adhkar_back_to_library">العودة إلى الأذكار</string>
+    <plurals name="adhkar_items">
+        <item quantity="zero">لا أذكار</item>
+        <item quantity="one">ذكر واحد</item>
+        <item quantity="two">ذكران</item>
+        <item quantity="few">%s أذكار</item>
+        <item quantity="many">%s ذكرًا</item>
+        <item quantity="other">%s ذكر</item>
+    </plurals>
 </resources>
