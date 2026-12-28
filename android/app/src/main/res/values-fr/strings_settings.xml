@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Réglages</string>
+    <string name="settings_calculation">Calcul</string>
+    <string name="settings_method">Méthode</string>
+    <string name="settings_asr">École de l\'Asr</string>
+    <string name="settings_asr_standard">Standard (malikite, chaféite, hanbalite)</string>
+    <string name="settings_asr_hanafi">Hanafite</string>
+    <string name="settings_adjustments">Ajustements en minutes</string>
+    <string name="settings_adjustments_hint">Ajoutez ou retirez des minutes pour suivre votre mosquée.</string>
+    <string name="settings_hijri">Date hégirienne</string>
+    <string name="settings_hijri_offset">Correction hégirienne en jours</string>
+    <string name="settings_hijri_today">Aujourd\'hui : %s</string>
+    <string name="settings_appearance">Apparence</string>
+    <string name="settings_theme_system">Comme le téléphone</string>
+    <string name="settings_theme_light">Clair</string>
+    <string name="settings_theme_dark">Sombre (Mosquée de nuit)</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_about">À propos</string>
+    <string name="settings_version">Version %s</string>
+    <string name="settings_not_official">Ces horaires sont calculés ; ce n\'est pas un calendrier officiel. En cas d\'écart, suivez l\'adhan de votre mosquée.</string>
+    <string name="settings_offline">Fonctionne hors ligne ; votre position ne quitte pas le téléphone.</string>
+    <string name="settings_publisher">MotraniSoft</string>
+    <string name="settings_fonts">Polices : Cairo, Amiri et Noto Naskh Arabic (SIL OFL).</string>
+    <string name="settings_timezones">Limites des fuseaux horaires : timezone-boundary-builder, © OpenStreetMap contributors, ODbL.</string>
+</resources>

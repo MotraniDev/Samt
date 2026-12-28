@@ -193,3 +193,23 @@ fn locations_can_be_chosen_and_deleted_but_not_the_last_one() {
         "unknown_location"
     );
 }
+
+#[test]
+fn renaming_a_location_keeps_its_zone_and_country() {
+    let home = Home::new();
+    let added = data(
+        "settings.saveLocation",
+        json!({ "path": home.path(), "name": "Paris", "latitude": "48.8566123456",
+                "longitude": "2.3522", "countryCode": "FR" }),
+    )["locations"][4]
+        .clone();
+    assert_eq!(added["timeZoneId"], "Europe/Paris");
+    let renamed = data(
+        "settings.saveLocation",
+        json!({ "path": home.path(), "id": added["id"], "name": "Home",
+                "latitude": "48.856612", "longitude": "2.3522" }),
+    )["locations"][4]
+        .clone();
+    assert_eq!(renamed["countryCode"], "FR");
+    assert_eq!(renamed["timeZoneId"], "Europe/Paris");
+}

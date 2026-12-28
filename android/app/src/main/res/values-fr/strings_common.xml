@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SAMT</string>
+    <string name="action_back">Retour</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_next">Suivant</string>
+    <string name="action_finish">Commencer</string>
+    <string name="action_increase">Augmenter : %s</string>
+    <string name="action_decrease">Diminuer : %s</string>
+    <string name="state_loading">Chargement…</string>
+    <string name="error_load">Impossible de charger les données. Réessayez.</string>
+    <string name="error_save">Impossible d\'enregistrer. Vérifiez l\'espace libre puis réessayez.</string>
+</resources>

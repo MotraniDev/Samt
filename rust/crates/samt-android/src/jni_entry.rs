@@ -4,13 +4,13 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::ptr;
 
 use jni::JNIEnv;
-use jni::objects::{JClass, JString};
+use jni::objects::{JObject, JString};
 use jni::sys::jstring;
 
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_motranisoft_samt_core_NativeCore_call<'local>(
     mut env: JNIEnv<'local>,
-    _class: JClass<'local>,
+    _this: JObject<'local>,
     request: JString<'local>,
 ) -> jstring {
     // `dispatch` catches its own panics; this guards the string conversion too, because a

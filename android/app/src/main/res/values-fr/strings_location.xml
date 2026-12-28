@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="location_title">Lieu</string>
+    <string name="location_hint">Les horaires sont calculés à partir des coordonnées, sur votre téléphone et hors ligne.</string>
+    <string name="location_use_gps">Utiliser ma position</string>
+    <string name="location_locating">Recherche de votre position…</string>
+    <string name="location_saved">Lieux enregistrés</string>
+    <string name="location_add">Saisir les coordonnées</string>
+    <string name="location_add_title">Ajouter un lieu</string>
+    <string name="location_edit_title">Modifier le lieu</string>
+    <string name="location_my_location">Ma position</string>
+    <string name="location_edit_named">Modifier %s</string>
+    <string name="location_delete_named">Supprimer %s</string>
+    <string name="location_delete_title">Supprimer ce lieu ?</string>
+    <string name="location_delete_body">« %s » sera retiré des lieux enregistrés.</string>
+    <string name="location_delete_confirm">Supprimer le lieu</string>
+    <string name="location_name">Nom du lieu</string>
+    <string name="location_latitude">Latitude</string>
+    <string name="location_longitude">Longitude</string>
+    <string name="location_latitude_hint">De %1$s à %2$s ; négatif au sud.</string>
+    <string name="location_longitude_hint">De %1$s à %2$s ; négatif à l\'ouest.</string>
+    <string name="location_toggle_sign">Changer le signe</string>
+    <string name="location_fixed_friday">Heure fixe pour la prière du vendredi</string>
+    <string name="location_fixed_friday_time">Heure du vendredi (HH:mm)</string>
+    <string name="location_suppress_dhuhr">Le vendredi, alerte pour la Jumu\'a au lieu du Dhuhr</string>
+    <string name="location_error_name">Saisissez le nom du lieu.</string>
+    <string name="location_error_latitude">La latitude est un nombre de %1$s à %2$s.</string>
+    <string name="location_error_longitude">La longitude est un nombre de %1$s à %2$s.</string>
+    <string name="location_error_friday">Écrivez l\'heure sous la forme %s.</string>
+    <string name="location_permission_denied">L\'accès à la position a été refusé. Autorisez-le, choisissez une ville ou saisissez les coordonnées.</string>
+    <string name="location_permission_blocked">L\'autorisation de position est désactivée. Activez-la dans les réglages de l\'application, choisissez une ville ou saisissez les coordonnées.</string>
+    <string name="location_open_settings">Ouvrir les réglages de l\'application</string>
+    <string name="location_off">La localisation est désactivée sur le téléphone. Activez-la puis réessayez.</string>
+    <string name="location_not_found">Position introuvable. Réessayez près d\'une fenêtre, choisissez une ville ou saisissez les coordonnées.</string>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="location_title">الموقع</string>
+    <string name="location_hint">تُحسب المواقيت من إحداثيات المكان، على هاتفك ودون اتصال.</string>
+    <string name="location_use_gps">تحديد موقعي الحالي</string>
+    <string name="location_locating">جارٍ تحديد الموقع…</string>
+    <string name="location_saved">المواقع المحفوظة</string>
+    <string name="location_add">إدخال الإحداثيات</string>
+    <string name="location_add_title">إضافة موقع</string>
+    <string name="location_edit_title">تعديل الموقع</string>
+    <string name="location_my_location">موقعي</string>
+    <string name="location_edit_named">تعديل %s</string>
+    <string name="location_delete_named">حذف %s</string>
+    <string name="location_delete_title">حذف الموقع؟</string>
+    <string name="location_delete_body">سيُحذف «%s» من المواقع المحفوظة.</string>
+    <string name="location_delete_confirm">حذف الموقع</string>
+    <string name="location_name">اسم المكان</string>
+    <string name="location_latitude">خط العرض</string>
+    <string name="location_longitude">خط الطول</string>
+    <string name="location_latitude_hint">من %1$s إلى %2$s، والسالب جنوبًا.</string>
+    <string name="location_longitude_hint">من %1$s إلى %2$s، والسالب غربًا.</string>
+    <string name="location_toggle_sign">تبديل الإشارة (موجب أو سالب)</string>
+    <string name="location_fixed_friday">وقت ثابت لصلاة الجمعة</string>
+    <string name="location_fixed_friday_time">وقت الجمعة (HH:mm)</string>
+    <string name="location_suppress_dhuhr">تنبيه الجمعة بدل تنبيه الظهر يوم الجمعة</string>
+    <string name="location_error_name">اكتب اسم المكان.</string>
+    <string name="location_error_latitude">خط العرض رقم من %1$s إلى %2$s.</string>
+    <string name="location_error_longitude">خط الطول رقم من %1$s إلى %2$s.</string>
+    <string name="location_error_friday">اكتب الوقت بالشكل %s.</string>
+    <string name="location_permission_denied">لم يُسمح بالوصول إلى الموقع. يمكنك السماح به، أو اختيار مدينة، أو إدخال الإحداثيات.</string>
+    <string name="location_permission_blocked">إذن الموقع مغلق. فعّله من إعدادات التطبيق، أو اختر مدينة، أو أدخل الإحداثيات.</string>
+    <string name="location_open_settings">فتح إعدادات التطبيق</string>
+    <string name="location_off">خدمة الموقع متوقفة في الهاتف. شغّلها ثم أعد المحاولة.</string>
+    <string name="location_not_found">تعذّر تحديد الموقع. أعد المحاولة قرب نافذة، أو اختر مدينة، أو أدخل الإحداثيات.</string>
+</resources>

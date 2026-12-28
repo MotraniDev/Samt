@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_today">Today</string>
+    <string name="tab_challenge">Path</string>
+    <string name="tab_adhkar">Adhkar</string>
+    <string name="tab_more">More</string>
+</resources>

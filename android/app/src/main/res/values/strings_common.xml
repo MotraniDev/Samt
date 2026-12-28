@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">سَمت</string>
+    <string name="action_back">رجوع</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="action_next">التالي</string>
+    <string name="action_finish">ابدأ</string>
+    <string name="action_increase">زيادة %s</string>
+    <string name="action_decrease">إنقاص %s</string>
+    <string name="state_loading">جارٍ التحميل…</string>
+    <string name="error_load">تعذّر تحميل البيانات. أعد المحاولة.</string>
+    <string name="error_save">تعذّر حفظ التغيير. تحقّق من المساحة المتاحة ثم أعد المحاولة.</string>
+</resources>

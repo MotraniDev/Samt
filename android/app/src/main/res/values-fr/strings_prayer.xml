@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_sunrise">Lever du soleil</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+    <string name="prayer_jumuah">Jumu\'a</string>
+    <string name="prayer_maghrib_iftar">Maghrib (Iftar)</string>
+    <string name="prayer_imsak">Imsak</string>
+    <string name="prayer_midnight">Minuit</string>
+
+    <string-array name="hijri_months">
+        <item>Mouharram</item><item>Safar</item><item>Rabi\' al-Awwal</item><item>Rabi\' al-Thani</item>
+        <item>Joumada al-Oula</item><item>Joumada al-Akhira</item><item>Rajab</item><item>Cha\'bane</item>
+        <item>Ramadan</item><item>Chawwal</item><item>Dhou al-Qi\'da</item><item>Dhou al-Hijja</item>
+    </string-array>
+    <string-array name="civil_months">
+        <item>janvier</item><item>février</item><item>mars</item><item>avril</item>
+        <item>mai</item><item>juin</item><item>juillet</item><item>août</item>
+        <item>septembre</item><item>octobre</item><item>novembre</item><item>décembre</item>
+    </string-array>
+    <string-array name="weekdays">
+        <item>lundi</item><item>mardi</item><item>mercredi</item><item>jeudi</item>
+        <item>vendredi</item><item>samedi</item><item>dimanche</item>
+    </string-array>
+    <string name="date_hijri">%1$s %2$s %3$s H</string>
+    <string name="date_civil">%1$s %2$s %3$s %4$s</string>
+
+    <string name="method_algeria">Algérie — ministère des Affaires religieuses</string>
+    <string name="method_mwl">Ligue islamique mondiale</string>
+    <string name="method_isna">Amérique du Nord (ISNA)</string>
+    <string name="method_egypt">Autorité égyptienne de topographie</string>
+    <string name="method_umm_al_qura">Oumm al-Qoura, La Mecque</string>
+    <string name="method_karachi">Université des sciences islamiques, Karachi</string>
+    <string name="method_tunisia">Tunisie</string>
+    <string name="method_morocco">Maroc</string>
+    <string name="method_jordan">Jordanie — ministère des Awqaf</string>
+    <string name="method_kuwait">Koweït</string>
+    <string name="method_qatar">Qatar</string>
+    <string name="method_dubai">Dubaï</string>
+    <string name="method_gulf">Région du Golfe</string>
+    <string name="method_turkey">Turquie (Diyanet)</string>
+    <string name="method_france">France (UOIF)</string>
+    <string name="method_russia">Russie</string>
+    <string name="method_portugal">Portugal (Lisbonne)</string>
+    <string name="method_singapore">Singapour (MUIS)</string>
+    <string name="method_jakim">Malaisie (JAKIM)</string>
+    <string name="method_kemenag">Indonésie (Kemenag)</string>
+    <string name="method_tehran">Téhéran — Institut de géophysique</string>
+    <string name="method_jafari">Jaafarite (Qom)</string>
+    <string name="method_angles">Fajr %1$s · Isha %2$s</string>
+    <string name="method_after_maghrib">%s min après le Maghrib</string>
+</resources>

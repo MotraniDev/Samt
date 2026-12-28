@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_time_until">Adhan de %s dans</string>
+    <string name="today_next_badge">Suivante</string>
+    <string name="today_ramadan">Ramadan</string>
+    <string name="today_change_location">Changer de lieu : %s</string>
+    <string name="today_adjusted">Ajusté de %s min</string>
+</resources>

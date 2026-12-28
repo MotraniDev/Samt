@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic is always ar-DZ: it keeps the digits 0-9, other Arabic regions may not. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="ar-DZ" />
+    <locale android:name="fr" />
+    <locale android:name="en" />
+</locale-config>

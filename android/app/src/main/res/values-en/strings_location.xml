@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="location_title">Location</string>
+    <string name="location_hint">Times are calculated from the place\'s coordinates, on your phone and offline.</string>
+    <string name="location_use_gps">Use my current location</string>
+    <string name="location_locating">Finding your location…</string>
+    <string name="location_saved">Saved places</string>
+    <string name="location_add">Enter coordinates</string>
+    <string name="location_add_title">Add a place</string>
+    <string name="location_edit_title">Edit place</string>
+    <string name="location_my_location">My location</string>
+    <string name="location_edit_named">Edit %s</string>
+    <string name="location_delete_named">Delete %s</string>
+    <string name="location_delete_title">Delete this place?</string>
+    <string name="location_delete_body">“%s” will be removed from the saved places.</string>
+    <string name="location_delete_confirm">Delete place</string>
+    <string name="location_name">Place name</string>
+    <string name="location_latitude">Latitude</string>
+    <string name="location_longitude">Longitude</string>
+    <string name="location_latitude_hint">From %1$s to %2$s; negative is south.</string>
+    <string name="location_longitude_hint">From %1$s to %2$s; negative is west.</string>
+    <string name="location_toggle_sign">Switch between positive and negative</string>
+    <string name="location_fixed_friday">Fixed time for the Friday prayer</string>
+    <string name="location_fixed_friday_time">Friday time (HH:mm)</string>
+    <string name="location_suppress_dhuhr">On Friday, alert for Jumu\'ah instead of Dhuhr</string>
+    <string name="location_error_name">Type the name of the place.</string>
+    <string name="location_error_latitude">Latitude is a number from %1$s to %2$s.</string>
+    <string name="location_error_longitude">Longitude is a number from %1$s to %2$s.</string>
+    <string name="location_error_friday">Write the time as %s.</string>
+    <string name="location_permission_denied">Location access was not allowed. Allow it, choose a city, or enter coordinates.</string>
+    <string name="location_permission_blocked">Location permission is off. Turn it on in the app\'s settings, choose a city, or enter coordinates.</string>
+    <string name="location_open_settings">Open app settings</string>
+    <string name="location_off">Location is turned off on the phone. Turn it on and try again.</string>
+    <string name="location_not_found">Could not find your location. Try again near a window, choose a city, or enter coordinates.</string>
+</resources>

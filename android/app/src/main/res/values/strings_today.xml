@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_time_until">متبقي على أذان %s</string>
+    <string name="today_next_badge">التالية</string>
+    <string name="today_ramadan">رمضان</string>
+    <string name="today_change_location">تغيير الموقع: %s</string>
+    <string name="today_adjusted">معدّل %s د</string>
+</resources>

@@ -213,8 +213,10 @@ fn save_location(args: SaveLocationArgs) -> OpResult {
             .unwrap_or(draft.suppress_dhuhr_on_friday);
 
         let mut profile = draft.validate().map_err(form_error)?;
+        // The form shows six decimals: a longer stored value sent back is not a move.
         let moved = old.as_ref().is_none_or(|old| {
-            old.latitude != profile.latitude || old.longitude != profile.longitude
+            (old.latitude - profile.latitude).abs() > 1e-5
+                || (old.longitude - profile.longitude).abs() > 1e-5
         });
         if moved {
             let (zone, country) = zone_of(
