@@ -5,10 +5,10 @@ Branch `android-v1` (worktree `~/Projects/Samt-android`). Plan: [mobile-plan.md]
 | Milestone | State |
 |---|---|
 | Plan | done 2026-12-28 |
-| Core and prayer times | running |
-| Screens | not started |
-| Alerts and Adhan | not started |
-| Challenge mode | rules done and merged (40 tests); screens not started |
+| Core and prayer times | done and merged; `just check` passes |
+| Screens | Today, first-run setup, settings done (not yet seen on a device); Adhkar, calendar, Qibla running |
+| Alerts and Adhan | running |
+| Challenge mode | rules done and merged (40 tests); screens running |
 | Tests on emulator | emulator installing |
 
 ## Log
@@ -18,3 +18,4 @@ Branch `android-v1` (worktree `~/Projects/Samt-android`). Plan: [mobile-plan.md]
 - 2026-12-28: the user answered question 1: no board for now.
 - 2026-12-28: the user answered "yes to all" to questions 2-6: direct APK, Adhan files for own tests, challenge rules accepted, phone install allowed at the end. The contact address is still needed.
 - 2026-12-28: the user gave the contact email and WhatsApp number. No open questions.
+- 2026-12-28 evening: foundation merged (Rust bridge, Today, setup, settings, ar/fr/en, debug APK for 3 ABIs). Wave 2 started: alerts, challenge screens, Adhkar/calendar/Qibla. Nothing has run on an emulator yet.
