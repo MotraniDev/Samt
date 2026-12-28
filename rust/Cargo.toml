@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = [
+    "crates/samt-challenge",
     "crates/samt-core",
     "crates/samt-ipc",
     "crates/samt-linux",
