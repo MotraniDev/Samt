@@ -3,6 +3,7 @@ resolver = "3"
 members = [
     "crates/samt-challenge",
     "crates/samt-core",
+    "crates/samt-android",
     "crates/samt-ipc",
     "crates/samt-linux",
 ]

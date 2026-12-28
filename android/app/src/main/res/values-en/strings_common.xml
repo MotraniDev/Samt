@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SAMT</string>
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_next">Next</string>
+    <string name="action_finish">Start</string>
+    <string name="action_increase">Increase %s</string>
+    <string name="action_decrease">Decrease %s</string>
+    <string name="state_loading">Loading…</string>
+    <string name="error_load">Could not load the data. Try again.</string>
+    <string name="error_save">Could not save the change. Check the free space and try again.</string>
+</resources>

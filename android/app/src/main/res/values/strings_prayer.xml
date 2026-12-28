@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prayer_fajr">الفجر</string>
+    <string name="prayer_sunrise">الشروق</string>
+    <string name="prayer_dhuhr">الظهر</string>
+    <string name="prayer_asr">العصر</string>
+    <string name="prayer_maghrib">المغرب</string>
+    <string name="prayer_isha">العشاء</string>
+    <string name="prayer_jumuah">الجمعة</string>
+    <string name="prayer_maghrib_iftar">المغرب (الإفطار)</string>
+    <string name="prayer_imsak">الإمساك</string>
+    <string name="prayer_midnight">منتصف الليل</string>
+
+    <string-array name="hijri_months">
+        <item>محرم</item><item>صفر</item><item>ربيع الأول</item><item>ربيع الآخر</item>
+        <item>جمادى الأولى</item><item>جمادى الآخرة</item><item>رجب</item><item>شعبان</item>
+        <item>رمضان</item><item>شوال</item><item>ذو القعدة</item><item>ذو الحجة</item>
+    </string-array>
+    <string-array name="civil_months">
+        <item>جانفي</item><item>فيفري</item><item>مارس</item><item>أفريل</item>
+        <item>ماي</item><item>جوان</item><item>جويلية</item><item>أوت</item>
+        <item>سبتمبر</item><item>أكتوبر</item><item>نوفمبر</item><item>ديسمبر</item>
+    </string-array>
+    <!-- Monday first. -->
+    <string-array name="weekdays">
+        <item>الاثنين</item><item>الثلاثاء</item><item>الأربعاء</item><item>الخميس</item>
+        <item>الجمعة</item><item>السبت</item><item>الأحد</item>
+    </string-array>
+    <string name="date_hijri">%1$s %2$s %3$s هـ</string>
+    <string name="date_civil">%1$s %2$s %3$s %4$s</string>
+
+    <string name="method_algeria">الجزائر — وزارة الشؤون الدينية</string>
+    <string name="method_mwl">رابطة العالم الإسلامي</string>
+    <string name="method_isna">أمريكا الشمالية (ISNA)</string>
+    <string name="method_egypt">الهيئة المصرية العامة للمساحة</string>
+    <string name="method_umm_al_qura">أم القرى — مكة المكرمة</string>
+    <string name="method_karachi">جامعة العلوم الإسلامية، كراتشي</string>
+    <string name="method_tunisia">تونس</string>
+    <string name="method_morocco">المغرب</string>
+    <string name="method_jordan">الأردن — وزارة الأوقاف</string>
+    <string name="method_kuwait">الكويت</string>
+    <string name="method_qatar">قطر</string>
+    <string name="method_dubai">دبي</string>
+    <string name="method_gulf">منطقة الخليج</string>
+    <string name="method_turkey">تركيا — رئاسة الشؤون الدينية</string>
+    <string name="method_france">فرنسا (UOIF)</string>
+    <string name="method_russia">روسيا</string>
+    <string name="method_portugal">البرتغال — لشبونة</string>
+    <string name="method_singapore">سنغافورة (MUIS)</string>
+    <string name="method_jakim">ماليزيا (JAKIM)</string>
+    <string name="method_kemenag">إندونيسيا — وزارة الشؤون الدينية</string>
+    <string name="method_tehran">طهران — معهد الجيوفيزياء</string>
+    <string name="method_jafari">الجعفري — قم</string>
+    <string name="method_angles">الفجر %1$s · العشاء %2$s</string>
+    <string name="method_after_maghrib">بعد المغرب بـ %s دقيقة</string>
+</resources>

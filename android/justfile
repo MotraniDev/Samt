@@ -1,0 +1,48 @@
+# Commands of the Android app. Run them from `android/`.
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+export ANDROID_HOME := env_var_or_default("ANDROID_HOME", env_var("HOME") / "Android/Sdk")
+
+gradle := "./gradlew --no-daemon --console=plain"
+debug_apk := "app/build/outputs/apk/debug/app-debug.apk"
+
+default:
+    @just --list
+
+# Build the debug APK
+debug:
+    {{gradle}} :app:assembleDebug
+    @echo "APK: android/{{debug_apk}}"
+
+# Build the release APK: unsigned unless SAMT_KEYSTORE and its passwords are set
+release:
+    {{gradle}} :app:assembleRelease
+    @ls app/build/outputs/apk/release/*.apk
+
+# Tests, lint, build and the rules of the project
+check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    packages="-p samt-core -p samt-android"
+    if [ -d ../rust/crates/samt-challenge ]; then packages="$packages -p samt-challenge"; fi
+    (cd ../rust && cargo fmt --all --check)
+    (cd ../rust && cargo test --locked $packages)
+    (cd ../rust && cargo clippy --locked $packages --all-targets -- -D warnings)
+    python3 -I scripts/check.py resources app/src/main/res app/src/main/kotlin
+    {{gradle}} :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+    python3 -I scripts/check.py apk {{debug_apk}} "$ANDROID_HOME/build-tools/35.0.0/aapt2"
+    echo "--- KNOWN GAP markers"
+    grep -rn "KNOWN GAP" app/src ../rust/crates/samt-android/src || echo "none"
+    echo "check: ok"
+
+# Install the debug APK on an emulator. A real phone is refused.
+install serial:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    serial={{quote(serial)}}
+    if [[ ! "$serial" =~ ^emulator-[0-9]+$ ]]; then
+        echo "refused: '$serial' is not an emulator serial (emulator-NNNN)" >&2
+        exit 1
+    fi
+    just debug
+    "$ANDROID_HOME/platform-tools/adb" -s "$serial" install -r {{debug_apk}}

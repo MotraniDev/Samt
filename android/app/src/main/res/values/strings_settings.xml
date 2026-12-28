@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_calculation">حساب المواقيت</string>
+    <string name="settings_method">طريقة الحساب</string>
+    <string name="settings_asr">مذهب العصر</string>
+    <string name="settings_asr_standard">الجمهور (المالكي والشافعي والحنبلي)</string>
+    <string name="settings_asr_hanafi">الحنفي</string>
+    <string name="settings_adjustments">تعديل المواقيت بالدقائق</string>
+    <string name="settings_adjustments_hint">أضف دقائق أو أنقصها لتوافق مسجد حيّك.</string>
+    <string name="settings_hijri">التاريخ الهجري</string>
+    <string name="settings_hijri_offset">تصحيح الهجري بالأيام</string>
+    <string name="settings_hijri_today">اليوم: %s</string>
+    <string name="settings_appearance">المظهر</string>
+    <string name="settings_theme_system">مثل الهاتف</string>
+    <string name="settings_theme_light">فاتح</string>
+    <string name="settings_theme_dark">داكن (المسجد الليلي)</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_about">حول التطبيق</string>
+    <string name="settings_version">الإصدار %s</string>
+    <string name="settings_not_official">المواقيت محسوبة وليست جدولًا رسميًا. عند الاختلاف اتّبع أذان مسجدك.</string>
+    <string name="settings_offline">يعمل دون اتصال، ولا يغادر موقعك هاتفك.</string>
+    <string name="settings_publisher">MotraniSoft</string>
+    <string name="settings_fonts">الخطوط: Cairo وAmiri وNoto Naskh Arabic (رخصة SIL OFL).</string>
+    <string name="settings_timezones">حدود المناطق الزمنية: timezone-boundary-builder، © OpenStreetMap contributors، رخصة ODbL.</string>
+</resources>
