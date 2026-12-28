@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasbih_title">Compteur de tasbih</string>
+    <string name="tasbih_mode_tasbih">Tasbih</string>
+    <string name="tasbih_mode_istighfar">Istighfar</string>
+    <string name="tasbih_mode_free">Libre</string>
+    <string name="tasbih_phrase">Subhan Allah</string>
+    <string name="tasbih_istighfar_phrase">Astaghfirullah</string>
+    <string name="tasbih_free_note">Ne compte pour aucune tâche</string>
+    <string name="tasbih_today">Tâche du jour : %1$s sur %2$s</string>
+    <string name="tasbih_hint">Touchez n’importe où ici pour compter</string>
+    <string name="tasbih_count_action">Compter</string>
+    <string name="tasbih_undo">Annuler</string>
+    <string name="tasbih_reset">Remettre à zéro</string>
+    <string name="tasbih_reset_title">Remettre le compteur à zéro ?</string>
+    <string name="tasbih_reset_body">Le compteur revient à 0. Ce que vous avez compté reste acquis pour la tâche du jour.</string>
+    <string name="tasbih_reset_body_free">Le compteur revient à 0.</string>
+    <string name="tasbih_reset_confirm">Remettre à zéro</string>
+    <string name="tasbih_unreadable">L’historique de la Voie est illisible : seul le compteur libre fonctionne. Voir l’onglet Voie.</string>
+</resources>

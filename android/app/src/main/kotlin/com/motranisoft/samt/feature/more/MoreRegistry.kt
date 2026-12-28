@@ -7,6 +7,7 @@ import com.motranisoft.samt.feature.alerts.alertsMoreEntry
 import com.motranisoft.samt.feature.calendar.calendarMoreEntry
 import com.motranisoft.samt.feature.qibla.qiblaMoreEntry
 import com.motranisoft.samt.feature.settings.settingsMoreEntry
+import com.motranisoft.samt.feature.tasbih.tasbihMoreEntry
 
 /**
  * A page of the More tab. A feature declares its entry in its own package and adds one
@@ -20,9 +21,9 @@ class MoreEntry(
     val content: @Composable (onBack: () -> Unit) -> Unit,
 )
 
-// KNOWN GAP: tasbih, monthly timetable, backup, help and contact have no entry until they
-// are built.
+// KNOWN GAP: monthly timetable, backup, help and contact have no entry until they are built.
 val moreEntries: List<MoreEntry> = listOf(
+    tasbihMoreEntry,
     alertsMoreEntry,
     calendarMoreEntry,
     qiblaMoreEntry,
