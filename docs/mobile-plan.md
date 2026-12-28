@@ -47,6 +47,6 @@ The work goes on with the default in brackets until you answer.
 1. ~~Board of "those walking the path"~~ **Answered 2026-12-28: none for now.**
 2. ~~Where will people get the app~~ **Answered: a direct APK** (read from "yes to all").
 3. ~~Adhan recordings~~ **Answered: for the user's own tests** (read from "yes to all"). Their rights must still be checked before any APK is published.
-4. **Still open:** which email or WhatsApp number should "Contact us" use? (Until then: the user shares a report with any app.)
+4. ~~Contact us~~ **Answered:** email `support@motranisoft.com`, WhatsApp `+213669023403`.
 5. ~~Challenge rules~~ **Answered: yes.**
 6. ~~Install on the phone at the end~~ **Answered: yes**, after the other session is done with it.

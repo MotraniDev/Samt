@@ -23,6 +23,11 @@ Answers marked **(assumed)** are defaults waiting for the user's yes. Change the
 - Data: one device
 - Personal data held: saved places (name and coordinates), worship progress. It stays on the phone. No internet permission.
 
+## Contact us
+- Email: support@motranisoft.com
+- WhatsApp: +213669023403
+- Both open in the user's own app (`mailto:` and `wa.me` links); nothing is sent by Samt itself.
+
 ## Left out of our standard, and why
 - Licence, paywall, shield: the app is free.
 - Update check: waits for a choice of where the APK is published. Adding it would add the internet permission.
