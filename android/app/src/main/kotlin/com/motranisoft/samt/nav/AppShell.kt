@@ -11,6 +11,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -54,6 +56,15 @@ fun AppShell(navigation: NavHostController = rememberNavController()) {
             launchSingleTop = true
             restoreState = true
         }
+    }
+
+    val request by OpenRequests.target.collectAsState()
+    LaunchedEffect(request) {
+        val asked = request ?: return@LaunchedEffect
+        val tab = Tab.entries.firstOrNull { it.route == asked.substringBefore('/') }
+        if (tab != null && tab != current) open(tab)
+        // Today needs nothing more; other screens read the request and call done().
+        if (tab == null || tab == Tab.Today) OpenRequests.done()
     }
 
     Scaffold(

@@ -1,5 +1,6 @@
 package com.motranisoft.samt
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
@@ -25,6 +26,7 @@ import com.motranisoft.samt.core.SettingsState
 import com.motranisoft.samt.feature.setup.SetupScreen
 import com.motranisoft.samt.i18n.AppLanguage
 import com.motranisoft.samt.nav.AppShell
+import com.motranisoft.samt.nav.OpenRequests
 import com.motranisoft.samt.theme.SamtTheme
 import com.motranisoft.samt.theme.isDark
 import com.motranisoft.samt.ui.ErrorView
@@ -35,6 +37,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) OpenRequests.from(intent)
         val graph = (application as SamtApp).graph
         setContent {
             CompositionLocalProvider(LocalAppGraph provides graph) {
@@ -54,6 +57,11 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        OpenRequests.from(intent)
     }
 
     /** The bar icons follow the theme of the app, which may differ from the phone's. */
