@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qibla_title">Qibla</string>
+    <string name="qibla_from">Qibla from %s</string>
+    <string name="qibla_from_north">from true north, towards the %s</string>
+    <string name="qibla_distance">%s km to the Kaaba</string>
+    <string name="qibla_north">north</string>
+    <string name="qibla_north_east">north-east</string>
+    <string name="qibla_east">east</string>
+    <string name="qibla_south_east">south-east</string>
+    <string name="qibla_south">south</string>
+    <string name="qibla_south_west">south-west</string>
+    <string name="qibla_west">west</string>
+    <string name="qibla_north_west">north-west</string>
+    <string name="qibla_n">N</string>
+    <string name="qibla_e">E</string>
+    <string name="qibla_s">S</string>
+    <string name="qibla_w">W</string>
+    <string name="qibla_at_kaaba">You are at the Kaaba.</string>
+    <string name="qibla_waiting">Waiting for the compass…</string>
+    <string name="qibla_facing">You are facing the qibla</string>
+    <string name="qibla_about_facing">The qibla is roughly ahead</string>
+    <string name="qibla_turn_right">Turn right %s</string>
+    <string name="qibla_turn_left">Turn left %s</string>
+    <string name="qibla_hold_flat">Hold the phone flat, screen up.</string>
+    <string name="qibla_disturbed">Magnetic interference: move away from metal, magnets and electrical devices.</string>
+    <string name="qibla_calibrate">Low compass accuracy: move the phone in a figure of 8 a few times.</string>
+    <string name="qibla_how_to">Turn until the Kaaba sits under the top mark. A phone compass is approximate: check against a mosque’s mihrab.</string>
+    <string name="qibla_no_sensor">This phone has no compass, so it cannot follow where you face.</string>
+    <string name="qibla_north_then_right">Face north (find it with a compass or a map), then turn right %s.</string>
+    <string name="qibla_north_then_left">Face north (find it with a compass or a map), then turn left %s.</string>
+    <string name="qibla_north_up_hint">The drawing has north at the top.</string>
+    <string name="qibla_dial_north_up">Qibla at %s from north</string>
+</resources>

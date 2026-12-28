@@ -1,22 +1,36 @@
 package com.motranisoft.samt.feature.adhkar
 
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import com.motranisoft.samt.R
-import com.motranisoft.samt.ui.Page
-import com.motranisoft.samt.ui.PageHeader
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.motranisoft.samt.LocalAppGraph
+import com.motranisoft.samt.nav.OpenRequests
 
-// KNOWN GAP: the Adhkar collections and reader are not built; this is their placeholder.
+/** The Adhkar tab: the library, or the reader of the chosen collection. */
 @Composable
 fun AdhkarScreen() {
-    Page {
-        PageHeader(stringResource(R.string.tab_adhkar))
-        Text(
-            stringResource(R.string.adhkar_soon),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    val graph = LocalAppGraph.current
+    val model: AdhkarViewModel = viewModel { AdhkarViewModel(graph) }
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val target by OpenRequests.target.collectAsState()
+    LaunchedEffect(target) {
+        val asked = adhkarRequest(target) ?: return@LaunchedEffect
+        open = (asked as? AdhkarRequest.Collection)?.slug
+        OpenRequests.done()
+    }
+
+    val slug = open
+    if (slug == null) {
+        AdhkarLibrary(model) { open = it }
+    } else {
+        BackHandler { open = null }
+        AdhkarReader(model, slug) { open = null }
     }
 }

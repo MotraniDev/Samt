@@ -3,6 +3,8 @@ package com.motranisoft.samt.feature.more
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import com.motranisoft.samt.feature.calendar.calendarMoreEntry
+import com.motranisoft.samt.feature.qibla.qiblaMoreEntry
 import com.motranisoft.samt.feature.settings.settingsMoreEntry
 
 /**
@@ -17,8 +19,10 @@ class MoreEntry(
     val content: @Composable (onBack: () -> Unit) -> Unit,
 )
 
-// KNOWN GAP: tasbih, hijri calendar, qibla, monthly timetable, backup, help, contact and
-// alerts have no entry until they are built.
+// KNOWN GAP: tasbih, monthly timetable, backup, help, contact and alerts have no entry
+// until they are built.
 val moreEntries: List<MoreEntry> = listOf(
+    calendarMoreEntry,
+    qiblaMoreEntry,
     settingsMoreEntry,
 )

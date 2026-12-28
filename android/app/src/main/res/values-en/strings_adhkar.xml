@@ -1,4 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="adhkar_soon">Being built: the Adhkar collections and reader.</string>
+    <string name="adhkar_group_daily">Daily</string>
+    <string name="adhkar_group_prayer">Prayer</string>
+    <string name="adhkar_group_praise">Praise &amp; duas</string>
+    <string name="adhkar_group_life">Life situations</string>
+    <string name="adhkar_morning">Morning Adhkar</string>
+    <string name="adhkar_evening">Evening Adhkar</string>
+    <string name="adhkar_sleep">Before sleep</string>
+    <string name="adhkar_wake_up">Waking up</string>
+    <string name="adhkar_after_prayer">After prayer</string>
+    <string name="adhkar_prayer">Prayer duas</string>
+    <string name="adhkar_adhan">At the Adhan</string>
+    <string name="adhkar_mosque">Mosque</string>
+    <string name="adhkar_tasbeeh">Tasbeeh &amp; praise</string>
+    <string name="adhkar_istighfar">Istighfar</string>
+    <string name="adhkar_salawat">Salawat</string>
+    <string name="adhkar_general_duas">General duas</string>
+    <string name="adhkar_quran_duas">Quranic duas</string>
+    <string name="adhkar_sunnah_duas">Prophetic duas</string>
+    <string name="adhkar_home">Home</string>
+    <string name="adhkar_travel">Travel</string>
+    <string name="adhkar_food">Food &amp; drink</string>
+    <string name="adhkar_clothing">Clothing</string>
+    <string name="adhkar_sickness">Sickness</string>
+    <string name="adhkar_distress">Distress</string>
+    <string name="adhkar_misc">Miscellaneous</string>
+    <string name="adhkar_done_today">Read today</string>
+    <string name="adhkar_read_of">%1$s of %2$s read</string>
+    <string name="adhkar_item_of">Item %1$s of %2$s</string>
+    <string name="adhkar_tap_to_count">Tap to count</string>
+    <string name="adhkar_item_done">Done ✓</string>
+    <string name="adhkar_finish_item">Mark done</string>
+    <string name="adhkar_previous">Previous</string>
+    <string name="adhkar_text_smaller_mark">A−</string>
+    <string name="adhkar_text_larger_mark">A+</string>
+    <string name="adhkar_text_smaller">Smaller text</string>
+    <string name="adhkar_text_larger">Larger text</string>
+    <string name="adhkar_more_options">More options</string>
+    <string name="adhkar_auto_advance">Move on automatically</string>
+    <string name="adhkar_reset">Start over</string>
+    <string name="adhkar_reset_title">Start the count over?</string>
+    <string name="adhkar_reset_body">Today’s count for “%s” will be cleared.</string>
+    <string name="adhkar_reset_confirm">Clear the count</string>
+    <string name="adhkar_collection_done">You have read this whole collection</string>
+    <string name="adhkar_back_to_library">Back to the Adhkar</string>
+    <plurals name="adhkar_items">
+        <item quantity="one">%s item</item>
+        <item quantity="other">%s items</item>
+    </plurals>
 </resources>

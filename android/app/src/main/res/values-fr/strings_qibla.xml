@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qibla_title">Qibla</string>
+    <string name="qibla_from">La qibla depuis %s</string>
+    <string name="qibla_from_north">depuis le nord géographique, vers %s</string>
+    <string name="qibla_distance">%s km jusqu’à la Kaaba</string>
+    <string name="qibla_north">le nord</string>
+    <string name="qibla_north_east">le nord-est</string>
+    <string name="qibla_east">l’est</string>
+    <string name="qibla_south_east">le sud-est</string>
+    <string name="qibla_south">le sud</string>
+    <string name="qibla_south_west">le sud-ouest</string>
+    <string name="qibla_west">l’ouest</string>
+    <string name="qibla_north_west">le nord-ouest</string>
+    <string name="qibla_n">N</string>
+    <string name="qibla_e">E</string>
+    <string name="qibla_s">S</string>
+    <string name="qibla_w">O</string>
+    <string name="qibla_at_kaaba">Vous êtes à la Kaaba.</string>
+    <string name="qibla_waiting">En attente de la boussole…</string>
+    <string name="qibla_facing">Vous êtes face à la qibla</string>
+    <string name="qibla_about_facing">La qibla est à peu près devant vous</string>
+    <string name="qibla_turn_right">Tournez à droite de %s</string>
+    <string name="qibla_turn_left">Tournez à gauche de %s</string>
+    <string name="qibla_hold_flat">Tenez le téléphone à plat, écran vers le haut.</string>
+    <string name="qibla_disturbed">Interférence magnétique : éloignez-vous du métal, des aimants et des appareils électriques.</string>
+    <string name="qibla_calibrate">Boussole peu précise : décrivez plusieurs fois un 8 avec le téléphone.</string>
+    <string name="qibla_how_to">Tournez jusqu’à placer la Kaaba sous le repère du haut. La boussole du téléphone est approximative : vérifiez avec le mihrab d’une mosquée.</string>
+    <string name="qibla_no_sensor">Ce téléphone n’a pas de boussole : il ne peut pas suivre votre orientation.</string>
+    <string name="qibla_north_then_right">Placez-vous face au nord (avec une boussole ou une carte), puis tournez à droite de %s.</string>
+    <string name="qibla_north_then_left">Placez-vous face au nord (avec une boussole ou une carte), puis tournez à gauche de %s.</string>
+    <string name="qibla_north_up_hint">Le dessin a le nord en haut.</string>
+    <string name="qibla_dial_north_up">Qibla à %s du nord</string>
+</resources>
