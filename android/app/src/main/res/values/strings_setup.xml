@@ -4,6 +4,6 @@
     <string name="setup_language_title">اختر اللغة</string>
     <string name="setup_language_hint">يمكنك تغييرها لاحقًا من الإعدادات.</string>
     <string name="setup_method_title">طريقة الحساب</string>
-    <string name="setup_method_hint">في الجزائر اتركها على وزارة الشؤون الدينية. راجع مواقيت اليوم ثم اضغط «ابدأ».</string>
+    <string name="setup_method_hint">في الجزائر اتركها على وزارة الشؤون الدينية. راجع مواقيت اليوم ثم اضغط «التالي».</string>
     <string name="setup_preview_title">مواقيت اليوم</string>
 </resources>

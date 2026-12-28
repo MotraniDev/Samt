@@ -148,6 +148,23 @@ val copyFontLicenses = tasks.register<CopyDesktopFiles>("copyFontLicenses") {
     names.set(fontLicenses.associateWith { it })
 }
 
+// The recordings are for the user's own tests: see the warning in their SOURCES.md.
+val audioDir = File(repo, "src/Samt.App/Assets/Audio/library")
+val audio = mapOf(
+    "adhan-alaqsa.mp3" to "adhan-alaqsa.mp3",
+    "adhan-egypt.mp3" to "adhan-egypt.mp3",
+    "adhan-abdul-basit.mp3" to "adhan-abdul-basit.mp3",
+    "adhan-abdul-ghaffar.mp3" to "adhan-abdul-ghaffar.mp3",
+    "adhan-abdul-hakam.mp3" to "adhan-abdul-hakam.mp3",
+    // Named after its sound id.
+    "Haya-ALA-SALAT.mp3" to "phrase-hayya-alas-salah.mp3",
+)
+val copyAudio = tasks.register<CopyDesktopFiles>("copyAudio") {
+    sources.from(audio.keys.map { File(audioDir, it) })
+    folder.set("audio")
+    names.set(audio)
+}
+
 androidComponents {
     onVariants { variant ->
         val name = variant.name.replaceFirstChar(Char::uppercase)
@@ -162,6 +179,7 @@ androidComponents {
         variant.sources.jniLibs?.addGeneratedSourceDirectory(cargo, CargoNdkTask::outputDir)
         variant.sources.res?.addGeneratedSourceDirectory(copyFonts, CopyDesktopFiles::outputDir)
         variant.sources.assets?.addGeneratedSourceDirectory(copyFontLicenses, CopyDesktopFiles::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(copyAudio, CopyDesktopFiles::outputDir)
     }
 }
 
