@@ -42,3 +42,10 @@ The Adhan plays with alarm usage, like an alarm clock:
 - "Force stop" cancels every alarm until the app is opened again.
 - The recordings in `src/Samt.App/Assets/Audio/library` are for the user's own tests. Their
   rights must be checked before any APK is published (see `SOURCES.md` there).
+
+## Sound focus (found on the emulator, 2026-12-28)
+
+Android 15 refuses the sound focus to an app that an alarm woke in the background, even with
+the media foreground service running. The Adhan is played anyway (asked twice, one second
+apart); before this fix it stayed silent. So another app's music may go on under the Adhan.
+A phone call still stops it: that is told by the audio mode.

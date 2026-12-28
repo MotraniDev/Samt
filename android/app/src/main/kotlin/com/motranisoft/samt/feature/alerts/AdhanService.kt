@@ -44,6 +44,7 @@ data class PlayRequest(
 
 /** A recording that never reports its end is cut here. */
 private const val SAFETY_TIMEOUT_MS = 10 * 60_000L
+private const val FOCUS_RETRY_MS = 1_000L
 private const val TAG = "SamtAlerts"
 
 /**
@@ -129,7 +130,7 @@ class AdhanService : Service() {
         )
     }
 
-    /** False during a call, or when the sound cannot be had or read. */
+    /** False during a call, or when the sound cannot be read. */
     private fun play(request: PlayRequest): Boolean {
         if (audio.mode != AudioManager.MODE_NORMAL) return false
         val attributes = AudioAttributes.Builder()
@@ -146,8 +147,7 @@ class AdhanService : Service() {
                 }
             }, handler)
             .build()
-        if (audio.requestAudioFocus(asked) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return false
-        focus = asked
+        askForFocus(asked)
         watchForCall()
 
         val media = MediaPlayer()
@@ -173,6 +173,21 @@ class AdhanService : Service() {
             Log.w(TAG, "the sound could not be read", e)
             AppLog.failure("adhan sound not read", e)
             false
+        }
+    }
+
+    /**
+     * A refusal does not stop the Adhan. Android 15 refuses a background app until it has
+     * noticed the foreground service, which can take a moment after an alarm, so it is asked
+     * once more. Focus only pauses the sounds of other apps; a call is told by the audio mode.
+     */
+    private fun askForFocus(asked: AudioFocusRequest, again: Boolean = true) {
+        if (audio.requestAudioFocus(asked) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+            focus = asked
+        } else if (again) {
+            handler.postDelayed({ if (player != null) askForFocus(asked, again = false) }, FOCUS_RETRY_MS)
+        } else {
+            Log.w(TAG, "playing without the sound focus")
         }
     }
 
@@ -209,7 +224,7 @@ class AdhanService : Service() {
     }
 
     private fun release() {
-        handler.removeCallbacks(timeout)
+        handler.removeCallbacksAndMessages(null)
         player?.release()
         player = null
         focus?.let(audio::abandonAudioFocusRequest)
