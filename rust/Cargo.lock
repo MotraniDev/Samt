@@ -3192,6 +3192,7 @@ dependencies = [
  "chrono",
  "chrono-tz",
  "jni 0.21.1",
+ "samt-challenge",
  "samt-core",
  "serde",
  "serde_json",
