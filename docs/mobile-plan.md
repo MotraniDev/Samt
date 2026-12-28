@@ -26,7 +26,7 @@ First start: location (GPS or a saved Algerian city or typed coordinates), metho
 - **Points:** prayer 10, Adhkar set 10, tasbih 5, istighfar 5, wird 15.
 - **Daily goal:** light 40, medium 70, strong 100 (never more than the points that are switched on).
 - **Streak:** days in a row that reached the goal. One "rest day" saved for every 7 good days (up to 2) covers a missed day by itself.
-- **Excused days** (illness, menstruation): the user turns a pause on; the streak neither grows nor breaks. No reason is asked.
+- **Excused days** (illness, menstruation): the user turns a pause on. The streak cannot break, the 5 prayers are hidden and the goal shrinks in the same proportion; reaching it still counts. No reason is asked.
 - **Rewards:** a short animation and a soft tone (no music) for each task, badges at 3, 7, 30, 100 days.
 - **Challenges:** 7 days of Fajr, 30 days of wird, 30 days of istighfar.
 - **No board and no server.** Progress and streaks stay on the phone. You compare only with your own past weeks.
