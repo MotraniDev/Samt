@@ -38,15 +38,15 @@ First start: location (GPS or a saved Algerian city or typed coordinates), metho
 2. Wave 2: (c) Adhan and alerts; (d) challenge screens; (e) Adhkar, calendar, Qibla, print, backup, help, contact.
 3. Wave 3: tests on an emulator, review, fixes.
 
-The physical phone is not touched.
+The physical phone is not touched until the end, and only once the other session is done with it.
 
 ## Questions only you can answer
 
 The work goes on with the default in brackets until you answer.
 
 1. ~~Board of "those walking the path"~~ **Answered 2026-12-28: none for now.**
-2. Where will people get the app: a direct APK **(default)** or Google Play?
-3. The 5 Adhan recordings are marked "re-check rights before any public release". Keep them for your own tests **(default)**, or do you have licensed ones? They must be settled before you publish an APK.
-4. Contact us: which email or WhatsApp number? (Until then: the user shares a report with any app.)
-5. Are the challenge rules above right, mainly the daily tasks, the points and the soft tones?
-6. May I install on your phone at the end, after the other session is done with it? (Default: emulator only.)
+2. ~~Where will people get the app~~ **Answered: a direct APK** (read from "yes to all").
+3. ~~Adhan recordings~~ **Answered: for the user's own tests** (read from "yes to all"). Their rights must still be checked before any APK is published.
+4. **Still open:** which email or WhatsApp number should "Contact us" use? (Until then: the user shares a report with any app.)
+5. ~~Challenge rules~~ **Answered: yes.**
+6. ~~Install on the phone at the end~~ **Answered: yes**, after the other session is done with it.

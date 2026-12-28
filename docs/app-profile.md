@@ -12,7 +12,7 @@ Answers marked **(assumed)** are defaults waiting for the user's yes. Change the
 - Trial days: none
 - Push level: none (free app)
 - Payment ways: none
-- Android builds: direct APK (assumed)
+- Android builds: direct (the user's choice, 2026-12-28)
 - Hardening: none
 - Free limits: none
 - Paid features: none
