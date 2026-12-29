@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -52,7 +55,8 @@ import com.motranisoft.samt.LocalAppGraph
 import com.motranisoft.samt.R
 import com.motranisoft.samt.core.PrayerDay
 import com.motranisoft.samt.core.PrayerRow
-import com.motranisoft.samt.feature.challenge.ChallengeTodayCard
+import com.motranisoft.samt.feature.challenge.ChallengeTodayChip
+import com.motranisoft.samt.feature.challenge.RewardHost
 import com.motranisoft.samt.i18n.civilText
 import com.motranisoft.samt.i18n.hijriText
 import com.motranisoft.samt.i18n.ltr
@@ -101,17 +105,22 @@ fun TodayScreen(onChangeLocation: () -> Unit) {
 /** The screen for a given moment, without clock or storage. */
 @Composable
 fun TodayContent(day: PrayerDay, nowMs: Long, onChangeLocation: () -> Unit) {
-    Page {
-        DayHeader(day, onChangeLocation)
-        CountdownHero(day, nowMs)
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            day.rows.forEach { PrayerTimeRow(it) }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Short screens get tighter spacing, so the whole day still shows without scrolling.
+        // The page can still scroll for very small screens or very large text.
+        val compact = maxHeight < 700.dp
+        Page(gap = if (compact) 6.dp else 12.dp) {
+            DayHeader(day, onChangeLocation, compact)
+            RewardHost()
+            CountdownHero(day, nowMs, compact)
+            Column(verticalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 6.dp)) {
+                day.rows.forEach { PrayerTimeRow(it, compact) }
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                day.imsak?.let { Footnote(stringResource(R.string.prayer_imsak), it) }
+                day.midnight?.let { Footnote(stringResource(R.string.prayer_midnight), it) }
+            }
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            day.imsak?.let { Footnote(stringResource(R.string.prayer_imsak), it) }
-            day.midnight?.let { Footnote(stringResource(R.string.prayer_midnight), it) }
-        }
-        ChallengeTodayCard()
     }
 }
 
@@ -124,38 +133,63 @@ private fun Footnote(label: String, time: String) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DayHeader(day: PrayerDay, onChangeLocation: () -> Unit) {
+private fun DayHeader(day: PrayerDay, onChangeLocation: () -> Unit, compact: Boolean) {
     Column {
         val change = stringResource(R.string.today_change_location, day.locationName)
-        Row(
-            Modifier
-                .clickable(role = Role.Button, onClick = onChangeLocation)
-                .semantics { contentDescription = change }
-                .heightIn(min = 48.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Icon(Icons.Filled.LocationOn, null, tint = Samt.colors.gold)
-            Text(
-                day.locationName,
-                style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content),
-            )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                Row(
+                    Modifier
+                        .clickable(role = Role.Button, onClick = onChangeLocation)
+                        .semantics { contentDescription = change }
+                        .heightIn(min = 48.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(Icons.Filled.LocationOn, null, tint = Samt.colors.gold)
+                    Text(
+                        day.locationName,
+                        style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content),
+                    )
+                }
+            }
+            ChallengeTodayChip()
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                hijriText(day.hijri),
-                style = MaterialTheme.typography.headlineSmall.copy(fontFamily = Amiri),
-                color = Samt.colors.goldStrong,
-            )
-            if (day.isRamadan) Badge(stringResource(R.string.today_ramadan))
+        // On a short screen the two dates share a line, and wrap if they do not fit.
+        if (compact) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                HijriLine(day, Modifier.align(Alignment.CenterVertically))
+                CivilLine(day, Modifier.align(Alignment.CenterVertically))
+            }
+        } else {
+            HijriLine(day)
+            CivilLine(day)
         }
-        Text(
-            civilText(day.date),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
+}
+
+@Composable
+private fun HijriLine(day: PrayerDay, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            hijriText(day.hijri),
+            style = MaterialTheme.typography.titleLarge.copy(fontFamily = Amiri),
+            color = Samt.colors.goldStrong,
+        )
+        if (day.isRamadan) Badge(stringResource(R.string.today_ramadan))
+    }
+}
+
+@Composable
+private fun CivilLine(day: PrayerDay, modifier: Modifier = Modifier) {
+    Text(
+        civilText(day.date),
+        modifier = modifier,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable
@@ -171,7 +205,7 @@ private fun Badge(label: String) {
 
 /** The signature element: how long until the next Adhan. */
 @Composable
-private fun CountdownHero(day: PrayerDay, nowMs: Long) {
+private fun CountdownHero(day: PrayerDay, nowMs: Long, compact: Boolean) {
     val next = day.next ?: return
     val colors = Samt.colors
     val remaining = next.epochMs - nowMs
@@ -183,32 +217,32 @@ private fun CountdownHero(day: PrayerDay, nowMs: Long) {
             .clip(shape)
             .background(Brush.linearGradient(listOf(colors.heroTop, colors.heroMiddle, colors.heroBottom)))
             .border(1.dp, colors.gold.copy(alpha = 0.45f), shape)
-            .padding(horizontal = 16.dp, vertical = 20.dp),
+            .padding(horizontal = 16.dp, vertical = if (compact) 8.dp else 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 4.dp),
     ) {
         Text(
             stringResource(R.string.today_time_until, prayerName(next)),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )
         BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             // As large as the card allows, whatever the font scale of the phone.
-            val size = with(LocalDensity.current) { minOf(maxWidth / 4.4f, 84.dp).toSp() }
+            val size = with(LocalDensity.current) { minOf(maxWidth / 5f, if (compact) 40.dp else 64.dp).toSp() }
             Text(
                 Countdown.format(remaining),
                 style = TextStyle(
                     fontFamily = MaterialTheme.typography.displayLarge.fontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = size,
-                    lineHeight = size * 1.3f,
+                    lineHeight = size * 1.2f,
                     textDirection = TextDirection.Ltr,
                 ),
                 color = accent,
                 maxLines = 1,
             )
         }
-        day.previous?.let { previous ->
+        day.previous?.takeUnless { compact }?.let { previous ->
             LinearProgressIndicator(
                 progress = { Countdown.progress(previous.epochMs, next.epochMs, nowMs) },
                 modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
@@ -217,20 +251,12 @@ private fun CountdownHero(day: PrayerDay, nowMs: Long) {
                 drawStopIndicator = {},
                 gapSize = 0.dp,
             )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                listOf(previous, next).forEach {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(prayerName(it), style = MaterialTheme.typography.labelMedium)
-                        Text(it.time, style = MaterialTheme.typography.labelMedium)
-                    }
-                }
-            }
         }
     }
 }
 
 @Composable
-private fun PrayerTimeRow(row: PrayerRow) {
+private fun PrayerTimeRow(row: PrayerRow, compact: Boolean) {
     val colors = Samt.colors
     val shape = RoundedCornerShape(16.dp)
     val background = if (row.isNext) {
@@ -247,8 +273,8 @@ private fun PrayerTimeRow(row: PrayerRow) {
             .background(background)
             .border(if (row.isNext) 1.5.dp else 0.dp, if (row.isNext) colors.gold else background, shape)
             .semantics(mergeDescendants = true) {}
-            .heightIn(min = 56.dp)
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+            .heightIn(min = if (compact) 36.dp else 54.dp)
+            .padding(horizontal = 16.dp, vertical = if (compact) 0.dp else 2.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(Modifier.fillMaxWidth().alpha(quiet), verticalAlignment = Alignment.CenterVertically) {
@@ -261,7 +287,7 @@ private fun PrayerTimeRow(row: PrayerRow) {
                     prayerName(row.moment),
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontFamily = Amiri,
-                        fontSize = 22.sp,
+                        fontSize = if (compact) 19.sp else 22.sp,
                         fontWeight = if (row.isNext) FontWeight.Bold else FontWeight.Normal,
                     ),
                 )

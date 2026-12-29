@@ -3,7 +3,7 @@
 - En dessous : les horaires du jour, avec l’Imsak et le milieu de la nuit. Le vendredi, **Jumu’ah** remplace le Dhuhr.
 - **Ajusté** à côté d’une heure signifie que vous avez ajouté ou retiré des minutes dans les réglages.
 - Touchez le nom du lieu, en haut, pour le changer.
-- En bas : votre progression du jour dans le Parcours.
+- En haut, le bouton **Parcours** montre votre progression du jour ; touchez-le pour ouvrir le Parcours.
 
 ## Widgets de l’écran d’accueil
 - **Horaires de prière** : les cinq prières du jour, la prochaine mise en évidence. Après l’Isha, le Fajr de demain est affiché.

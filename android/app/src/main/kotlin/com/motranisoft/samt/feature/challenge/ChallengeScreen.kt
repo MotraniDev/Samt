@@ -58,6 +58,7 @@ import com.motranisoft.samt.R
 import com.motranisoft.samt.core.CoreException
 import com.motranisoft.samt.feature.tasbih.TasbihScreen
 import com.motranisoft.samt.i18n.latin
+import com.motranisoft.samt.i18n.ltr
 import com.motranisoft.samt.nav.OpenRequests
 import com.motranisoft.samt.theme.Samt
 import com.motranisoft.samt.ui.ErrorView
@@ -410,9 +411,9 @@ private fun Unreadable(repository: ChallengeRepository, newer: Boolean, onFreeCo
     }
 }
 
-/** Today's progress, shown on the Today screen under the times. */
+/** Today's progress at the top of the Today screen; touching it opens the Path tab. */
 @Composable
-fun ChallengeTodayCard() {
+fun ChallengeTodayChip() {
     val repository = LocalAppGraph.current.challenge
     val state by repository.state.collectAsStateWithLifecycle()
     FollowDay(repository)
@@ -420,54 +421,35 @@ fun ChallengeTodayCard() {
     if (current == ChallengeLoad.Loading || current == ChallengeLoad.Failed) return
 
     val view = (current as? ChallengeLoad.Ready)?.view
-    // A reward earned in the Adhkar reader meets the user here.
-    RewardHost()
     Surface(
         Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .heightIn(min = 40.dp)
+            .clip(RoundedCornerShape(50))
             .clickable(onClickLabel = stringResource(R.string.tab_challenge), role = Role.Button) {
                 OpenRequests.target.value = ROUTE
             },
+        shape = RoundedCornerShape(50),
         color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, Samt.colors.gold),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.tab_challenge),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                if (view?.sample == true) {
-                    Text(
-                        stringResource(R.string.challenge_card_sample),
-                        style = MaterialTheme.typography.labelSmall,
+        Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(painterResource(R.drawable.ic_tab_challenge), null, Modifier.size(18.dp), tint = Samt.colors.goldStrong)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(stringResource(R.string.tab_challenge), style = MaterialTheme.typography.labelLarge)
+                when {
+                    view == null -> Text(
+                        "!",
+                        style = MaterialTheme.typography.labelLarge,
                         color = Samt.colors.urgent,
                     )
-                }
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                    if (view != null && view.streak.current > 0) {
-                        Text(
-                            daysText(view.streak.current),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = Samt.colors.goldStrong,
-                        )
-                    }
-                }
-            }
-            if (view == null) {
-                Text(stringResource(R.string.challenge_card_unreadable), style = MaterialTheme.typography.bodyMedium)
-            } else {
-                GoalProgress(view.day)
-                if (view.day.tasks.isNotEmpty()) {
-                    Text(
-                        stringResource(
-                            R.string.challenge_card_tasks,
-                            view.day.tasks.count { it.done }.latin(),
-                            view.day.tasks.size.latin(),
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    view.day.goal > 0 -> Text(
+                        ltr("${view.day.points.latin()}/${view.day.goal.latin()}"),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (view.day.goalMet) Samt.colors.goldStrong else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
