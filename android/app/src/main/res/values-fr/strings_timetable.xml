@@ -14,6 +14,7 @@
     <string name="timetable_civil_day">Date</string>
     <string name="timetable_hijri_day">Hégire</string>
     <string name="timetable_hijri_short">H</string>
+    <string name="timetable_sunrise_short">Lever</string>
     <string name="timetable_note_friday">* Heure fixe de la prière du vendredi.</string>
     <string name="timetable_note_adjusted">Les horaires incluent vos ajustements en minutes.</string>
     <string name="timetable_made_by">SAMT — MotraniSoft</string>

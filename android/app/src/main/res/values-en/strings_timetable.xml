@@ -14,6 +14,7 @@
     <string name="timetable_civil_day">Date</string>
     <string name="timetable_hijri_day">Hijri</string>
     <string name="timetable_hijri_short">AH</string>
+    <string name="timetable_sunrise_short">Sunrise</string>
     <string name="timetable_note_friday">* The fixed time of the Friday prayer.</string>
     <string name="timetable_note_adjusted">The times include your minute adjustments.</string>
     <string name="timetable_made_by">SAMT — MotraniSoft</string>

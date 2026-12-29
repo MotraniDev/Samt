@@ -459,15 +459,17 @@ fun ChallengeTodayCard() {
                 Text(stringResource(R.string.challenge_card_unreadable), style = MaterialTheme.typography.bodyMedium)
             } else {
                 GoalProgress(view.day)
-                Text(
-                    stringResource(
-                        R.string.challenge_card_tasks,
-                        view.day.tasks.count { it.done }.latin(),
-                        view.day.tasks.size.latin(),
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (view.day.tasks.isNotEmpty()) {
+                    Text(
+                        stringResource(
+                            R.string.challenge_card_tasks,
+                            view.day.tasks.count { it.done }.latin(),
+                            view.day.tasks.size.latin(),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }

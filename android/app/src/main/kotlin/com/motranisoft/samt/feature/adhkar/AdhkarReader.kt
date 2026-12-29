@@ -138,9 +138,10 @@ private fun ReaderContent(model: AdhkarViewModel, reader: Reader, saveFailed: Bo
                     }
                 }
             } else {
+                val compact = maxHeight < SHORT_READER
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     DhikrCard(model, reader, Modifier.weight(1f).fillMaxWidth())
-                    Counter(model, reader, onBack)
+                    Counter(model, reader, onBack, compact)
                     ItemButtons(model, reader)
                 }
             }
@@ -353,9 +354,12 @@ private fun View.count(model: AdhkarViewModel, item: Dhikr) {
     model.count()
 }
 
+/** Below this height, upright, the counter gives room to the text. */
+private val SHORT_READER = 440.dp
+
 /** The big tap area, or the end of the collection once everything is read. */
 @Composable
-private fun Counter(model: AdhkarViewModel, reader: Reader, onBack: () -> Unit) {
+private fun Counter(model: AdhkarViewModel, reader: Reader, onBack: () -> Unit, compact: Boolean = false) {
     val view = LocalView.current
     val item = reader.current
     val shape = RoundedCornerShape(20.dp)
@@ -383,7 +387,8 @@ private fun Counter(model: AdhkarViewModel, reader: Reader, onBack: () -> Unit) 
     }
     Surface(
         onClick = { view.count(model, item) },
-        modifier = Modifier.fillMaxWidth().heightIn(min = 112.dp).semantics { role = Role.Button },
+        modifier = Modifier.fillMaxWidth().heightIn(min = if (compact) 72.dp else 112.dp)
+            .semantics { role = Role.Button },
         shape = shape,
         color = if (item.done) {
             MaterialTheme.colorScheme.primaryContainer
@@ -393,13 +398,13 @@ private fun Counter(model: AdhkarViewModel, reader: Reader, onBack: () -> Unit) 
         border = BorderStroke(2.dp, Samt.colors.gold),
     ) {
         Column(
-            Modifier.padding(8.dp),
+            Modifier.padding(if (compact) 4.dp else 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
             Text(
                 ltr("${item.count.latin()} / ${item.target.latin()}"),
-                style = MaterialTheme.typography.displaySmall,
+                style = with(MaterialTheme.typography) { if (compact) headlineSmall else displaySmall },
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
             Text(

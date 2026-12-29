@@ -16,5 +16,5 @@
     <string name="tasbih_reset_body">Le compteur revient à 0. Ce que vous avez compté reste acquis pour la tâche du jour.</string>
     <string name="tasbih_reset_body_free">Le compteur revient à 0.</string>
     <string name="tasbih_reset_confirm">Remettre à zéro</string>
-    <string name="tasbih_unreadable">L’historique de la Voie est illisible : seul le compteur libre fonctionne. Voir l’onglet Voie.</string>
+    <string name="tasbih_unreadable">L’historique du Parcours est illisible : seul le compteur libre fonctionne. Voir l’onglet Parcours.</string>
 </resources>

@@ -264,13 +264,17 @@ private fun Table(shown: TimetableState.Ready) {
     val long = stringArrayResource(R.array.weekdays)
     val names = TIMETABLE_EVENTS.map { stringResource(prayerNameRes(it)) }
     val hijriHeader = stringResource(R.string.timetable_hijri_short)
+    val sunriseHeader = stringResource(R.string.timetable_sunrise_short)
     val dayHeader = stringResource(R.string.timetable_civil_day)
     val scale = LocalDensity.current.fontScale
 
     BoxWithConstraints(Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(horizontal = 4.dp)) {
         val width = maxOf(maxWidth, (TABLE_WIDTH_DP * scale).dp)
         Column(Modifier.horizontalScroll(rememberScrollState()).width(width)) {
-            TableRow(listOf(dayHeader, hijriHeader) + names, header = true)
+            val headers = names.mapIndexed { index, name ->
+                if (TIMETABLE_EVENTS[index] == "Sunrise") sunriseHeader else name
+            }
+            TableRow(listOf(dayHeader, hijriHeader) + headers, header = true)
             shown.days.forEach { day ->
                 // Sunday first in the short names, Monday first in the long ones.
                 val weekday = day.date.weekday

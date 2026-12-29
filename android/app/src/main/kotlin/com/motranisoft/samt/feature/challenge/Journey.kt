@@ -471,7 +471,7 @@ private fun Medal(streak: Int, date: LocalDate?, modifier: Modifier) {
     val gold = Samt.colors.gold
     val muted = MaterialTheme.colorScheme.outline
     Column(
-        modifier.clearAndSetSemantics { contentDescription = description },
+        modifier.padding(horizontal = 3.dp).clearAndSetSemantics { contentDescription = description },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(contentAlignment = Alignment.Center) {
@@ -549,15 +549,16 @@ internal fun ExcusedSection(view: ChallengeView, actions: Actions) {
         AlertDialog(
             onDismissRequest = { asking = false },
             title = { Text(stringResource(R.string.challenge_excused_when)) },
+            // Three choices do not fit a row on a narrow screen: stacked, in reading order.
             confirmButton = {
-                TextButton(onClick = { start(view.today) }) { Text(stringResource(R.string.challenge_excused_today)) }
-            },
-            dismissButton = {
-                Row {
-                    TextButton(onClick = { asking = false }) { Text(stringResource(R.string.action_cancel)) }
+                Column(horizontalAlignment = Alignment.End) {
+                    TextButton(onClick = { start(view.today) }) {
+                        Text(stringResource(R.string.challenge_excused_today))
+                    }
                     TextButton(onClick = { start(view.today.minusDays(1)) }) {
                         Text(stringResource(R.string.challenge_excused_yesterday))
                     }
+                    TextButton(onClick = { asking = false }) { Text(stringResource(R.string.action_cancel)) }
                 }
             },
         )

@@ -27,9 +27,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.motranisoft.samt.LocalAppGraph
 import com.motranisoft.samt.R
@@ -148,6 +151,11 @@ private fun SavedLocation(
                 Text(
                     location.name,
                     style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
+                    textAlign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) {
+                        TextAlign.Right
+                    } else {
+                        TextAlign.Left
+                    },
                 )
                 // Isolated as left to right, and still aligned with the name.
                 Text(

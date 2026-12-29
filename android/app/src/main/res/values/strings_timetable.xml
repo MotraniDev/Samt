@@ -14,6 +14,7 @@
     <string name="timetable_civil_day">الميلادي</string>
     <string name="timetable_hijri_day">الهجري</string>
     <string name="timetable_hijri_short">هـ</string>
+    <string name="timetable_sunrise_short">الشروق</string>
     <string name="timetable_note_friday">* وقت صلاة الجمعة الثابت.</string>
     <string name="timetable_note_adjusted">المواقيت تتضمن تعديلاتك بالدقائق.</string>
     <string name="timetable_made_by">سَمت — MotraniSoft</string>

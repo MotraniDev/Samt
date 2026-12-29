@@ -4,7 +4,7 @@
 - Adhkar du matin et du soir : 10 chacun, cochés d’eux-mêmes quand la lecture est terminée.
 - Tasbih et istighfar (100) : 5 chacun. Portion de Coran (2 pages) : 15.
 
-Chaque tâche peut être désactivée et les nombres changés dans les **réglages de la Voie**. Ce qui reste d’hier s’ajoute avec **Ajouter ce qui reste d’hier**. Les jours plus anciens ne se modifient pas.
+Chaque tâche peut être désactivée et les nombres changés dans les **réglages du Parcours**. Ce qui reste d’hier s’ajoute avec **Ajouter ce qui reste d’hier**. Les jours plus anciens ne se modifient pas.
 
 ### Objectif et série
 - Objectif du jour : léger 40, moyen 70, élevé 100, sans dépasser les tâches activées.
